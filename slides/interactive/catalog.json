@@ -1,0 +1,15 @@
+{
+  "title": "Machine Learning Systems Engineering",
+  "modules": [
+    {
+      "id": "intro",
+      "title": "Introduction",
+      "slides": 3
+    },
+    {
+      "id": "lifecycle",
+      "title": "ML system life cycle",
+      "slides": 3
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "course": "MLSE_40925",
+  "title": "Machine Learning Systems Engineering",
+  "events": [
+    {
+      "date": "2026-10-01",
+      "title": "Lecture 01 \u00b7 Introduction",
+      "type": "lecture",
+      "href": "../slides/",
+      "course": "MLSE_40925"
+    },
+    {
+      "date": "2026-10-08",
+      "title": "Lecture 02 \u00b7 ML system life cycle",
+      "type": "lecture",
+      "href": "../slides/",
+      "course": "MLSE_40925"
+    }
+  ]
+}
