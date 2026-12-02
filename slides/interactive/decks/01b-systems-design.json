@@ -1,0 +1,355 @@
+{
+  "id": "01b-systems-design",
+  "title": "01b · What is ML systems design?",
+  "slides": [
+    {
+      "title": "Orient — what questions is “systems design” answering?",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">What are we trying to understand?</p><p>01a argued the model is a tiny box. 01b asks: <em>what do we actually design</em> once we accept that? I need a question checklist that forces trade-offs into the open — latency vs accuracy, freshness vs cost, adaptability vs frozen correctness.</p></aside><p>Hop 0: <dfn>ML systems design</dfn> is the craft of choosing requirements, interfaces, and ownership so a learning system stays <strong>maintainable</strong> and <strong>adaptable</strong> under shifting data and product goals. You need this before lifecycle decks, or CRISP phases become empty ceremony.</p><aside class=\"box prereq\"><p class=\"box-title\">Two-hop map</p><ul><li><strong>Hop 1:</strong> requirements &amp; constraints; interfaces between data/model/serving; adaptability under shift.</li><li><strong>Hop 2:</strong> SLIs/SLOs as design inputs; ownership boundaries; config as code.</li></ul></aside><aside class=\"box think\"><p class=\"box-title\">Orienting before diagrams</p><p>When someone says “design the ML system,” I used to open a boxes-and-arrows tool. Now I start with questions: what decision changes for a user, what is the measurable success, what is explicitly out of scope, who gets paged. Warm-up: food-delivery ETA — success might be “absolute error ≤ 4 min on 90% of orders,” non-goal “beat every competitor’s deep model,” owner = logistics ML + product. Without those, architecture is cosplay.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why start with questions</p><p><em>Design is constraint satisfaction under uncertainty. Questions surface constraints; diagrams only arrange them.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if two stakeholders disagree on the metric?</p><p>That disagreement is the design problem. Shipping a model before resolving it just hard-codes the louder voice.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "History — from architecture diagrams to design questions",
+      "html": "<p>Classical software design talked about modules and APIs. ML forced a rewrite: the “module” consumes statistical assumptions about data that rot. Sculley’s entanglement and undeclared consumers are design anti-patterns. Google Rules of ML encode heuristics (“make sure your pipeline is solid end-to-end”). Huyen organizes textbooks around design decisions rather than model zoos.</p><aside class=\"box def\"><p class=\"box-title\">Glossary — maintainability vs adaptability</p><p><dfn>Maintainability</dfn>: can humans safely change the system next quarter? <dfn>Adaptability</dfn>: can the system track distribution shift / new products without a rewrite? They tension: extreme adaptability (always-on auto-retrain) can hurt maintainability if nobody understands what shipped.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why this step</p><p><em>I’m separating “design” from “architecture fashion” so we design for change, not for a conference poster.</em></p></aside><aside class=\"box think\"><p class=\"box-title\">How design talk shifted</p><p>Older “AI architecture” decks showed layers and buzzword buses. The useful shift — Huyen, Rules of ML, SRE — was toward design questions and measurable objectives. Warm-up contrast: a 2012-style diagram with “Big Data → Deep Learning → Insights” versus a 2020s design card with SLI, SLO, error budget, and rollback owner. History matters because it explains why our lecture spends time on worksheets instead of only neural net cartoons.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why history softens the boredom</p><p><em>I stop resenting “process” when I see it as a reaction to years of pretty diagrams that did not ship.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if we only copy a reference architecture from a cloud blog?</p><p>We inherit someone else’s constraints. Design still asks whether those constraints match our traffic, labels, and risk.</p></aside>",
+      "sources": [
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        },
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 2 — SLIs and SLOs as design inputs",
+      "html": "<p>Before picking a model, hop 2 asks: what does “good” mean operationally? An <dfn>SLI</dfn> (service level indicator) is a measurable signal — e.g. p99 latency, availability, prediction freshness. An <dfn>SLO</dfn> is a target on an SLI — e.g. p99 &lt; 80ms over 30 days. Google SRE treats SLOs as the contract that drives design and error budgets.</p><aside class=\"box example\"><p class=\"box-title\">Warm-up numbers</p><p>Traffic 100 QPS. Canary at 5% → 5 QPS. If SLO allows 0.1% error budget burn per day on 8.64M daily requests (100×86400), that’s ~8640 error-budget units/day. A bad model that doubles error rate on canary traffic burns budget fast — design must include kill switches, not only better training.</p></aside><p>You need SLOs as hop 2 because “interface design” without latency/freshness targets is role-play.</p><aside class=\"box think\"><p class=\"box-title\">Making SLI/SLO concrete for ML</p><p>An SLI is a measured indicator (p99 latency, availability, freshness age). An SLO is the target on that indicator. Warm-up: SLI = fraction of score requests under 80ms; SLO = 99.5% over 28 days. For ML I also want a quality-ish online proxy, but I refuse to call AUROC an SLO unless we can measure it live with delay and labels. Design inputs mean we choose model class and infra after the SLO, not before.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why this hop sits under design</p><p><em>Without SLOs, “fast enough” and “good enough” are negotiated in the incident channel under adrenaline.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if product wants 99.99% and the data team can only refresh hourly?</p><p>Those two SLOs conflict; design must expose the conflict early instead of promising both.</p></aside>",
+      "sources": [
+        {
+          "label": "Google SRE — Service Level Objectives",
+          "href": "https://sre.google/sre-book/service-level-objectives/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 2 — ownership boundaries and config as code",
+      "html": "<p>Hop 2 continued: who can change what? An <dfn>ownership boundary</dfn> says which team owns the feature join, which owns the model weights, which owns the canary. <dfn>Config as code</dfn> means thresholds, feature flags, and model IDs live in reviewed version control — not in a wiki cell edited at 2am.</p><aside class=\"box example\"><p class=\"box-title\">Warm-up</p><p>Three configs: <code>score_threshold=0.73</code> in a YAML repo (reviewed), in a dashboard text box (unreviewed), and hard-coded in a serving binary (needs redeploy). Same number; wildly different design quality.</p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if undeclared consumers?</p><p>Sculley: another team scrapes your predictions as features. You “improve” the model; they break silently. Design needs declared interfaces and versioned contracts.</p></aside><aside class=\"box think\"><p class=\"box-title\">Who can change what</p><p>Ownership boundaries say which team owns the feature join, which owns the model, which owns the decision threshold. Config as code means thresholds, feature flags, and model IDs live in reviewable repos — not in a dashboard click that evaporates. Warm-up incident: someone toggled a threshold in prod UI; no PR; Friday regression; nobody knew the previous value. That is a design failure, not bad luck.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why ownership is a hop-2 prerequisite</p><p><em>Interfaces without owners become undeclared consumers. Sculley’s warning is organizational as much as technical.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if the same person owns everything in a tiny team?</p><p>Then write the boundaries as future seams anyway — bus factor and later handoff depend on it.</p></aside>",
+      "sources": [
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google SRE — Service Level Objectives",
+          "href": "https://sre.google/sre-book/service-level-objectives/",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 1 — requirements, constraints, interfaces",
+      "html": "<p>Ask/orient: before I pick an architecture family, can I write what “good” means as a measurable claim, what is hard-forbidden, and where data stops and the model begins? That is Hop 1 — requirements, constraints, and <dfn>interfaces</dfn> — because Sculley-style skew hides in unnamed arrows.</p><aside class=\"box example\"><p class=\"box-title\">Warm-up — chargeback toy</p><p>Requirement draft: “catch ≥90% of chargebacks above $50 with ≤2% false-positive rate at p99 ≤ 80ms.” Constraints: no raw PAN in features, EU region only, monthly serve cost ≤ $2.5k. Interfaces I draw next: warehouse events → feature service → model score → decision policy (block / step-up / allow) → user-visible action + audit log. If any arrow is missing an owner or schema version, I mark it red before modeling.</p></aside>\n<figure class=\"media\"><svg viewBox=\"0 0 720 260\" width=\"100%\" role=\"img\">\n  <rect x=\"20\" y=\"90\" width=\"120\" height=\"70\" rx=\"6\" fill=\"#eef4fa\" stroke=\"#3a5f7a\"/><text x=\"80\" y=\"130\" text-anchor=\"middle\" font-size=\"12\">Interface</text>\n  <rect x=\"160\" y=\"90\" width=\"120\" height=\"70\" rx=\"6\" fill=\"#f7f0e8\" stroke=\"#8a4b2a\"/><text x=\"220\" y=\"130\" text-anchor=\"middle\" font-size=\"12\">Data</text>\n  <rect x=\"300\" y=\"90\" width=\"120\" height=\"70\" rx=\"6\" fill=\"#eef4fa\" stroke=\"#3a5f7a\"/><text x=\"360\" y=\"130\" text-anchor=\"middle\" font-size=\"12\">Algorithms</text>\n  <rect x=\"440\" y=\"90\" width=\"120\" height=\"70\" rx=\"6\" fill=\"#f7f0e8\" stroke=\"#8a4b2a\"/><text x=\"500\" y=\"130\" text-anchor=\"middle\" font-size=\"12\">Infra</text>\n  <rect x=\"580\" y=\"90\" width=\"120\" height=\"70\" rx=\"6\" fill=\"#eef4fa\" stroke=\"#3a5f7a\"/><text x=\"640\" y=\"130\" text-anchor=\"middle\" font-size=\"12\">Hardware</text>\n  <text x=\"360\" y=\"40\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\">Five design surfaces (Lecture 1 / Huyen-style)</text>\n  <text x=\"360\" y=\"230\" text-anchor=\"middle\" font-size=\"12\" fill=\"#444\">Maintainability ↔ adaptability cuts across all five</text>\n</svg>\n<figcaption>Design is choosing constraints and interfaces across these surfaces — not only picking an architecture.</figcaption></figure>\n<p>Steps I force myself through: (1) write the claim with units; (2) list hard constraints separately from soft wishes; (3) name each interface contract (fields, freshness, who may call whom); (4) only then discuss algorithms. <em>Why</em> this order: a prettier model cannot repair an untested train/serve feature join, and parity tests need the interface names to exist.</p><aside class=\"box intuition\"><p class=\"box-title\">Why interfaces are the hop, not decoration</p><p><em>If I cannot name the interface contract, I cannot test training–serving parity later — and undeclared consumers will scrape the score as a silent feature.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if requirements are only adjectives?</p><p>“Be accurate and fair” is not a requirement yet. What if PII rules arrive after features ship? Then redesign cost explodes. What if two teams share the score without a versioned API? Improving the model breaks them silently — Sculley’s undeclared consumers. Corner: a perfect offline metric with no decision-policy interface means the product still does not know what to <em>do</em> with the score.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 1 — adaptability under distribution shift",
+      "html": "<p>Data shifts: seasonality, new fraud tactics, UI changes that alter click features. Design choices that affect adaptability: online vs batch features, retraining cadence, monitoring for drift, human review queues.</p><aside class=\"box example\"><p class=\"box-title\">Numeric shift toy</p><p>Baseline fraud rate 1%. After a promo, rate becomes 2% with different feature means. A frozen threshold at 0.73 now flags 1.6× more users. Design question: auto-recalibrate threshold weekly, or page a human?</p></aside><aside class=\"box def\"><p class=\"box-title\">Glossary — distribution shift</p><p><dfn>Distribution shift</dfn> means the joint distribution of features/labels in production differs from training. Systems design allocates who detects it and what remediation is allowed.</p></aside><aside class=\"box think\"><p class=\"box-title\">Designing for the world to move</p><p>Shift is not a rare pathology; it is the default. Seasonality, fraud tactics, UI changes, new locales. Design choices that affect adaptability: batch vs online features, retrain cadence, drift monitors, human review queues, threshold recalibration policy. Warm-up: fraud rate 1% → 2% after a promo; frozen threshold 0.73 flags 1.6× users. The design question is not “did shift happen” but “who is allowed to respond and how fast.”</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why adaptability is Hop 1 material</p><p><em>Requirements that ignore shift are incomplete requirements. Interfaces must include how updates flow.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if we freeze the model for regulation?</p><p>Then adaptability moves into monitoring + human process — still a design choice, not an absence of design.</p></aside>",
+      "sources": [
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        },
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Five-piece product worksheet",
+      "html": "<p>Lecture 1-style surfaces. For a product idea, fill each cell with one decision and one risk.</p><table style=\"width:100%;font-size:14px;border-collapse:collapse\"><tr><th align=\"left\">Surface</th><th align=\"left\">Example decision</th><th align=\"left\">Risk if ignored</th></tr><tr><td>Interface</td><td>sync API vs async queue</td><td>timeouts / UX stalls</td></tr><tr><td>Data</td><td>label SLA 24h</td><td>stale training</td></tr><tr><td>Algorithms</td><td>logistic vs deep</td><td>debug cost</td></tr><tr><td>Infra</td><td>batch nightly vs streaming</td><td>freshness SLO miss</td></tr><tr><td>Hardware</td><td>CPU vs GPU serve</td><td>cost / latency</td></tr></table><aside class=\"box practice\"><p class=\"box-title\">Practice</p><p>Pick ETA prediction for food delivery. Fill all five rows with concrete choices — not buzzwords.</p></aside><aside class=\"box think\"><p class=\"box-title\">Filling the five surfaces slowly</p><p>Interface, data, algorithms, infra, hardware — I try to put one decision and one risk in each cell. Warm-up for food ETA: interface = sync API with 100ms budget; data = GPS + traffic labels with 15min freshness; algorithms = gradient-boosted trees first; infra = batch feature build hourly + online serve; hardware = CPU. Risks: timeouts, stale traffic, underfit on rare routes, freshness miss, cost. The worksheet is boring on purpose so we do not skip a surface.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why the worksheet beats a blank page</p><p><em>Blank pages invite algorithm-first storytelling. Cells force coverage.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if hardware is fixed by vendor lock-in?</p><p>Then mark it as a hard constraint in the cell — design elsewhere has to absorb it.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Numerical design trade-off walkthrough",
+      "html": "<p>Suppose two candidates. Model A: AUROC 0.91, p99 = 120ms, monthly cost $4k. Model B: AUROC 0.88, p99 = 45ms, cost $1.2k. SLO says p99 &lt; 80ms and false-positive rate ≤ 2% on a fixed eval set.</p><aside class=\"box example\"><p class=\"box-title\">Worked choice</p><p>A violates latency SLO → cannot ship without infra changes (quantization, caching, or more replicas — each with cost). B meets latency; check FPR on the eval gate. If B’s FPR is 1.7% and A’s is 1.1%, product may still prefer B plus a later distillation project — <em>design</em> sequenced the constraint order: hard SLO first, soft quality next.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why this step</p><p><em>I’m practicing constraint priority so “better model” stops automatically winning.</em></p></aside><aside class=\"box think\"><p class=\"box-title\">Replaying A vs B with constraint order</p><p>Model A: AUROC 0.91, p99 120ms, $4k/mo. Model B: 0.88, 45ms, $1.2k. SLO p99&lt;80ms, FPR≤2%. A fails hard latency before soft quality debate starts. Warm-up arithmetic: to ship A I might need 3× replicas or distillation — each changes cost and ownership. Choosing B first is not “anti-ML”; it is sequencing constraints. Later we can plan a project to recover AUROC under the latency ceiling.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why numbers before opinions</p><p><em>Opinions hide which constraint is hard. Numbers make the veto visible.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if product secretly values AUROC over latency?</p><p>Then they must rewrite the SLO. Silent preference changes are how teams thrash.</p></aside>",
+      "sources": [
+        {
+          "label": "Google SRE — Service Level Objectives",
+          "href": "https://sre.google/sre-book/service-level-objectives/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Playground — score a design card",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Orient — what this toy is asking</p><p>I am not hunting a higher AUROC here. I am checking whether a design card with hard SLOs (latency, FPR, cost) plus ownership/config hygiene can <em>veto</em> a flashy metric. Edit the dict; watch which keys flip <code>hard_ok</code>.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why run the scorer</p><p><em>Why:</em> constraint priority only sticks when I feel a high AUROC still fail ship. The playground makes that visceral in one Run click.</p></aside><pre class=\"playground\">\ndesign = {\n    \"auroc\": 0.91,\n    \"p99_ms\": 120,\n    \"fpr\": 0.011,\n    \"monthly_cost_usd\": 4000,\n    \"owner_for_rollback\": True,\n    \"config_in_git\": False,\n}\nSLO = {\"p99_ms\": 80, \"fpr\": 0.02, \"max_cost\": 2500}\n\nhard_ok = (\n    design[\"p99_ms\"] <= SLO[\"p99_ms\"]\n    and design[\"fpr\"] <= SLO[\"fpr\"]\n    and design[\"monthly_cost_usd\"] <= SLO[\"max_cost\"]\n    and design[\"owner_for_rollback\"]\n    and design[\"config_in_git\"]\n)\nprint(\"hard_ok:\", hard_ok)\nprint(\"violations:\",\n      [k for k, lim in [(\"p99_ms\", SLO[\"p99_ms\"]), (\"fpr\", SLO[\"fpr\"]), (\"monthly_cost_usd\", SLO[\"max_cost\"])]\n       if design[k] > lim]\n      + ([] if design[\"owner_for_rollback\"] else [\"owner_for_rollback\"])\n      + ([] if design[\"config_in_git\"] else [\"config_in_git\"]))\n</pre>",
+      "sources": [
+        {
+          "label": "Google SRE — Service Level Objectives",
+          "href": "https://sre.google/sre-book/service-level-objectives/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Applications + how this shows up",
+      "html": "<p>Course: every later module is a design surface — labeling contracts (03), eval gates (04), canaries (05). Outside: Rules of ML Phase I, SRE workbook release design, Huyen’s project-planning chapters.</p><aside class=\"box def\"><p class=\"box-title\">How the idea showed up</p><p>As ML moved from demos to products, teams borrowed SRE language (SLOs/error budgets) and software interface thinking, then specialized them for data/model drift.</p></aside><aside class=\"box think\"><p class=\"box-title\">Design surfaces across the course</p><p>Labeling contracts (03), eval gates (04), canaries (05) are all design surfaces with owners and interfaces. Outside: Rules of ML Phase I, SRE workbook release design, Huyen project planning. Warm-up: map one homework product idea onto the five surfaces and underline where an interface contract is missing — that underline is usually where skew will hide.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why applications close the hop</p><p><em>They prove design is not a separate elective; it is the skeleton of every later module.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if a startup says it has no time for SLOs?</p><p>They still have implicit SLOs — usually discovered by angry users. Writing them down is cheaper.</p></aside>",
+      "sources": [
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        },
+        {
+          "label": "Google SRE — Service Level Objectives",
+          "href": "https://sre.google/sre-book/service-level-objectives/",
+          "kind": "paper"
+        },
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Corner / what-if",
+      "html": "<aside class=\"box whatif\"><p class=\"box-title\">Corner / what if</p><ul><li>What if product refuses to name an SLO? Then “design” has no acceptance test — expect endless bake-offs.</li><li>What if adaptability means auto-retrain hourly but labels lag by a week? You adapt to noise.</li><li>What if config-as-code is perfect but ownership is “everyone”? Reviews become theater.</li><li>What if ε→0 latency forces a constant predictor? Still a valid design if the SLO is real.</li></ul></aside><p>Broken assumptions usually hide in unstated priorities among the five surfaces.</p><aside class=\"box think\"><p class=\"box-title\">Corners that break pretty designs</p><p>Undeclared consumers scraping scores; SLOs that only cover average latency; owners on vacation without deputies; config edited live; adaptability that assumes labels arrive same-day when they arrive weekly. Warm-up: a “99.9% available” model that is wrong 30% on a safety slice — availability SLO green, product red. Design must include slice floors if that slice matters.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why these corners belong in design class</p><p><em>They show that diagrams without failure modes are marketing.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if we add more boxes to fix undeclared consumers?</p><p>Without contracts and discovery, more boxes just create more scrapers.</p></aside>",
+      "sources": [
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Google SRE — Service Level Objectives",
+          "href": "https://sre.google/sre-book/service-level-objectives/",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Practice + sample question",
+      "html": "<aside class=\"box practice\"><p class=\"box-title\">Practice</p><p>Write five design questions for a content-moderation classifier (one per surface). Star the hard constraints.</p></aside><aside class=\"box hwq\"><p class=\"box-title\">Sample exam-style</p><p>Compare two designs: nightly batch scoring vs online 50ms scoring for credit risk. Discuss maintainability, adaptability, and one SLO each. No architecture name-dropping without an interface sketch.</p></aside><aside class=\"box hwsol\"><p class=\"box-title\">Sketch</p><p>Batch: easier parity, worse freshness SLO; Online: harder skew control, better decision-time adaptability. Name owners + config store in both.</p></aside><aside class=\"box think\"><p class=\"box-title\">Practicing a design card</p><p>Prompt I give myself: write SLIs/SLOs, one non-goal, owners, and interfaces for a moderation classifier. Warm-up draft: SLI = precision@review-queue on sampled live traffic; SLO = ≥0.85 weekly; non-goal = zero false negatives; owners = trust&amp;safety + ML platform; interfaces = guideline version → label store → model → enqueue policy. Then I ask what breaks if guideline vNext ships mid-week.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why practice feels slow</p><p><em>Speed without the card produces the fantasy pipeline from 01a.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if the sample answer disagrees with my draft?</p><p>I compare constraint order, not prose style — that is the learning signal.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Further + takeaway",
+      "html": "<aside class=\"box sources\"><p class=\"box-title\">Further study</p><p>SRE SLO chapter; Rules of ML; Huyen design chapters; next: 02a iterative lifecycle / CRISP-ML(Q).</p></aside><aside class=\"box result\"><p class=\"box-title\">Takeaway</p><p>ML systems design = requirements + interfaces + ownership + SLOs across data/model/serve — trading maintainability against adaptability on purpose.</p></aside><aside class=\"box think\"><p class=\"box-title\">Portable design takeaway</p><p>Further: SRE SLO chapter, Huyen design questions, Sculley for undeclared consumers. Takeaway: design starts as measurable claims + owners + interfaces, and only then as model choice. Warm-up check: can I explain today’s system without naming the architecture family? If not, I probably skipped design.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why this takeaway is narrow on purpose</p><p><em>A narrow sentence survives into on-call. A laundry list does not.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if my team’s culture worships architecture diagrams?</p><p>I still attach the design card as the first page — diagrams become appendix, not contract.</p></aside><aside class=\"box example\"><p class=\"box-title\">Pocket card before closing</p><p>I copy three lines into my notes: one SLI, one owner name, one interface arrow. If those three are blank, I do not get to argue about Transformers yet — that is the portable design rule I want surviving past this deck.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google SRE — Service Level Objectives",
+          "href": "https://sre.google/sre-book/service-level-objectives/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Micro-quiz — systems design",
+      "html": "<p>Commit before clicking. Items mix SLO vocabulary as a design input, a numeric latency–AUROC trade, and a what-breaks-if about undeclared consumers of model scores.</p><aside class=\"box think\"><p class=\"box-title\">Check yourself</p><p>Can I paraphrase Lecture 1’s five circles (interface, data, algorithms, infrastructure, hardware) and explain SLI versus SLO without conflating either with AUROC? Can I state which circle breaks when a batch team scrapes an online API meant for millisecond checkout fraud?</p></aside><aside class=\"box example\"><p class=\"box-title\">Warm-up before you click</p><p>Warm-up: smart compose — interface is suggestion plus accept or reject; data is typed prefixes with privacy constraints; infra is low-latency logging. Numeric trade: Model A higher AUROC but p99 one hundred twenty milliseconds; Model B lower AUROC but p99 forty-five; hard SLO eighty milliseconds.</p></aside><aside class=\"box watch\"><p class=\"box-title\">What breaks if…</p><p>What breaks if we ship Model A because AUROC wins while product signed an eighty millisecond p99 contract? Conversion damage follows even though offline dashboards look elite. Undeclared CSV consumers of nightly batch scores can also violate freshness assumptions the interface never documented.</p></aside><aside class=\"box practice\"><p class=\"box-title\">Quiz mindset</p><p>Read numeric items as constraint-order problems: hard latency or slice floors before tie-breaking on global metrics. If an answer smuggles “highest AUROC always ships,” I mark it false before clicking.</p></aside>",
+      "sources": [
+        {
+          "label": "Google SRE — Service Level Objectives",
+          "href": "https://sre.google/sre-book/service-level-objectives/",
+          "kind": "paper"
+        },
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        }
+      ],
+      "videos": [],
+      "quiz": [
+        {
+          "q": "What is an SLO in the SRE sense used as a design input?",
+          "choices": [
+            "A neural network layer type",
+            "A target on a measurable SLI (e.g. p99 latency &lt; 80ms)",
+            "A Git branching policy only",
+            "A synonym for AUROC"
+          ],
+          "answer": "A target on a measurable SLI (e.g. p99 latency &lt; 80ms)",
+          "why": "SLIs measure; SLOs set targets that constrain design."
+        },
+        {
+          "q": "Model A: AUROC 0.91 p99=120ms; Model B: 0.88 p99=45ms; SLO p99&lt;80ms. Which ships first without infra work?",
+          "choices": [
+            "A, because AUROC is higher",
+            "B, because it meets the hard latency SLO",
+            "Neither, because AUROC &lt; 0.95",
+            "A after ignoring the SLO"
+          ],
+          "answer": "B, because it meets the hard latency SLO",
+          "why": "Hard constraints beat soft quality until infra redesign lands."
+        },
+        {
+          "q": "Undeclared consumers of your predictions primarily hurt which design property?",
+          "choices": [
+            "GPU utilization only",
+            "Safe change / maintainability of interfaces",
+            "The mathematical definition of gradient descent",
+            "KaTeX rendering"
+          ],
+          "answer": "Safe change / maintainability of interfaces",
+          "why": "Sculley: hidden dependents break when you “improve” the model."
+        },
+        {
+          "q": "Config-as-code mainly reduces which failure mode?",
+          "choices": [
+            "Unreviewed 2am threshold edits that cannot be audited or rolled back cleanly",
+            "Floating-point rounding in matmuls",
+            "Class imbalance",
+            "Batch norm at train time"
+          ],
+          "answer": "Unreviewed 2am threshold edits that cannot be audited or rolled back cleanly",
+          "why": "Versioned, reviewed config is a design control, not a fashion."
+        }
+      ]
+    }
+  ]
+}

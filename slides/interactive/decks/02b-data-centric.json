@@ -1,0 +1,333 @@
+{
+  "id": "02b-data-centric",
+  "title": "02b · Data-centric AI",
+  "slides": [
+    {
+      "title": "Orient — fix data before chasing architecture?",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">What are we trying to understand?</p><p>Lecture 2 pushes data-centric AI. I want a crisp contrast with model-centric habits, and a workflow for when to relabel vs swap architectures.</p></aside><p>Hop 0: <dfn>Data-centric AI</dfn> means systematically improving datasets/labels/features while holding the learning algorithm relatively fixed — because many production gains hide in data quality, not new layers. Needed before labeling quality (03) and eval (04).</p><aside class=\"box prereq\"><p class=\"box-title\">Two-hop map</p><ul><li><strong>Hop 1:</strong> commodity models vs unique data mess; label/slice bugs; data iteration loop.</li><li><strong>Hop 2:</strong> guidelines as contracts; evaluation sets as product; versioned datasets.</li></ul></aside><aside class=\"box think\"><p class=\"box-title\">Orienting the priority rule</p><p>Data-centric AI is not a religion against models; it is a scarce-time priority rule: hold architecture still long enough to learn whether labels, slices, or leakage are the ceiling. Warm-up: 8% symmetric label noise caps accuracy near 92% even with a perfect feature map — swapping Transformers cannot climb that wall. Orient asks whether this week’s experiment should be a data experiment.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why orient before hops</p><p><em>Without the priority framing, “data-centric” becomes a buzzword competing with “model-centric” tribalism.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if the architecture is actually the bottleneck?</p><p>Then after a honest data audit, model work is justified — the point is audit order, not dogma.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 2 · ML system life cycle (PDF)",
+          "href": "../02_ML_System_Development_Life_Cycle.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "History — from model zoos to data discipline",
+      "html": "<p>2010s culture rewarded new architectures. Teams then noticed identical architectures behaving differently across companies because <em>data</em> differed. Andrew Ng and others popularized “data-centric AI” as a slogan; Huyen’s book spends serious pages on creating/processing training data; Google Rules of ML Phase I says get the data and pipeline right before fancy models; Sculley warned about data dependency debt earlier.</p><aside class=\"box intuition\"><p class=\"box-title\">Why this step</p><p><em>I’m situating the slogan so it doesn’t sound like anti-intellectualism about models — it’s about ROI order.</em></p></aside><aside class=\"box think\"><p class=\"box-title\">How the pendulum swung</p><p>Model zoos and leaderboard culture made architecture the hero. Practitioners (and Rules of ML) kept rediscovering that unique mess in labels and slices dominated ROI. Warm-up contrast: 2018 “try this backbone” thread versus a 2022 labeling-guideline changelog that moved production more. History helps me forgive myself for over-loving models — the culture taught that.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why history reduces shame</p><p><em>I was trained to chase architectures; data discipline is a corrective, not a personal failure.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if academic incentives still reward only model novelty?</p><p>Then production courses must explicitly teach the other objective function.</p></aside>",
+      "sources": [
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        },
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Lecture 2 · ML system life cycle (PDF)",
+          "href": "../02_ML_System_Development_Life_Cycle.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 2 — guidelines as contracts",
+      "html": "<p>Hop 2: a <dfn>labeling guideline</dfn> is a versioned contract describing how humans (or teachers) assign targets. If “sarcasm” is positive in v1 and negative in v2 without version pins, the dataset is a silent mixture.</p><aside class=\"box example\"><p class=\"box-title\">Warm-up</p><p>1 000 tweets. Midway, guideline flips sarcasm handling for 400 tweets. Apparent “model progress” after retrain may be guideline drift. Contract versioning makes the change visible.</p></aside><p>You need contracts before shouting “more data.”</p><aside class=\"box think\"><p class=\"box-title\">Versioning meaning, not only rows</p><p>A labeling guideline is a contract: how humans assign meaning. Version it, changelog it, pin it on rows. Warm-up: sarcasm rule flips from v1.2 to v1.3; mixing rows trains two tasks under one name. Contracts sound bureaucratic until the first non-reproducible baseline. This hop supports data-centric work because “fix labels” without a contract is undefined.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why contracts beat tribal knowledge</p><p><em>Slack threads evaporate; contracts survive handoffs and vendor swaps.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if vendors refuse version pins?</p><p>Then treat their unlabeled dumps as untrusted raw material — your contract layer still owns semantics.</p></aside>",
+      "sources": [
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        },
+        {
+          "label": "CRISP-ML(Q) overview",
+          "href": "https://ml-ops.org/content/crisp-ml",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 2 — eval sets as product + versioned datasets",
+      "html": "<p>An <dfn>evaluation set</dfn> is a product artifact: curated slices, frozen for fair comparisons, with ownership. A <dfn>versioned dataset</dfn> (hashes, manifests, feature snapshots) lets you reproduce training.</p><aside class=\"box example\"><p class=\"box-title\">Numeric</p><p>Train set grows from 100k→120k. Eval accidentally includes 5k near-duplicates of train → offline AUROC +0.03 illusion. Versioned manifests + leakage checks catch it.</p></aside><aside class=\"box def\"><p class=\"box-title\">Glossary — data dependency debt</p><p>Sculley: fragile chains of data inputs that break consumers when schemas/semantics change — ML-specific debt.</p></aside><aside class=\"box think\"><p class=\"box-title\">Eval as a product surface</p><p>A locked eval set is a product artifact: versioned, access-controlled, slice-tagged. Warm-up failure: train set grows weekly and silently overlaps eval → metrics levitate. Versioned datasets (DVC/lake snapshots/registry IDs) make “what data built this model” answerable. Without that, data-centric iteration cannot attribute wins.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why eval-as-product is hop-2</p><p><em>You cannot trust data experiments if the ruler stretches.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if eval must refresh because the world moved?</p><p>Refresh explicitly with a version bump and a migration note — do not silently edit in place.</p></aside>",
+      "sources": [
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        },
+        {
+          "label": "CRISP-ML(Q) overview",
+          "href": "https://ml-ops.org/content/crisp-ml",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 1 — commodity models vs unique mess",
+      "html": "<p>Ask/orient: when calendar time is scarce, should this week’s experiment swap architectures or interrogate labels and slices? Hop 1 says off-the-shelf models are often <dfn>commodity</dfn> — interchangeable enough — while your spam patterns, sensors, locales, and label noise are the unique mess that sets the ceiling.</p><aside class=\"box example\"><p class=\"box-title\">Warm-up — two budgets</p><p>Team A spends two weeks trying a larger encoder: global accuracy 86.0% → 86.8%, low-light slice 71% → 72%. Team B freezes the encoder, relabels 3k low-light and adds 2k new: global 86.5%, low-light 81%. If night UX is the product promise, B’s unique-mess work wins despite a smaller global tick. ROI favored data iteration.</p></aside>\n<figure class=\"media\"><svg viewBox=\"0 0 700 220\" width=\"100%\" role=\"img\">\n  <rect x=\"30\" y=\"80\" width=\"140\" height=\"60\" rx=\"6\" fill=\"#f7f0e8\" stroke=\"#8a4b2a\"/><text x=\"100\" y=\"115\" text-anchor=\"middle\" font-size=\"12\">Find slice bugs</text>\n  <rect x=\"210\" y=\"80\" width=\"140\" height=\"60\" rx=\"6\" fill=\"#eef4fa\" stroke=\"#3a5f7a\"/><text x=\"280\" y=\"115\" text-anchor=\"middle\" font-size=\"12\">Fix labels/data</text>\n  <rect x=\"390\" y=\"80\" width=\"140\" height=\"60\" rx=\"6\" fill=\"#f7f0e8\" stroke=\"#8a4b2a\"/><text x=\"460\" y=\"115\" text-anchor=\"middle\" font-size=\"12\">Retrain same model</text>\n  <rect x=\"570\" y=\"80\" width=\"110\" height=\"60\" rx=\"6\" fill=\"#eef4fa\" stroke=\"#3a5f7a\"/><text x=\"625\" y=\"115\" text-anchor=\"middle\" font-size=\"12\">Measure</text>\n  <text x=\"350\" y=\"40\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\">Data-centric iteration (architecture held mostly fixed)</text>\n</svg>\n<figcaption>Commodity model + unique data mess → prefer data iteration.</figcaption></figure>\n<p>I read the SVG as a priority rule under scarce time: hold architecture still long enough to learn whether labels, slices, or leakage are the wall. <em>Why</em> “commodity”: not because models never matter, but because leaderboard culture over-weights architecture novelty relative to production ceilings. Rules of ML’s early phases rhyme — solid data/pipeline before complexity.</p><aside class=\"box intuition\"><p class=\"box-title\">Why unique mess is the moat and the bug</p><p><em>Your mess is hard for competitors to copy — and hard for you to see if you only watch global metrics.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if the architecture really is the bottleneck?</p><p>After an honest data audit (noise estimate, slice table, leakage check), model work is justified — audit order, not dogma. What if synthetic data looks cleaner than reality? Cleanliness ≠ representativeness. Corner: global metrics rise while a safety slice falls — model-centric celebration, data-centric alarm; gate on slices.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 2 · ML system life cycle (PDF)",
+          "href": "../02_ML_System_Development_Life_Cycle.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 1 — label errors and slice bugs",
+      "html": "<p>A <dfn>slice bug</dfn> is a failure concentrated on a subpopulation (night photos, dialect, rare SKU) while global metrics look fine. Label errors create false ceilings: the model matches noise.</p><aside class=\"box example\"><p class=\"box-title\">Titanic-style checklist toy</p><p>Binary survival labels. 8% of train labels flipped at random. A perfect model caps near 92% accuracy. Swapping from logistic regression to a huge net cannot beat the label ceiling — data fix required.</p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if global accuracy rises while a safety slice drops?</p><p>Model-centric celebration; data-centric alarm. Gate on slices.</p></aside><aside class=\"box think\"><p class=\"box-title\">Two different ceilings</p><p>Label errors create a global ceiling; slice bugs hide under healthy averages. Warm-up: 8% flips → ~92% cap; separately, night photos at 71% while global 86%. Data-centric practice schedules both audits. Gate on slices so “global up, safety down” cannot celebrate.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why both belong in hop 1</p><p><em>Commodity-model talk is empty if we cannot diagnose which data failure we have.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if slices are too sparse to measure?</p><p>Then invest in targeted collection — sparsity is itself a data problem.</p></aside>",
+      "sources": [
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        },
+        {
+          "label": "Lecture 2 · ML system life cycle (PDF)",
+          "href": "../02_ML_System_Development_Life_Cycle.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Numerical end-to-end — data iteration vs model swap",
+      "html": "<p>Baseline ResNet-ish encoder: accuracy 86.0%. Slice “low-light” = 71%. Path A: bigger model → 86.8% global, low-light 72%. Path B: relabel 3k low-light + add 2k new → same architecture 86.5% global, low-light 81%.</p><aside class=\"box example\"><p class=\"box-title\">Decision</p><p>If product cares about night UX, Path B wins despite smaller global tick. Data-centric is a priority rule, not a claim that models never matter.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why this step</p><p><em>I’m comparing counterfactuals with numbers so the philosophy becomes an engineering choice.</em></p></aside><aside class=\"box think\"><p class=\"box-title\">Comparing path A and path B again</p><p>Path A bigger model: +0.8 global, +1 low-light. Path B relabel/add data: +0.5 global, +10 low-light. If night UX matters, B wins. Warm-up: write the same table with your domain’s slice. The philosophy becomes an engineering choice only when the counterfactual is numeric.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why the end-to-end table matters</p><p><em>It prevents “data-centric” from meaning vibes and “model-centric” from meaning ego.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if both paths are affordable?</p><p>Sequence data audit first anyway — it informs whether model spend is justified.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 2 · ML system life cycle (PDF)",
+          "href": "../02_ML_System_Development_Life_Cycle.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Playground — label ceiling calculator",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Orient — what this toy is asking</p><p>Before I propose a bigger net, I want a back-of-envelope <em>label ceiling</em> under symmetric flip noise. This playground is not training anything — it is checking whether a reported accuracy is even plausible.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why a ceiling calculator</p><p><em>Why:</em> if noise is 8%, dreaming of 95% accuracy is usually leakage or a wrong noise story — the calculator makes that argument numeric instead of vibes.</p></aside><pre class=\"playground\">\ndef accuracy_ceiling(noise_rate):\n    # Binary labels flipped with probability noise_rate (symmetric).\n    # Best expected accuracy if features are perfect ≈ 1 - noise_rate.\n    return 1 - noise_rate\n\nfor noise in [0.0, 0.05, 0.08, 0.2]:\n    print(f\"noise={noise:.2f} -> ceiling≈{accuracy_ceiling(noise):.2f}\")\n\n# Suppose model hits 0.90 with noise 0.08 — impossible if ceiling is 0.92? wait 0.90 < 0.92 OK\n# If reports 0.95 with noise 0.08, suspect leakage or wrong noise estimate.\nprint(\"reported 0.95 with noise 0.08 plausible?\", 0.95 <= accuracy_ceiling(0.08) + 1e-9)\n</pre><aside class=\"box whatif\"><p class=\"box-title\">Try / what-if</p><p>Increase noise to 0.12 and watch “SOTA” claims squash. What if noise is asymmetric? The toy ceiling changes — still audit labels before architectures.</p></aside>",
+      "sources": [
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Applications",
+      "html": "<p>Speech, medical imaging, content moderation, autonomous driving — progress often tracks better datasets and guidelines. Course bridge: Lecture 2 data-centric section → deck 03 labeling quality.</p><aside class=\"box def\"><p class=\"box-title\">How this showed up</p><p>Industrial ML realized model-zoo chasing hit diminishing returns; curricula absorbed data iteration.</p></aside><aside class=\"box think\"><p class=\"box-title\">Where data-centric shows up</p><p>Moderation guidelines, medical labeling panels, ads fraud labels, speech locale slices. Course: feeds 03 labeling quality and 04 slice gates. Warm-up: name one application where a model zoo cannot see your unique mess.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why applications keep me honest</p><p><em>If I cannot name a domain mess, I am still thinking in leaderboard abstractions.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if synthetic data looks cleaner than reality?</p><p>Then watch for distribution mismatch — cleanliness is not representativeness.</p></aside><aside class=\"box example\"><p class=\"box-title\">Domain mess inventory</p><p>For moderation I write “sarcasm vs hate”; for speech, “locale X night noise”; for fraud, “new BIN ranges.” Naming the mess is the application of data-centric thinking — model zoos will not invent those strings for me.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 2 · ML system life cycle (PDF)",
+          "href": "../02_ML_System_Development_Life_Cycle.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        },
+        {
+          "label": "CRISP-ML(Q) overview",
+          "href": "https://ml-ops.org/content/crisp-ml",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Corner / what-if",
+      "html": "<p>I pause after the Titanic-style table and the noise ceiling arithmetic to ask which corners flip the data-versus-model priority rule — not to declare data-centric religion, but to name when the next dollar should go to guidelines instead of a new backbone.</p><aside class=\"box whatif\"><p class=\"box-title\">Corner / what if</p><ul><li>What if the architecture truly is the bottleneck (new modality)? Then a temporary model-centric push is honest — still version data and pin guidelines so the experiment is comparable.</li><li>What if the eval set is secretly used for training decisions a hundred times? That is data-centric theater; you need a locked eval and an audit trail.</li><li>What if label noise approaches zero but schema drift is weekly? Versioning and contracts beat another relabel campaign that mixes semantics.</li><li>What if global accuracy rises while a safety slice falls? Leadership sees green; users on that slice see harm — slice floors belong in the data iteration card, not only in deployment gates.</li></ul></aside><aside class=\"box think\"><p class=\"box-title\">Walking the corners slowly</p><p>Warm-up: active learning collapses to one easy cluster — the loop looks busy but never samples production difficulty. Vendor taxonomy changes without a guideline version bump — agreement scores stay high while semantics drift. I write which corner would falsify my current data story before I approve architecture budget.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why corners sit after numeric ceilings</p><p><em>Happy-path data narratives hide where eval leakage and slice neglect live.</em> Corners are how I turn Lecture 2’s tips into gates: if the corner fires, the next sprint is data, not GPU.</p></aside>",
+      "sources": [
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Practice + sample",
+      "html": "<aside class=\"box practice\"><p class=\"box-title\">Practice</p><p>Write a data-centric bug checklist for a toxicity classifier (guidelines, slices, leakage, version pins).</p></aside><aside class=\"box hwq\"><p class=\"box-title\">Sample</p><p>Team wants a new Transformer because accuracy stalled at 91% with ~9% estimated label noise. Argue for or against using the ceiling argument.</p></aside><aside class=\"box hwsol\"><p class=\"box-title\">Sketch</p><p>Ceiling ≈91% — stalled near noise limit → audit labels/slices before architecture; if noise estimate wrong, measure agreement first.</p></aside><aside class=\"box think\"><p class=\"box-title\">Practicing a data iteration card</p><p>Write: suspected ceiling type (noise vs slice vs leakage), evidence, next data experiment, what would falsify it. Warm-up: “8% random flips suspected because honeypot panel disagrees with train; experiment=relabel 1k; falsify if gold agrees with train.”</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why falsification belongs on the card</p><p><em>Otherwise every story confirms itself.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if the first experiment is inconclusive?</p><p>Plan the second before spending model-architecture budget.</p></aside><aside class=\"box example\"><p class=\"box-title\">Falsify-first draft</p><p>My practice card ends with “this data story is wrong if honeypot gold agrees with train labels.” Without a falsifier, every week’s anecdote confirms itself and architecture shopping returns.</p></aside>",
+      "sources": [
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        },
+        {
+          "label": "Lecture 2 · ML system life cycle (PDF)",
+          "href": "../02_ML_System_Development_Life_Cycle.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Further + takeaway",
+      "html": "<aside class=\"box sources\"><p class=\"box-title\">Further</p><p>Huyen data chapters; Rules of ML Phase I; CRISP data phases; next 02c MLOps myths / tooling after pain.</p></aside><aside class=\"box result\"><p class=\"box-title\">Takeaway</p><p>Prefer systematic data/label/slice iteration with versioned contracts and eval sets; models still matter but often second.</p></aside><aside class=\"box think\"><p class=\"box-title\">Data-centric takeaway</p><p>Further: Rules of ML measure-data guidance, Huyen data chapters, Lecture 2. Takeaway: hold models still until labels/slices/leakage are audited; version guidelines and eval sets like product code.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why this takeaway is a priority rule</p><p><em>It tells me what not to do this sprint when time is short.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if I only remember “data is important”?</p><p>Too vague — I need versioned contracts and slice floors.</p></aside><aside class=\"box example\"><p class=\"box-title\">Sprint priority line</p><p>Sticky takeaway for planning: “This sprint audits labels/slices before any backbone swap.” I want that sentence in the standup doc, not only in slide HTML.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 2 · ML system life cycle (PDF)",
+          "href": "../02_ML_System_Development_Life_Cycle.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Micro-quiz — data-centric",
+      "html": "<p>Ceiling arithmetic, labeling contracts, and slice thinking from Lecture 2’s data-centric thread. I hold architecture relatively fixed in my head while I answer.</p><aside class=\"box think\"><p class=\"box-title\">Check yourself</p><p>Can I derive the roughly ninety-two percent ceiling under eight percent symmetric label noise without invoking a bigger Transformer? Can I explain versioning guidelines as preventing silent semantic mix across training runs?</p></aside><aside class=\"box example\"><p class=\"box-title\">Warm-up before you click</p><p>Warm-up: Lifeboat feature in the Titanic exercise — post-outcome leakage. Pill inspection guideline disagreement on dust versus scratch. Nine percent estimated noise with accuracy stalled near ninety-one — suspect labels before backbone shopping.</p></aside><aside class=\"box watch\"><p class=\"box-title\">What breaks if…</p><p>What breaks if we toss every ambiguous toxicity example? Production traffic is mostly borderline; the model never learns the region users actually hit. Eval refreshed into training decisions without lock inflates every data-centric chart.</p></aside><aside class=\"box practice\"><p class=\"box-title\">Quiz mindset</p><p>Ceiling questions want one-minus-noise intuition first. Contract questions want guideline IDs on rows. If an option promises accuracy gains only from a new architecture, I check whether the ceiling story already explains the plateau. I reread one Titanic-style bug aloud — duplicate passenger, sex encoded two ways — before I touch any quiz item about leakage.</p></aside>",
+      "sources": [
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        },
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        }
+      ],
+      "videos": [],
+      "quiz": [
+        {
+          "q": "With 8% symmetric label noise and perfect features, approx accuracy ceiling is…",
+          "choices": [
+            "100%",
+            "92%",
+            "8%",
+            "50%"
+          ],
+          "answer": "92%",
+          "why": "You cannot exceed 1 − noise if labels are wrong that often."
+        },
+        {
+          "q": "Data-centric iteration primarily holds what fixed while improving datasets?",
+          "choices": [
+            "The business metric definition always",
+            "The learning algorithm / architecture (relatively)",
+            "The number of GPUs",
+            "The SLO latency"
+          ],
+          "answer": "The learning algorithm / architecture (relatively)",
+          "why": "That’s the operational meaning of data-centric loops."
+        },
+        {
+          "q": "Why version labeling guidelines?",
+          "choices": [
+            "To make PDFs prettier",
+            "So dataset semantics don’t silently mix across guideline changes",
+            "Because Git forbids unversioned text",
+            "To avoid using eval sets"
+          ],
+          "answer": "So dataset semantics don’t silently mix across guideline changes",
+          "why": "Guidelines are contracts; versions make drift auditable."
+        },
+        {
+          "q": "Global accuracy up, safety slice down — data-centric response?",
+          "choices": [
+            "Ship immediately",
+            "Treat as alarm; analyze slice labels/features before celebrating",
+            "Only buy more GPUs",
+            "Delete the slice from eval"
+          ],
+          "answer": "Treat as alarm; analyze slice labels/features before celebrating",
+          "why": "Slice bugs are a core data-centric concern."
+        }
+      ]
+    }
+  ]
+}

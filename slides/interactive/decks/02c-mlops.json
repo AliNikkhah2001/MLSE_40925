@@ -1,0 +1,343 @@
+{
+  "id": "02c-mlops",
+  "title": "02c · MLOps myths and tooling",
+  "slides": [
+    {
+      "title": "Orient — myths vs the 10%/90% reality",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">What are we trying to understand?</p><p>People say “we need MLOps” like it’s a product you install. I want myths named, automation levels understood, and a rule: tools after pain.</p></aside><p>Hop 0: <dfn>MLOps</dfn> is the engineering discipline of building/operating ML systems reliably — Dev+Ops ideas applied to data/models (CI/CD plus continuous training, registries, monitoring). Not a single vendor checkbox. Needed after lifecycle (02a) so we automate a known loop.</p><aside class=\"box prereq\"><p class=\"box-title\">Two-hop map</p><ul><li><strong>Hop 1:</strong> MLOps = Dev+Ops for ML; automation levels; tool map after failure modes.</li><li><strong>Hop 2:</strong> CI/CD vs CT; feature stores/registries as concepts; toil reduction.</li></ul></aside><aside class=\"box think\"><p class=\"box-title\">Orienting past the shopping list</p><p>MLOps myths: buy a platform and maturity appears; automate everything; replace data science. Reality check from Lecture 2 / Sculley: much of the work is engineering glue around a smaller ML core. Warm-up: list last month’s toil hours on deploys vs model research — that ratio is the orient signal.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why myths get their own slide</p><p><em>Myths waste budget and create tool-rich chaos without gates.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if your org really is 90% research?</p><p>Then say so explicitly — still need minimal gates before any user-facing ship.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 2 · ML system life cycle (PDF)",
+          "href": "../02_ML_System_Development_Life_Cycle.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Google Cloud — MLOps CD/CT pipelines",
+          "href": "https://cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "History — why glue platforms appeared",
+      "html": "<p>Sculley described glue-code platforms wrapping ML packages. As orgs scaled, Google and others published MLOps maturity / CD+CT guidance. SRE principles (toil, SLOs, freshness) got applied to ML pipelines (Google Cloud blog on SRE↔MLOps). Rules of ML pushed anti-hype engineering.</p><aside class=\"box def\"><p class=\"box-title\">Glossary — toil</p><p><dfn>Toil</dfn> (SRE): repetitive, automatable operational work that scales with service size. MLOps often starts by deleting training/deploy toil.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why this step</p><p><em>MLOps grew from production pain, not from conference booths.</em></p></aside><aside class=\"box think\"><p class=\"box-title\">Platforms as scar tissue</p><p>Glue platforms appeared because teams drowned in irreproducible training, snowflake deploys, and skew. Warm-up history: ad-hoc scripts → shared trainers → registries/CD. Cloud MLOps references are curated scar tissue, not fashion. I read them as failure-mode catalogs.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why history before tools</p><p><em>Otherwise I buy a feature store to feel modern while parity tests remain unwritten.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if open-source DAG tools feel enough?</p><p>Maybe — if failure modes are covered. Tools follow named pains.</p></aside>",
+      "sources": [
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Cloud — MLOps CD/CT pipelines",
+          "href": "https://cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning",
+          "kind": "paper"
+        },
+        {
+          "label": "Applying SRE principles to MLOps pipelines",
+          "href": "https://cloud.google.com/blog/products/devops-sre/applying-sre-principles-to-your-mlops-pipelines",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 2 — CI/CD vs continuous training",
+      "html": "<p><dfn>CI</dfn> (continuous integration) tests/builds code frequently. <dfn>CD</dfn> (continuous delivery/deployment) ships artifacts safely. <dfn>CT</dfn> (continuous training) rebuilds models when data/code/schedules trigger — ML-specific.</p><aside class=\"box example\"><p class=\"box-title\">Warm-up</p><p>CI runs unit tests on feature code. CD canaries a new container. CT nightly retrains if fresh labels ≥ 10k. Three different buttons; one “MLOps platform” marketing slide often blurs them.</p></aside><p>You need the distinction or you’ll automate the wrong loop.</p><aside class=\"box think\"><p class=\"box-title\">Three loops, not one slogan</p><p>CI tests code; CD ships artifacts; CT rebuilds models when data/schedule/performance triggers say so. Warm-up: a unit test passing does not retrain on new fraud patterns — that is CT. Marketing slides glue the letters; incidents separate them.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why separating loops is hop-2</p><p><em>Automation level talk is meaningless if CI/CD/CT are conflated.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if CT runs on a broken labeling pipeline?</p><p>Then automation amplifies harm — quality gates belong inside CT triggers.</p></aside>",
+      "sources": [
+        {
+          "label": "Google Cloud — MLOps CD/CT pipelines",
+          "href": "https://cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning",
+          "kind": "paper"
+        },
+        {
+          "label": "Applying SRE principles to MLOps pipelines",
+          "href": "https://cloud.google.com/blog/products/devops-sre/applying-sre-principles-to-your-mlops-pipelines",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 2 — registries, feature stores, conceptual only",
+      "html": "<p>A <dfn>model registry</dfn> stores versioned model artifacts + metadata (metrics, lineage). A <dfn>feature store</dfn> aims to serve consistent features for train and serve. Concepts first; products second.</p><aside class=\"box whatif\"><p class=\"box-title\">What if you buy a feature store before parity tests?</p><p>You may wrap skew in expensive infrastructure. Name the failure mode (skew) before the SKU.</p></aside><aside class=\"box def\"><p class=\"box-title\">Glossary — lineage</p><p><dfn>Lineage</dfn>: trace from data version + code commit + config → model artifact → prediction batch.</p></aside><aside class=\"box think\"><p class=\"box-title\">Concepts before vendors</p><p>Model registry: immutable IDs + metadata. Feature store: shared definitions aiming at train/serve parity. Lineage: data+code+config→artifact→predictions. Warm-up: sketch lineage for one prediction without naming a vendor. If I cannot, buying software will not create lineage culture.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why conceptual-only is intentional</p><p><em>Course goal is failure-mode literacy, not license comparison.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if we already bought a store?</p><p>Great — still write the parity test that justifies it.</p></aside>",
+      "sources": [
+        {
+          "label": "Google Cloud — MLOps CD/CT pipelines",
+          "href": "https://cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning",
+          "kind": "paper"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        },
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 1 — automation levels",
+      "html": "<p>Ask/orient: MLOps maturity is not a badge to unlock by Friday — it is a ladder you climb when measured toil or incident rate justifies the cognitive load of new DAGs. Hop 1 is learning Google’s sketch from manual pipelines toward automated CD/CT <em>as a decision framework</em>, not as shopping advice.</p><aside class=\"box example\"><p class=\"box-title\">Warm-up — level 0 vs unearned level 2</p><p>Level-ish 0: train in a notebook, copy a pickle to a VM, hope. Pain: 3 engineer-hours × 8 deploys/month = 24h toil, plus irreproducible “what data built this?” Level 2 fantasy without gates: auto-retrain on a broken labeling pipe — automation scales harm. Earned step: pin datasets + CD with a canary kill rule before CT triggers. Rules of ML rhyme: solid pipeline before complexity.</p></aside>\n<figure class=\"media\"><svg viewBox=\"0 0 720 200\" width=\"100%\" role=\"img\">\n  <rect x=\"20\" y=\"60\" width=\"200\" height=\"80\" rx=\"6\" fill=\"#f7f0e8\" stroke=\"#8a4b2a\"/><text x=\"120\" y=\"95\" text-anchor=\"middle\" font-size=\"12\">Level 0</text><text x=\"120\" y=\"115\" text-anchor=\"middle\" font-size=\"11\">manual train/deploy</text>\n  <rect x=\"260\" y=\"60\" width=\"200\" height=\"80\" rx=\"6\" fill=\"#eef4fa\" stroke=\"#3a5f7a\"/><text x=\"360\" y=\"95\" text-anchor=\"middle\" font-size=\"12\">Level 1</text><text x=\"360\" y=\"115\" text-anchor=\"middle\" font-size=\"11\">pipeline automation</text>\n  <rect x=\"500\" y=\"60\" width=\"200\" height=\"80\" rx=\"6\" fill=\"#eef4fa\" stroke=\"#3a5f7a\"/><text x=\"600\" y=\"95\" text-anchor=\"middle\" font-size=\"12\">Level 2</text><text x=\"600\" y=\"115\" text-anchor=\"middle\" font-size=\"11\">CI/CD + CT</text>\n  <text x=\"360\" y=\"30\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\">MLOps maturity (Google-style sketch)</text>\n</svg>\n<figcaption>Tooling follows failure modes — don’t buy Level 2 on day one.</figcaption></figure>\n<p>I read each rung as: what failure mode disappears, what new failure mode appears, and what acceptance test proves the climb worked. <em>Why</em> go slow: buying a feature store before a parity test gives skew a nicer home. CI tests code; CD ships artifacts; CT rebuilds models — three loops marketing loves to glue.</p><aside class=\"box intuition\"><p class=\"box-title\">Why levels follow pain</p><p><em>Climb when toil or incidents justify cognitive load — unearned maturity is cosplay with YAML.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if leadership mandates “Level 2 by Friday”?</p><p>Translate the mandate into named pains and gates; refuse empty badges. What if deploys_per_month=1? Automation ROI may not pay yet — staying manual can be rational. Corner: CT without label QA is a maturity trap that looks advanced in a diagram.</p></aside>",
+      "sources": [
+        {
+          "label": "Google Cloud — MLOps CD/CT pipelines",
+          "href": "https://cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        },
+        {
+          "label": "Lecture 2 · ML system life cycle (PDF)",
+          "href": "../02_ML_System_Development_Life_Cycle.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 1 — tool map after naming failure modes",
+      "html": "<p>Failure → tool class: irreproducible training → registries + pinned datasets; slow releases → CD/canary; skew → parity tests / feature store; stale models → CT triggers; silent quality drop → monitoring + freshness SLOs (SRE↔MLOps).</p><aside class=\"box example\"><p class=\"box-title\">Numeric toil</p><p>Manual deploy takes 3 engineer-hours × 8 deploys/month = 24h. Automation costing 40h pays back in ~2 months — if deploys are actually the bottleneck (measure first).</p></aside><aside class=\"box think\"><p class=\"box-title\">Pain → tool class</p><p>Irreproducible training → registry + pinned data; slow releases → CD/canary; skew → parity tests / store; stale models → CT; silent drops → monitoring + freshness SLOs. Warm-up: pick one pain you felt and refuse to name a brand until the class is clear. Numeric toil: 3h×8 deploys=24h/mo — automation ROI depends on measured pain.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why map after pains</p><p><em>Reverse order is how catalogs enter budgets without impact.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if two pains share one tool?</p><p>Fine — still measure both acceptance tests.</p></aside>",
+      "sources": [
+        {
+          "label": "Applying SRE principles to MLOps pipelines",
+          "href": "https://cloud.google.com/blog/products/devops-sre/applying-sre-principles-to-your-mlops-pipelines",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Cloud — MLOps CD/CT pipelines",
+          "href": "https://cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Myth → counterexample table",
+      "html": "<table style=\"width:100%;font-size:14px;border-collapse:collapse\"><tr><th align=\"left\">Myth</th><th align=\"left\">Counterexample</th></tr><tr><td>MLOps = buy a platform</td><td>Level 0 team with clear gates can outperform tool-rich chaos</td></tr><tr><td>More automation always safer</td><td>CT on bad labels scales harm</td></tr><tr><td>MLOps replaces data science</td><td>Still need problem framing &amp; error analysis</td></tr><tr><td>10% ML / 90% eng is insulting</td><td>Matches Sculley tiny-box reality for many products</td></tr></table><aside class=\"box intuition\"><p class=\"box-title\">Why this step</p><p><em>Myths waste budget; counterexamples keep Lecture 2 honest.</em></p></aside><aside class=\"box think\"><p class=\"box-title\">Reading the table as a study note</p><p>Each myth has a counterexample that kept me from cargo-culting. Warm-up: rewrite one row with a story from a past project (even a class project). The table is a checklist for design reviews: “are we buying a platform to avoid naming gates?”</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why counterexamples beat lectures</p><p><em>They stick when a vendor pitch arrives.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if automation truly reduces toil a lot?</p><p>Then climb a maturity level — myths warn against unearned climbs, not against all climbs.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 2 · ML system life cycle (PDF)",
+          "href": "../02_ML_System_Development_Life_Cycle.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Cloud — MLOps CD/CT pipelines",
+          "href": "https://cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Playground — toil vs automation ROI",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Orient — what this toy is asking</p><p>Before I buy a platform, I want a crude ROI on deploy toil versus build cost. This playground does not deploy anything — it forces me to edit rates and see when automation is premature.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why ROI before YAML</p><p><em>Why:</em> maturity climbs should follow measured pain. If break-even is “never” at current deploy frequency, the honest design choice may be better gates, not more DAGs.</p></aside><pre class=\"playground\">\nmanual_hours_per_deploy = 3.0\ndeploys_per_month = 8\nautomate_build_hours = 40\nmonths = 6\nmanual = manual_hours_per_deploy * deploys_per_month * months\nsaved = manual - automate_build_hours\nprint(f\"manual {months}mo hours:\", manual)\nprint(\"net hours saved if automation perfect:\", saved)\nprint(\"break-even months:\", automate_build_hours / (manual_hours_per_deploy * deploys_per_month))\n# Edit rates — if deploys_per_month=1, automation may not pay off yet.\n</pre><aside class=\"box whatif\"><p class=\"box-title\">Try / what-if</p><p>Set <code>deploys_per_month=1</code> and re-read break-even. What if automation is imperfect (rework)? Shrink <code>saved</code> mentally — still demand an acceptance test for the climb.</p></aside>",
+      "sources": [
+        {
+          "label": "Applying SRE principles to MLOps pipelines",
+          "href": "https://cloud.google.com/blog/products/devops-sre/applying-sre-principles-to-your-mlops-pipelines",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Applications + freshness SLOs",
+      "html": "<p>SRE-on-MLOps: treat data/model freshness as SLOs — e.g. “features updated ≤ 1h.” Applications: ads, recommendations, fraud. Course: Lecture 2 myths section; bridges to deploy/monitor decks.</p><aside class=\"box def\"><p class=\"box-title\">How this showed up</p><p>DevOps culture + ML debt papers + cloud reference architectures → “MLOps” as shared jargon.</p></aside><aside class=\"box think\"><p class=\"box-title\">Freshness as an SRE-shaped promise</p><p>Treat feature/model age as SLOs (“features ≤1h”). Ads, recommendations, fraud care. Warm-up: write one freshness SLI and one quality proxy for a system you know. Course bridge: deploy/monitor decks inherit these SLOs.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why freshness sits under MLOps</p><p><em>Ops without freshness becomes restart scripts while models quietly rot.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if batch pipelines cannot meet 1h?</p><p>Negotiate the SLO or change serving mode — do not pretend.</p></aside><aside class=\"box example\"><p class=\"box-title\">Freshness sentence</p><p>I write one SLO in SRE shape: “95% of scoring requests use features aged ≤ 60 minutes.” If I cannot measure age, I do not have an MLOps freshness story — only a restart script.</p></aside>",
+      "sources": [
+        {
+          "label": "Applying SRE principles to MLOps pipelines",
+          "href": "https://cloud.google.com/blog/products/devops-sre/applying-sre-principles-to-your-mlops-pipelines",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Cloud — MLOps CD/CT pipelines",
+          "href": "https://cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning",
+          "kind": "paper"
+        },
+        {
+          "label": "Lecture 2 · ML system life cycle (PDF)",
+          "href": "../02_ML_System_Development_Life_Cycle.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Corner / what-if",
+      "html": "<aside class=\"box whatif\"><p class=\"box-title\">Corner / what if</p><ul><li>What if CI is green but data schema drifted? Need data tests in the pipeline.</li><li>What if registry exists but nobody checks lineage in incidents?</li><li>What if ε→0 toil via automation but on-call cognitive load explodes from opaque DAGs?</li></ul></aside><aside class=\"box think\"><p class=\"box-title\">MLOps corners</p><p>CT on bad labels; feature store without parity tests; CD without canaries; maturity cosplay; toil mismeasured. Warm-up what-if: deploys_per_month=1 — automation ROI may not pay yet; that is allowed.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why corners after ROI playground</p><p><em>Numbers without failure modes still mislead.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if leadership mandates “MLOps Level 2 by Friday”?</p><p>Translate into specific gates and pains; refuse empty level badges.</p></aside><aside class=\"box example\"><p class=\"box-title\">Unearned climb story</p><p>Corner I fear: YAML for CT merged Friday, label vendor changed taxonomy Saturday, models auto-train Sunday. Automation without QA is how maturity diagrams become incident timelines.</p></aside>",
+      "sources": [
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Cloud — MLOps CD/CT pipelines",
+          "href": "https://cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning",
+          "kind": "paper"
+        },
+        {
+          "label": "Applying SRE principles to MLOps pipelines",
+          "href": "https://cloud.google.com/blog/products/devops-sre/applying-sre-principles-to-your-mlops-pipelines",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Practice + sample",
+      "html": "<aside class=\"box practice\"><p class=\"box-title\">Practice</p><p>List three failure modes for your course project and the cheapest control before buying a platform.</p></aside><aside class=\"box hwq\"><p class=\"box-title\">Sample</p><p>“We need MLOps” — rewrite as a proposal with one maturity level, two failure modes, one SLO, and one non-goal.</p></aside><aside class=\"box hwsol\"><p class=\"box-title\">Sketch</p><p>Level 1 pipelines; failures=skew &amp; manual deploys; freshness SLO; non-goal=auto neural arch search.</p></aside><aside class=\"box think\"><p class=\"box-title\">Practicing a maturity justification</p><p>Write: current level symptoms, top toil metric, next automation, kill criteria if it fails. Warm-up sample: “manual deploys 3h; next=CD with canary; kill if canary metrics undefined.”</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why kill criteria belong</p><p><em>Otherwise tools become permanent without proving value.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if the sample question asks for a tool list?</p><p>Answer with failure modes first, tools second.</p></aside><aside class=\"box example\"><p class=\"box-title\">Kill criteria line</p><p>Practice answer template: “Adopt CD canary; kill the project if canary metrics are undefined after two weeks.” Tools without kill criteria become permanent furniture.</p></aside>",
+      "sources": [
+        {
+          "label": "Google Cloud — MLOps CD/CT pipelines",
+          "href": "https://cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        },
+        {
+          "label": "Lecture 2 · ML system life cycle (PDF)",
+          "href": "../02_ML_System_Development_Life_Cycle.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Further + takeaway",
+      "html": "<aside class=\"box sources\"><p class=\"box-title\">Further</p><p>Google MLOps CD/CT; SRE↔MLOps freshness; Rules of ML; next 03 labeling quality.</p></aside><aside class=\"box result\"><p class=\"box-title\">Takeaway</p><p>MLOps is discipline + staged automation; distinguish CI/CD/CT; tools follow named pains; reduce toil without scaling bad data.</p></aside><aside class=\"box think\"><p class=\"box-title\">MLOps takeaway</p><p>Further: Google MLOps CD/CT, SRE-on-MLOps blog, Lecture 2 myths. Takeaway: climb automation when measured pain justifies cognitive load; CI≠CD≠CT; parity tests before stores.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why this takeaway is anti-shopping-list</p><p><em>It changes the order of decisions under budget pressure.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if I only remember tool names?</p><p>I failed the module — names without pains are trivia.</p></aside><aside class=\"box example\"><p class=\"box-title\">Anti-catalog sticky</p><p>Final line in my notes: CI≠CD≠CT; parity test before store; climb on measured toil. If I catch myself listing vendors first, I failed this module’s intent.</p></aside>",
+      "sources": [
+        {
+          "label": "Google Cloud — MLOps CD/CT pipelines",
+          "href": "https://cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning",
+          "kind": "paper"
+        },
+        {
+          "label": "Applying SRE principles to MLOps pipelines",
+          "href": "https://cloud.google.com/blog/products/devops-sre/applying-sre-principles-to-your-mlops-pipelines",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        },
+        {
+          "label": "Lecture 2 · ML system life cycle (PDF)",
+          "href": "../02_ML_System_Development_Life_Cycle.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Micro-quiz — MLOps",
+      "html": "<p>Myths from Lecture 2 Part 3, continuous training versus “how often should I update,” and whether tool logos without named pain count as MLOps. Capability before cadence.</p><aside class=\"box think\"><p class=\"box-title\">Check yourself</p><p>Can I refute deploying is easy in plain language — reliable, versioned, observable — and cite Booking or Uber model counts without pretending exact numbers matter more than the magnitude? Can I define continuous training as triggers on data signals, not only container continuous delivery?</p></aside><aside class=\"box example\"><p class=\"box-title\">Warm-up before you click</p><p>Warm-up: five myths translated — hard means reliable; many models; updates are normal; overnight business transformation is fantasy; scale is everyone’s problem in larger orgs. Tool map only after naming which failure DVC, MLflow, or Evidently prevents.</p></aside><aside class=\"box watch\"><p class=\"box-title\">What breaks if…</p><p>What breaks if we install five platforms without standardizing handoffs? YAML chaos pages humans but nobody owns the relabel loop when drift fires. Monitoring without a ticket into data-centric work is alert theater.</p></aside><aside class=\"box practice\"><p class=\"box-title\">Quiz mindset</p><p>Myth answers should name a delivery failure, not a vendor. If an option equates MLOps with buying Vertex or SageMaker, I slow down and ask what pain was never written down.</p></aside>",
+      "sources": [
+        {
+          "label": "Google Cloud — MLOps CD/CT pipelines",
+          "href": "https://cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning",
+          "kind": "paper"
+        },
+        {
+          "label": "Applying SRE principles to MLOps pipelines",
+          "href": "https://cloud.google.com/blog/products/devops-sre/applying-sre-principles-to-your-mlops-pipelines",
+          "kind": "paper"
+        },
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        }
+      ],
+      "videos": [],
+      "quiz": [
+        {
+          "q": "CT in Google MLOps language primarily means…",
+          "choices": [
+            "Continuous typing",
+            "Continuous training of models from triggers/schedules/data signals",
+            "Only container CD",
+            "Code formatting"
+          ],
+          "answer": "Continuous training of models from triggers/schedules/data signals",
+          "why": "CT extends automation to model rebuilds."
+        },
+        {
+          "q": "Best first step when someone says “buy an MLOps platform”?",
+          "choices": [
+            "Buy the most expensive one",
+            "Name failure modes / toil and pick maturity controls that address them",
+            "Ban monitoring",
+            "Delete CI"
+          ],
+          "answer": "Name failure modes / toil and pick maturity controls that address them",
+          "why": "Tools after pain."
+        },
+        {
+          "q": "3h×8 deploys/month; 40h to automate. Break-even months ≈",
+          "choices": [
+            "1.67",
+            "8",
+            "40",
+            "0"
+          ],
+          "answer": "1.67",
+          "why": "40 / (3×8) ≈ 1.67 months."
+        },
+        {
+          "q": "Automating CT on poisoned labels mainly…",
+          "choices": [
+            "Removes all risk",
+            "Can scale data bugs into production faster",
+            "Fixes skew automatically",
+            "Replaces SLOs"
+          ],
+          "answer": "Can scale data bugs into production faster",
+          "why": "Automation amplifies whatever you feed it."
+        }
+      ]
+    }
+  ]
+}

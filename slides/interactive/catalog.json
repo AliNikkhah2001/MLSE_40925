@@ -1,15 +1,126 @@
 {
-  "title": "Machine Learning Systems Engineering",
+  "title": "Interactive MLSE teaching session",
+  "summary": "Student-walkthrough decks covering Lecture 1 Introduction, Lecture 2 ML system development life cycle, and systems foundations for data, training/evaluation/monitoring, deployment, and practice.",
   "modules": [
     {
+      "id": "session",
+      "title": "0 · Session",
+      "decks": [
+        {
+          "id": "00-session",
+          "title": "How this session works",
+          "file": "decks/00-session.json",
+          "slides": 14
+        }
+      ]
+    },
+    {
       "id": "intro",
-      "title": "Introduction",
-      "slides": 3
+      "title": "1 · Introduction (Lecture 1)",
+      "decks": [
+        {
+          "id": "01a-why-systems",
+          "title": "01a · Why ML systems?",
+          "file": "decks/01a-why-systems.json",
+          "slides": 14
+        },
+        {
+          "id": "01b-systems-design",
+          "title": "01b · What is ML systems design?",
+          "file": "decks/01b-systems-design.json",
+          "slides": 14
+        },
+        {
+          "id": "01c-genai-scale-cost",
+          "title": "01c · GenAI, scaling, and cost",
+          "file": "decks/01c-genai-scale-cost.json",
+          "slides": 14
+        },
+        {
+          "id": "01d-research-vs-production",
+          "title": "01d · Research vs production",
+          "file": "decks/01d-research-vs-production.json",
+          "slides": 14
+        },
+        {
+          "id": "01e-code-data-efficiency",
+          "title": "01e · Code↔data coupling & efficiency",
+          "file": "decks/01e-code-data-efficiency.json",
+          "slides": 14
+        }
+      ]
     },
     {
       "id": "lifecycle",
-      "title": "ML system life cycle",
-      "slides": 3
+      "title": "2 · ML system life cycle (Lecture 2)",
+      "decks": [
+        {
+          "id": "02a-iterative-lifecycle",
+          "title": "02a · Iterative life cycle & CRISP-ML(Q)",
+          "file": "decks/02a-iterative-lifecycle.json",
+          "slides": 13
+        },
+        {
+          "id": "02b-data-centric",
+          "title": "02b · Data-centric AI",
+          "file": "decks/02b-data-centric.json",
+          "slides": 13
+        },
+        {
+          "id": "02c-mlops",
+          "title": "02c · MLOps myths and tooling",
+          "file": "decks/02c-mlops.json",
+          "slides": 13
+        }
+      ]
+    },
+    {
+      "id": "data",
+      "title": "3 · Data / labeling / quality",
+      "decks": [
+        {
+          "id": "03-data-labeling-quality",
+          "title": "03 · Data, labeling & quality what-ifs",
+          "file": "decks/03-data-labeling-quality.json",
+          "slides": 13
+        }
+      ]
+    },
+    {
+      "id": "train",
+      "title": "4 · Train / eval / monitor",
+      "decks": [
+        {
+          "id": "04-train-eval-monitor",
+          "title": "04 · Training, evaluation & monitoring bridge",
+          "file": "decks/04-train-eval-monitor.json",
+          "slides": 13
+        }
+      ]
+    },
+    {
+      "id": "deploy",
+      "title": "5 · Deploy / serve / feedback",
+      "decks": [
+        {
+          "id": "05-deploy-serve-feedback",
+          "title": "05 · Deployment, serving & feedback loops",
+          "file": "decks/05-deploy-serve-feedback.json",
+          "slides": 13
+        }
+      ]
+    },
+    {
+      "id": "practice",
+      "title": "6 · Practice & further study",
+      "decks": [
+        {
+          "id": "06-practice-further",
+          "title": "06 · Practice & further study",
+          "file": "decks/06-practice-further.json",
+          "slides": 15
+        }
+      ]
     }
   ]
 }

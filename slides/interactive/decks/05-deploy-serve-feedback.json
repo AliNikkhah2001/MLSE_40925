@@ -1,0 +1,373 @@
+{
+  "id": "05-deploy-serve-feedback",
+  "title": "05 · Deployment, serving & feedback loops",
+  "slides": [
+    {
+      "title": "Orient — shipping is a controlled experiment",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">What are we trying to understand?</p><p>Deploy isn’t “copy the checkpoint.” I need canaries, versions/rollback, serving modes, and how feedback loops can hide (Sculley).</p></aside><p>Hop 0: <dfn>Deployment &amp; serving</dfn> means releasing model versions to users under risk controls (canary, rollback), choosing batch vs online serving, and managing the data that flows back into training. Capstone bridge for Lectures 1–2 systems arc.</p><aside class=\"box prereq\"><p class=\"box-title\">Two-hop map</p><ul><li><strong>Hop 1:</strong> canaries; versioning/rollback; online feedback / data-engine loops.</li><li><strong>Hop 2:</strong> error budgets; batch vs online serving; hidden feedback loops.</li></ul></aside><aside class=\"box think\"><p class=\"box-title\">Orienting away from file copy</p><p>Shipping a model is closer to running a controlled experiment than copying a file. Canary fractions, durations, kill rules fall out of error budgets and metric variance. Warm-up: 5% traffic for 2 hours at 100 QPS → 36k canary requests — is that enough for your rare slice? Orient asks that before heroics.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why experiment framing</p><p><em>It forces observation design, not optimism.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if we must big-bang for business reasons?</p><p>Then say the risk explicitly and prepare faster rollback — still not a silent file copy.</p></aside>",
+      "sources": [
+        {
+          "label": "Google SRE Workbook — Canarying Releases",
+          "href": "https://sre.google/workbook/canarying-releases/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google SRE — Release Engineering",
+          "href": "https://sre.google/sre-book/release-engineering/",
+          "kind": "paper"
+        },
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "History — release engineering meets ML",
+      "html": "<p>SRE books codified release engineering and canaries for services. ML added model artifacts, feature parity, and delayed quality metrics. Google’s brief guide to running ML in production and MLOps CD patterns spread the practice. Sculley warned that feedback loops make ML deployments uniquely sneaky.</p><aside class=\"box intuition\"><p class=\"box-title\">Why this step</p><p><em>Canaries aren’t ML fashion — they’re borrowed SRE risk control with ML-specific metrics.</em></p></aside><aside class=\"box think\"><p class=\"box-title\">Canaries grew up in SRE</p><p>Release engineering and canarying predate ML; ML adds delayed labels and hidden feedback loops. Warm-up: read SRE workbook canarying next to Sculley feedback-loop warnings — together they define this deck. History keeps us from reinventing progressive delivery poorly.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why history before canary SVG</p><p><em>So the diagram inherits vocabulary (population, duration, metrics) instead of vibes.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if mobile edge releases differ?</p><p>Staged app releases are cousins — same blast-radius thinking.</p></aside>",
+      "sources": [
+        {
+          "label": "Google SRE Workbook — Canarying Releases",
+          "href": "https://sre.google/workbook/canarying-releases/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google SRE — Release Engineering",
+          "href": "https://sre.google/sre-book/release-engineering/",
+          "kind": "paper"
+        },
+        {
+          "label": "Brief Guide to Running ML in Production (Google)",
+          "href": "https://research.google/pubs/a-brief-guide-to-running-ml-systems-in-production/",
+          "kind": "paper"
+        },
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Cloud — MLOps CD/CT pipelines",
+          "href": "https://cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 2 — error budgets",
+      "html": "<p>Hop 2: an <dfn>error budget</dfn> is the allowed unreliability derived from an SLO (e.g. 99.9% availability → 0.1% budget). Canaries consume budget deliberately to learn; if budget is burned, freeze risky releases.</p><aside class=\"box example\"><p class=\"box-title\">Warm-up (SRE workbook spirit)</p><p>5% canary. If canary doubles error rate relative to baseline, budget burn accelerates ~ with canary fraction × excess errors. Kill switch beats “maybe it will improve after more traffic.”</p></aside><p>You need error budgets so canary duration/size are engineering choices, not vibes.</p><aside class=\"box think\"><p class=\"box-title\">Budget as permission to change</p><p>Error budget = allowed unreliability from an SLO (e.g., 99.9% → 0.1% error budget). Warm-up: if canary burns budget too fast, freeze releases. Budgets turn arguments into arithmetic and protect reliability while still allowing change.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why budgets under deploy</p><p><em>Without them, canary kill rules are arbitrary percentages.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if ML quality lacks a crisp SLO?</p><p>Define proxies and sample audits — still budget something measurable.</p></aside>",
+      "sources": [
+        {
+          "label": "Google SRE — Service Level Objectives",
+          "href": "https://sre.google/sre-book/service-level-objectives/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google SRE Workbook — Canarying Releases",
+          "href": "https://sre.google/workbook/canarying-releases/",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 2 — batch vs online serving + hidden loops",
+      "html": "<p><dfn>Batch serving</dfn>: score offline, write tables. <dfn>Online serving</dfn>: score on request. Sculley <dfn>hidden feedback loops</dfn>: model outputs influence future inputs/labels (recommendations shape clicks that retrain ranking).</p><aside class=\"box whatif\"><p class=\"box-title\">What if the loop is invisible?</p><p>Two models feed each other via user state — changes look like “data drift” but are coupled controllers.</p></aside><aside class=\"box think\"><p class=\"box-title\">Serving mode changes promises</p><p>Batch vs online changes freshness and latency promises. Hidden feedback loops: predictions reshape future training data while dashboards blame “drift.” Warm-up: recommendations that only show popular items deepen popularity — looks like drift, is coupling. Deploy checklists must name the loop.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why this is hop-2 under canaries</p><p><em>Canaries measure short-term; loops harm long-term distributions.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if we log predictions into training unfiltered?</p><p>We may amplify bias — filtering/exploration policy is part of deploy design.</p></aside>",
+      "sources": [
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Brief Guide to Running ML in Production (Google)",
+          "href": "https://research.google/pubs/a-brief-guide-to-running-ml-systems-in-production/",
+          "kind": "paper"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        },
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 1 — canary releases",
+      "html": "<p>Ask/orient: shipping a new model file to 100% traffic is a faith-based ritual. A <dfn>canary release</dfn> sends a small traffic fraction to the new version, compares golden signals plus ML quality proxies, then promotes or rolls back. Hop 1 is learning the SRE workbook questions — population, duration, metrics — applied to ML where labels may be delayed.</p><aside class=\"box example\"><p class=\"box-title\">Warm-up — 95/5 for two hours</p><p>Baseline error 2.0%. Canary at 5% traffic, 100 QPS, 2 hours → about 36 000 canary requests. Suppose canary error 2.8% and complaints +10% while latency OK. Kill rule example: rollback if errors &gt; 1.2× baseline or complaints exceed budget burn. Promote only if metrics stay inside thresholds for the planned duration — not because offline AUROC looked nicer yesterday.</p></aside>\n<figure class=\"media\"><svg viewBox=\"0 0 720 230\" width=\"100%\" role=\"img\">\n  <rect x=\"40\" y=\"70\" width=\"280\" height=\"100\" rx=\"8\" fill=\"#eef4fa\" stroke=\"#3a5f7a\"/>\n  <text x=\"180\" y=\"110\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\">Champion 95%</text>\n  <text x=\"180\" y=\"140\" text-anchor=\"middle\" font-size=\"12\">stable traffic</text>\n  <rect x=\"400\" y=\"70\" width=\"280\" height=\"100\" rx=\"8\" fill=\"#f7f0e8\" stroke=\"#8a4b2a\"/>\n  <text x=\"540\" y=\"110\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\">Canary 5%</text>\n  <text x=\"540\" y=\"140\" text-anchor=\"middle\" font-size=\"12\">new model version</text>\n  <text x=\"360\" y=\"40\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\">Canary release (SRE workbook sketch)</text>\n  <text x=\"360\" y=\"210\" text-anchor=\"middle\" font-size=\"12\">Compare metrics → promote or rollback</text>\n</svg>\n<figcaption>Canary ≠ blue/green: canary is a small progressive risk slice.</figcaption></figure>\n<aside class=\"box def\"><p class=\"box-title\">Glossary — blue/green vs canary</p><p><dfn>Blue/green</dfn>: two full environments, switch traffic. <dfn>Canary</dfn>: progressive partial exposure. Different blast-radius curves.</p></aside><p><em>Why</em> canaries for ML: weight files interact with feature configs, caches, and user behavior; blast radius should be intentional. Fractions and durations should fall out of error budgets and metric variance, not optimism. Rollback must rewind matching feature config or I invent skew by hand.</p><aside class=\"box intuition\"><p class=\"box-title\">Why 5% is not a superstition</p><p><em>5% without duration, metrics, and kill rules is cosplay. The hop is the observation design.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if the harmed slice is 0.5% of traffic?</p><p>A short 5% canary may never see it — stratify, extend duration, or use targeted cohorts. What if business demands same-day 100%? Name the risk and prepare faster rollback; still not a silent file copy. Corner: canary green on averages while a hidden feedback loop slowly poisons next week’s training distribution.</p></aside>",
+      "sources": [
+        {
+          "label": "Google SRE Workbook — Canarying Releases",
+          "href": "https://sre.google/workbook/canarying-releases/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google SRE — Release Engineering",
+          "href": "https://sre.google/sre-book/release-engineering/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Cloud — MLOps CD/CT pipelines",
+          "href": "https://cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 1 — versioning, rollback, feedback engines",
+      "html": "<p>Version models immutably (registry IDs). Rollback = point traffic to last known good + matching feature config. <dfn>Feedback / data engine</dfn>: capture outcomes (clicks, corrections) into labeling/training queues — intentionally, with privacy controls.</p><aside class=\"box example\"><p class=\"box-title\">Numeric</p><p>Canary 5% for 2 hours at 100 QPS → 36 000 canary requests. Enough to estimate a 1% error-rate delta roughly; rare slices may still be undersampled — design duration per metric variance.</p></aside><aside class=\"box think\"><p class=\"box-title\">Immutable IDs and intentional feedback</p><p>Registry IDs; rollback = last known good weights + matching feature config; feedback engines capture outcomes into queues with privacy controls. Warm-up: rollback weights but forget feature flag → self-inflicted skew. Feedback must be intentional, not a side effect.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why these complete hop-1 with canaries</p><p><em>Canary without rollback is a trap; canary without feedback wastes learning.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if privacy forbids storing outcomes?</p><p>Then design aggregated/federated feedback — still name the path.</p></aside>",
+      "sources": [
+        {
+          "label": "Google Cloud — MLOps CD/CT pipelines",
+          "href": "https://cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning",
+          "kind": "paper"
+        },
+        {
+          "label": "Brief Guide to Running ML in Production (Google)",
+          "href": "https://research.google/pubs/a-brief-guide-to-running-ml-systems-in-production/",
+          "kind": "paper"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google SRE Workbook — Canarying Releases",
+          "href": "https://sre.google/workbook/canarying-releases/",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Numerical canary decision",
+      "html": "<p>Baseline error 2.0%. Canary error 2.8% over 36k requests. Relative 1.4×. Latency OK. Product also tracks complaint rate +10% on canary users. Decision: rollback; file skew + policy tickets. Even if offline gates passed (04), serving reality wins.</p><aside class=\"box intuition\"><p class=\"box-title\">Why this step</p><p><em>I’m coupling error-budget thinking to an actual go/no-go.</em></p></aside><aside class=\"box think\"><p class=\"box-title\">Go/no-go with numbers</p><p>Baseline error 2.0%; canary 2.8% on 36k requests; complaints +10%; latency OK → rollback; file skew/policy tickets. Warm-up: recompute relative 1.4× and ask whether your kill rule is 1.2× or budget-based. Offline gates from 04 can still lose to serving reality.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why numerical decision rehearsal</p><p><em>It couples error budgets to action under time pressure.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if canary error is 2.1% — noise or signal?</p><p>Check confidence intervals / duration — teaching toy thresholds are not gospel.</p></aside><aside class=\"box example\"><p class=\"box-title\">Relative error drill</p><p>2.8% vs 2.0% is 1.4× — I say the relative out loud so kill rules stop being absolute superstition. Then I ask whether 36k requests saw the rare slice at all.</p></aside>",
+      "sources": [
+        {
+          "label": "Google SRE Workbook — Canarying Releases",
+          "href": "https://sre.google/workbook/canarying-releases/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google SRE — Service Level Objectives",
+          "href": "https://sre.google/sre-book/service-level-objectives/",
+          "kind": "paper"
+        },
+        {
+          "label": "Brief Guide to Running ML in Production (Google)",
+          "href": "https://research.google/pubs/a-brief-guide-to-running-ml-systems-in-production/",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Playground — canary burn sketch",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Orient — what this toy is asking</p><p>I am coupling a crude kill rule to canary versus baseline error rates. This is not the SRE workbook’s full budget math — it is practice for thresholded action: CONTINUE vs ROLLBACK when I edit the numbers.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why a burn sketch</p><p><em>Why:</em> error-budget talk stays abstract until I see a printout that says ROLLBACK. Edit <code>canary_err</code> and feel the decision flip.</p></aside><pre class=\"playground\">\nbaseline_err = 0.020\ncanary_err = 0.028\ncanary_frac = 0.05\n# Toy: excess errors attributed to canary mix\nexcess = max(0.0, canary_err - baseline_err)\n# Rough relative burn factor vs baseline-only world\nburn_factor = 1 + canary_frac * (canary_err / baseline_err - 1)\nprint(f\"excess err rate on canary pop: {excess:.3f}\")\nprint(f\"toy burn_factor vs baseline: {burn_factor:.3f}\")\nprint(\"action:\", \"ROLLBACK\" if canary_err > 1.2 * baseline_err else \"CONTINUE\")\n# Edit canary_err to 0.021 and re-run\n</pre><aside class=\"box whatif\"><p class=\"box-title\">Try / what-if</p><p>Set <code>canary_err = 0.021</code> — is CONTINUE correct or just noise? Real designs need duration and variance, not only a 1.2× superstition.</p></aside>",
+      "sources": [
+        {
+          "label": "Google SRE Workbook — Canarying Releases",
+          "href": "https://sre.google/workbook/canarying-releases/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google SRE — Service Level Objectives",
+          "href": "https://sre.google/sre-book/service-level-objectives/",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Applications + cloud vs edge",
+      "html": "<p>Cloud online scoring, batch churn tables, on-device edge models (latency/privacy). Same canary/rollback ideas; edge adds staged app releases. Course lectures nod at serving modes; industry: ads, fraud, mobile ML kits.</p><aside class=\"box def\"><p class=\"box-title\">How this showed up</p><p>Release engineering + ML artifact versioning + Sculley loops → modern “deploy ML” checklists.</p></aside><aside class=\"box think\"><p class=\"box-title\">Same ideas, different blast radius</p><p>Cloud online scoring, batch churn, on-device edge. Warm-up: pick one and name canary unit (request %, device %, cohort). Course nods at serving modes; industry fills details.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why applications after canary math</p><p><em>Units change; blast-radius thinking does not.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if edge cannot partial-canary easily?</p><p>Use staged rollouts / regional rings — cousin patterns.</p></aside><aside class=\"box example\"><p class=\"box-title\">Canary unit naming</p><p>Cloud: % of requests. Edge: % of devices or staged app rings. Batch: % of job partitions. Same blast-radius idea; wrong unit makes “5%” meaningless.</p></aside>",
+      "sources": [
+        {
+          "label": "Brief Guide to Running ML in Production (Google)",
+          "href": "https://research.google/pubs/a-brief-guide-to-running-ml-systems-in-production/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Cloud — MLOps CD/CT pipelines",
+          "href": "https://cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning",
+          "kind": "paper"
+        },
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Lecture 2 · ML system life cycle (PDF)",
+          "href": "../02_ML_System_Development_Life_Cycle.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Corner / what-if",
+      "html": "<aside class=\"box whatif\"><p class=\"box-title\">Corner / what if</p><ul><li>What if canary users aren’t random (only internal dogs)? Metrics lie — sampling bias.</li><li>What if rollback leaves feature config on vNext? Partial rollback = skew.</li><li>What if feedback loop rewards clickbait? Optimize long-term metrics / constraints.</li><li>Edge: what if users offline for days? Staged compatibility matters.</li></ul></aside><aside class=\"box think\"><p class=\"box-title\">Deploy corners</p><p>Rollback without feature config; canary too short for rare slices; hidden loops; batch freshness miss; edge binary releases. Warm-up what-if: ε→0 exploration in feedback — training distribution collapses to exploit.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why corners after applications</p><p><em>They become checklist items on the deploy doc.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if product demands 100% same-day?</p><p>Trade reliability explicitly — budgets make the trade visible.</p></aside><aside class=\"box example\"><p class=\"box-title\">Rollback footgun</p><p>Corner I underline twice: rollback weights but leave the new feature flag on. That self-inflicted skew shows up as “mystery drift” on Monday.</p></aside>",
+      "sources": [
+        {
+          "label": "Google SRE Workbook — Canarying Releases",
+          "href": "https://sre.google/workbook/canarying-releases/",
+          "kind": "paper"
+        },
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Brief Guide to Running ML in Production (Google)",
+          "href": "https://research.google/pubs/a-brief-guide-to-running-ml-systems-in-production/",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Practice + sample",
+      "html": "<aside class=\"box practice\"><p class=\"box-title\">Practice</p><p>Write a canary plan: %, duration, metrics, rollback owner, and one hidden-loop check.</p></aside><aside class=\"box hwq\"><p class=\"box-title\">Sample</p><p>Contrast blue/green vs canary for a recommender. Include feedback-loop risk.</p></aside><aside class=\"box hwsol\"><p class=\"box-title\">Sketch</p><p>Canary limits blast radius &amp; learns online; blue/green switches fast but risks all-or-nothing; both need loop monitoring on item consumption.</p></aside><aside class=\"box think\"><p class=\"box-title\">Practicing a canary card</p><p>Write fraction, duration, metrics, kill rule, rollback steps including feature config. Warm-up: “5%, 2h, errors+latency+complaints, kill if errors&gt;1.2× baseline, rollback model+flag.”</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why include feature config in practice</p><p><em>That is the uniquely ML footgun.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if sample answer omits feedback loops?</p><p>Add a line: “how do predictions re-enter training?”</p></aside><aside class=\"box example\"><p class=\"box-title\">Feedback line on the card</p><p>Canary card practice ends with: “How do predictions re-enter training, and with what filters?” If blank, we planned a ship but not a learning system.</p></aside>",
+      "sources": [
+        {
+          "label": "Google SRE Workbook — Canarying Releases",
+          "href": "https://sre.google/workbook/canarying-releases/",
+          "kind": "paper"
+        },
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Cloud — MLOps CD/CT pipelines",
+          "href": "https://cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Further + takeaway",
+      "html": "<aside class=\"box sources\"><p class=\"box-title\">Further</p><p>SRE canary workbook; release engineering; Sculley feedback loops; Brief Guide; MLOps CD.</p></aside><aside class=\"box result\"><p class=\"box-title\">Takeaway</p><p>Deploy with versions, canaries, error budgets, and rollback; choose serving mode deliberately; hunt hidden feedback loops.</p></aside><aside class=\"box think\"><p class=\"box-title\">Deploy takeaway</p><p>Further: SRE canarying workbook, Brief Guide to ML in production, Sculley loops. Takeaway: ship as experiment; budget-based kill rules; rollback includes features; name hidden feedback loops.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why this takeaway is a checklist</p><p><em>On-call needs checklists more than essays.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if I only remember canary=5%?</p><p>Without duration, metrics, and rollback, 5% is superstition.</p></aside><aside class=\"box example\"><p class=\"box-title\">Deploy checklist breath</p><p>Ship as experiment; budget-based kill rules; rollback includes feature config; name hidden feedback loops. If I only remember “canary = 5%,” I learned a superstition, not a practice.</p></aside>\n<aside class=\"box think\"><p class=\"box-title\">Closing release engineering for ML</p><p>Further: SRE canarying workbook, Brief Guide to running ML in production, Sculley on hidden loops. Exit ticket: write fraction, duration, metrics, kill rule, and rollback steps including flags. That card is the module compressed for on-call.</p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if product demands same-day 100%?</p><p>Trade reliability explicitly with the error budget visible. Big-bang can be a business choice; silent file-copy without observation design cannot.</p></aside>",
+      "sources": [
+        {
+          "label": "Google SRE Workbook — Canarying Releases",
+          "href": "https://sre.google/workbook/canarying-releases/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google SRE — Release Engineering",
+          "href": "https://sre.google/sre-book/release-engineering/",
+          "kind": "paper"
+        },
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Brief Guide to Running ML in Production (Google)",
+          "href": "https://research.google/pubs/a-brief-guide-to-running-ml-systems-in-production/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Cloud — MLOps CD/CT pipelines",
+          "href": "https://cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Micro-quiz — deploy/serve/feedback",
+      "html": "<p>Canaries and error budgets, Sculley hidden feedback loops, and whether batch or online serving matches feature freshness — module 05 closes the life cycle into module 03’s data engine.</p><aside class=\"box think\"><p class=\"box-title\">Check yourself</p><p>Can I define a canary as a small traffic fraction limiting blast radius? Can I paraphrase hidden feedback loops — model outputs change future inputs or labels — without confusing them with Git merge pain? Can I argue which ETA features must be online?</p></aside><aside class=\"box example\"><p class=\"box-title\">Warm-up before you click</p><p>Warm-up: nightly churn scores in a table versus checkout fraud scoring in milliseconds. Versioned model weights without versioned feature schemas make canaries compare skewed apples. Tesla-style data engine: production mistakes become relabel candidates — without that, monitoring only pages.</p></aside><aside class=\"box watch\"><p class=\"box-title\">What breaks if…</p><p>What breaks if user-feedback sampling oversamples viral edge cases? The model drifts toward niches while average dashboards look stable. Edge devices stuck on old weights for weeks need degradation paths, not denial.</p></aside><aside class=\"box practice\"><p class=\"box-title\">Quiz mindset</p><p>Serving-mode answers must mention freshness, not only throughput. Loop answers should close into labeling or guideline work. If an option deletes monitoring to “simplify deploy,” it is almost surely bait.</p></aside>",
+      "sources": [
+        {
+          "label": "Google SRE Workbook — Canarying Releases",
+          "href": "https://sre.google/workbook/canarying-releases/",
+          "kind": "paper"
+        },
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Google SRE — Service Level Objectives",
+          "href": "https://sre.google/sre-book/service-level-objectives/",
+          "kind": "paper"
+        }
+      ],
+      "videos": [],
+      "quiz": [
+        {
+          "q": "A canary release primarily…",
+          "choices": [
+            "Trains a smaller model",
+            "Exposes a new version to a small traffic fraction to limit blast radius",
+            "Deletes monitoring",
+            "Replaces SLOs with AUROC"
+          ],
+          "answer": "Exposes a new version to a small traffic fraction to limit blast radius",
+          "why": "SRE canary definition."
+        },
+        {
+          "q": "Hidden feedback loop risk (Sculley) means…",
+          "choices": [
+            "GPUs overheat",
+            "Model outputs change future inputs/labels, coupling systems in hard-to-see ways",
+            "Git merge conflicts",
+            "Batch jobs finish early"
+          ],
+          "answer": "Model outputs change future inputs/labels, coupling systems in hard-to-see ways",
+          "why": "Classic ML-specific debt/risk."
+        },
+        {
+          "q": "Baseline err 2.0%, canary 2.8%. With a 1.2× kill rule, action is…",
+          "choices": [
+            "CONTINUE",
+            "ROLLBACK",
+            "Ignore",
+            "Train longer only"
+          ],
+          "answer": "ROLLBACK",
+          "why": "2.8 &gt; 1.2×2.0 = 2.4 → kill."
+        },
+        {
+          "q": "Error budget is mainly derived from…",
+          "choices": [
+            "An SLO’s allowed unreliability",
+            "The number of notebooks",
+            "Dropout",
+            "Canary fraction alone without SLO"
+          ],
+          "answer": "An SLO’s allowed unreliability",
+          "why": "SRE: budgets come from SLOs."
+        }
+      ]
+    }
+  ]
+}

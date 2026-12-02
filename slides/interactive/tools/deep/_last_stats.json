@@ -1,0 +1,119 @@
+[
+  {
+    "id": "00-session",
+    "slides": 14,
+    "words": 2362,
+    "short_slides": [],
+    "quiz_items": 4,
+    "has_playground": true,
+    "has_svg": true
+  },
+  {
+    "id": "01a-why-systems",
+    "slides": 14,
+    "words": 2574,
+    "short_slides": [],
+    "quiz_items": 4,
+    "has_playground": true,
+    "has_svg": true
+  },
+  {
+    "id": "01b-systems-design",
+    "slides": 14,
+    "words": 2680,
+    "short_slides": [],
+    "quiz_items": 4,
+    "has_playground": true,
+    "has_svg": true
+  },
+  {
+    "id": "01c-genai-scale-cost",
+    "slides": 14,
+    "words": 2555,
+    "short_slides": [],
+    "quiz_items": 4,
+    "has_playground": true,
+    "has_svg": true
+  },
+  {
+    "id": "01d-research-vs-production",
+    "slides": 14,
+    "words": 2210,
+    "short_slides": [],
+    "quiz_items": 4,
+    "has_playground": true,
+    "has_svg": true
+  },
+  {
+    "id": "01e-code-data-efficiency",
+    "slides": 14,
+    "words": 2215,
+    "short_slides": [],
+    "quiz_items": 4,
+    "has_playground": true,
+    "has_svg": true
+  },
+  {
+    "id": "02a-iterative-lifecycle",
+    "slides": 13,
+    "words": 2214,
+    "short_slides": [],
+    "quiz_items": 4,
+    "has_playground": true,
+    "has_svg": true
+  },
+  {
+    "id": "02b-data-centric",
+    "slides": 13,
+    "words": 2203,
+    "short_slides": [],
+    "quiz_items": 4,
+    "has_playground": true,
+    "has_svg": true
+  },
+  {
+    "id": "02c-mlops",
+    "slides": 13,
+    "words": 1988,
+    "short_slides": [],
+    "quiz_items": 4,
+    "has_playground": true,
+    "has_svg": true
+  },
+  {
+    "id": "03-data-labeling-quality",
+    "slides": 13,
+    "words": 2007,
+    "short_slides": [],
+    "quiz_items": 4,
+    "has_playground": true,
+    "has_svg": true
+  },
+  {
+    "id": "04-train-eval-monitor",
+    "slides": 13,
+    "words": 2040,
+    "short_slides": [],
+    "quiz_items": 4,
+    "has_playground": true,
+    "has_svg": true
+  },
+  {
+    "id": "05-deploy-serve-feedback",
+    "slides": 13,
+    "words": 2006,
+    "short_slides": [],
+    "quiz_items": 4,
+    "has_playground": true,
+    "has_svg": true
+  },
+  {
+    "id": "06-practice-further",
+    "slides": 15,
+    "words": 2585,
+    "short_slides": [],
+    "quiz_items": 4,
+    "has_playground": true,
+    "has_svg": true
+  }
+]

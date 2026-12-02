@@ -1,0 +1,49 @@
+{
+  "lectures": [
+    {
+      "label": "Lecture 1 · Introduction",
+      "href": "../01-Introduction.pdf",
+      "note": "Why systems, research vs production, coupling, quantization"
+    },
+    {
+      "label": "Lecture 2 · ML system development life cycle",
+      "href": "../02_ML_System_Development_Life_Cycle.pdf",
+      "note": "Iterative process, data-centric AI, MLOps"
+    }
+  ],
+  "papers": [
+    {
+      "label": "Sculley et al. — Hidden Technical Debt in ML Systems",
+      "href": "https://papers.nips.cc/paper/5656-hidden-technical-debt-in-machine-learning-systems",
+      "note": "NeurIPS 2015"
+    },
+    {
+      "label": "Kaplan et al. — Scaling Laws for Neural Language Models",
+      "href": "https://arxiv.org/abs/2001.08361",
+      "note": "2020"
+    },
+    {
+      "label": "Dettmers et al. — LLM.int8()",
+      "href": "https://arxiv.org/abs/2208.07339",
+      "note": "2022"
+    },
+    {
+      "label": "CRISP-ML(Q) overview",
+      "href": "https://ml-ops.org/content/crisp-ml",
+      "note": "Quality-aware ML process"
+    }
+  ],
+  "books": [
+    {
+      "label": "Chip Huyen — Designing Machine Learning Systems (O'Reilly)",
+      "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+      "note": "External; not redistributed here"
+    }
+  ],
+  "videos": [
+    {
+      "label": "Official course site",
+      "href": "https://sut-ce-courses.github.io/mlse/"
+    }
+  ]
+}

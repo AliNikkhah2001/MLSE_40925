@@ -12,6 +12,8 @@ It sits inside the semester repository as a submodule:
 |---|---|
 | Course home | [index.html](index.html) |
 | Slides | [slides/](slides/index.html) |
+| Interactive decks | [slides/interactive/](slides/interactive/) |
+| Study map | [study/](study/index.html) |
 | Homeworks | [homeworks/](homeworks/index.html) |
 
 Live site: [https://alinikkhah2001.github.io/MLSE_40925/](https://alinikkhah2001.github.io/MLSE_40925/)

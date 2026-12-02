@@ -1,0 +1,313 @@
+{
+  "id": "03-data-labeling-quality",
+  "title": "03 · Data, labeling & quality what-ifs",
+  "slides": [
+    {
+      "title": "Orient — when labels lie politely",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">What are we trying to understand?</p><p>We say “labeled data” as if labels were ground truth. I need agreement metrics, gold items, and guideline versioning so quality is engineered.</p></aside><p>Hop 0: <dfn>Label quality</dfn> is the degree to which annotations match the intended task definition under a versioned guideline — not merely how often annotators agree. Required bridge from data-centric (02b) into train/eval (04).</p><aside class=\"box prereq\"><p class=\"box-title\">Two-hop map</p><ul><li><strong>Hop 1:</strong> inter-annotator agreement; gold/honeypot items; guideline versioning.</li><li><strong>Hop 2:</strong> bias in labels; active learning skim; quality tests as CI.</li></ul></aside><aside class=\"box think\"><p class=\"box-title\">Orienting to polite lies</p><p>Labels can be consistent and still wrong for the product goal — or inconsistent because guidelines are mush. Warm-up: two annotators agree that dialect speech is “toxic” 80% of the time; expert panel says 20%. Agreement looks fine; harm is large. Orient is about distrusting the tidy CSV column named label.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why polite lies matter</p><p><em>Models are very good at learning the lie and looking confident.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if we have no gold panel?</p><p>Then build a small one before scaling vendors — cheap insurance.</p></aside>",
+      "sources": [
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        },
+        {
+          "label": "CRISP-ML(Q) overview",
+          "href": "https://ml-ops.org/content/crisp-ml",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "History — industrial labeling & QA",
+      "html": "<p>Crowdsourcing and vendor labeling scaled datasets; quality crises followed (spam labels, underspecified guidelines). Huyen documents human-label workflows; Rules of ML urge measuring training data; CRISP-ML(Q) puts QA in the process; Sculley notes config/data issues as debt.</p><aside class=\"box intuition\"><p class=\"box-title\">Why this step</p><p><em>Label QA is old ops knowledge; courses under-teach it relative to optimizers.</em></p></aside><aside class=\"box think\"><p class=\"box-title\">Label QA is old ops</p><p>Industrial labeling borrowed QA ideas: gold items, honeypots, sampling audits, guideline versions. Warm-up history: content moderation vendors ran honeypots years before “data-centric AI” was a slogan. Courses under-teach it relative to optimizers; that skew is historical fashion, not importance.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why history legitimizes the unglamorous work</p><p><em>I stop treating label QA as optional homework.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if ML research ignores annotator bias?</p><p>Production still inherits it — our gates must compensate.</p></aside>",
+      "sources": [
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        },
+        {
+          "label": "CRISP-ML(Q) overview",
+          "href": "https://ml-ops.org/content/crisp-ml",
+          "kind": "paper"
+        },
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 2 — bias in labels",
+      "html": "<p>Ask/orient: if two annotators agree, am I safe? Hop 2 says no — labels carry <dfn>annotator bias</dfn>, systematic tendencies from culture, incentives, or mushy guidelines. Agreement measures consistency; it can be high while both raters share a bias relative to the product goal or expert panel.</p><aside class=\"box example\"><p class=\"box-title\">Warm-up — toxicity dialect trap</p><p>Both annotators mark dialect speech as toxic 80% of the time; a gold expert panel marks 20% on the same items. Raw agreement / κ between the two workers looks fine; product harm (over-blocking a community) is large. Another toy: paid workers incentivized for speed systematically pick the majority class on ambiguous items — agreement rises, truth falls.</p></aside>\n<figure class=\"media\"><svg viewBox=\"0 0 640 220\" width=\"100%\" role=\"img\">\n  <text x=\"320\" y=\"30\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\">Agreement ≠ truth</text>\n  <circle cx=\"200\" cy=\"120\" r=\"70\" fill=\"#eef4fa\" stroke=\"#3a5f7a\"/><text x=\"200\" y=\"125\" text-anchor=\"middle\" font-size=\"12\">Annotators</text>\n  <circle cx=\"440\" cy=\"120\" r=\"70\" fill=\"#f7f0e8\" stroke=\"#8a4b2a\"/><text x=\"440\" y=\"125\" text-anchor=\"middle\" font-size=\"12\">Gold / reality</text>\n  <text x=\"320\" y=\"200\" text-anchor=\"middle\" font-size=\"12\">High agreement can share the same systematic bias</text>\n</svg>\n<figcaption>Measure agreement and gold/honeypot accuracy separately.</figcaption></figure>\n<p>I treat the SVG as a warning sticker: overlapping worker blobs ≠ overlap with “intended task.” <em>Why</em> this hop under labeling quality: without bias language, teams ship honeypots that only check consistency with a biased teacher. Gold panels need diversity of expertise; guideline examples must cover contested edge cases, not only adjectives like “be fair.”</p><aside class=\"box intuition\"><p class=\"box-title\">Why agreement can lie politely</p><p><em>Shared bias is invisible to pairwise agreement — you need gold (or a thoughtfully composed panel) to see it.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if the gold panel shares the same bias?</p><p>Then you need contestability: appeals, multi-disciplinary review, slice audits on impacted groups. What if generative models label at scale? Teachers can share bias too — audits still apply. Corner: ε→0 ambiguous items → IAA collapses unless guidelines grow concrete examples; forcing agreement without clarity encodes whoever is loudest.</p></aside>",
+      "sources": [
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 2 — active learning skim + quality as CI",
+      "html": "<p><dfn>Active learning</dfn> (skim): choose which examples to label next (e.g. model uncertainty) to save budget — still needs quality controls. <dfn>Quality tests as CI</dfn>: honeypot accuracy thresholds block dataset merges like unit tests block code merges.</p><aside class=\"box whatif\"><p class=\"box-title\">What if active learning queries only one cluster?</p><p>Label budget concentrates; slices starve. Diversity constraints belong in the policy.</p></aside><aside class=\"box think\"><p class=\"box-title\">Saving budget without starving slices</p><p>Active learning picks uncertain examples to label; without diversity constraints it can hammer one cluster. Quality-as-CI means honeypot thresholds block dataset merges. Warm-up: uncertainty sampling returns 90% from one locale — slice starvation. Pair AL policies with QA gates.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why this hop sits with bias</p><p><em>Budget allocation can encode bias just like annotators can.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if AL improves global metrics only?</p><p>Inspect slices before celebrating sample-efficiency.</p></aside>",
+      "sources": [
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        },
+        {
+          "label": "CRISP-ML(Q) overview",
+          "href": "https://ml-ops.org/content/crisp-ml",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 1 — inter-annotator agreement",
+      "html": "<p><dfn>Inter-annotator agreement</dfn> (IAA) measures how often annotators match (percent agreement, Cohen’s κ, etc.). High IAA ≠ correctness; low IAA signals ambiguous guidelines or hard items.</p><aside class=\"box example\"><p class=\"box-title\">Numeric toy</p><p>Two annotators, 100 items. Agree on 90. Raw agreement=0.90. If class balance is 90/10 and both always predict majority, chance agreement is high — κ adjusts for chance. For class: remember raw agreement can mislead; still compute both.</p></aside><aside class=\"box def\"><p class=\"box-title\">Glossary — Cohen’s κ (intuition)</p><p><dfn>Cohen’s κ</dfn> ≈ (agreement − chance agreement)/(1 − chance agreement). κ=1 perfect; κ≈0 chance-level.</p></aside><aside class=\"box think\"><p class=\"box-title\">Agreement as consistency, not truth</p><p>IAA (raw agreement, κ, etc.) measures consistency. High IAA ≠ correctness; low IAA signals ambiguity or hard items. Warm-up: 90/100 agree, but majority-class annotators on 90/10 data inflate chance agreement — κ adjusts. I compute both and still want gold.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why IAA is hop-1</p><p><em>Without consistency language, “label quality” is undefined.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if κ is low but gold accuracy is high for a senior rater?</p><p>Then juniors need training — truth and consensus can diverge.</p></aside>",
+      "sources": [
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 1 — gold / honeypot items + guideline versions",
+      "html": "<p><dfn>Gold items</dfn>: expert-labeled probes. <dfn>Honeypots</dfn>: hidden gold mixed into queues to score workers. Guideline versions pin semantics.</p><aside class=\"box example\"><p class=\"box-title\">Changelog toy</p><p>v1.2: “sarcasm about a group ≠ hate.” v1.3 flips. Dataset notes must record which rows used which version; otherwise training mixes tasks.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why this step</p><p><em>Gold measures truthfulness; agreement measures consistency; versions measure time.</em></p></aside><aside class=\"box think\"><p class=\"box-title\">Truth probes and time</p><p>Gold/honeypots score workers against intended task; guideline versions pin semantics across time. Warm-up changelog: sarcasm rule flips; rows must record version or training mixes tasks. Gold≈truthfulness; agreement≈consistency; versions≈time.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why both gold and versions</p><p><em>Either alone leaves a blind spot adversaries and vendors can slip through.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if honeypots leak to workers?</p><p>Rotate and conceal — leaked gold becomes a taught test.</p></aside><aside class=\"box example\"><p class=\"box-title\">Version pin habit</p><p>On every training table I want a column <code>guideline_version</code>. Merging v1.2 sarcasm rules with v1.3 without that pin is how “the same dataset” becomes two tasks wearing one name.</p></aside>",
+      "sources": [
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        },
+        {
+          "label": "CRISP-ML(Q) overview",
+          "href": "https://ml-ops.org/content/crisp-ml",
+          "kind": "paper"
+        },
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Numerical — agreement vs gold accuracy",
+      "html": "<p>100 honeypots. Worker A: 92/100 gold correct, agrees with B on 88/100. Worker B: 70/100 gold, agrees with A on 88/100. Pair agreement looks OK; B fails gold QA.</p><aside class=\"box example\"><p class=\"box-title\">Decision rule</p><p>Ship filter: gold ≥ 85% and pairwise agreement ≥ 80% on overlap. A passes; B rejected/retrained. Using agreement alone would keep B.</p></aside><aside class=\"box think\"><p class=\"box-title\">Recomputing A vs B</p><p>A: 92/100 gold, agrees with B on 88. B: 70/100 gold, same 88 agree. Pair agreement OK; B fails gold QA. Warm-up rule: gold≥85% and agreement≥80%. Agreement-alone keeps B — that is the bug.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why the numeric rule is the lesson</p><p><em>It shows a concrete CI threshold, not a vibe about “quality.”</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if gold is itself biased?</p><p>Then panel composition is the next hop — still better than no gold.</p></aside><aside class=\"box example\"><p class=\"box-title\">Threshold rehearsal</p><p>I recompute aloud: A 92% gold / B 70% gold / 88% agree → keep A, retrain B. If a PM asks to “just use agreement,” I show this toy before arguing policy.</p></aside>",
+      "sources": [
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Playground — raw agreement and a caution flag",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Orient — what this toy is asking</p><p>I want to feel how raw agreement can look “great” when both annotators always pick the majority class. This is not a full κ library — it is a caution flag before I trust agreement-alone QA.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why print agreement next to gold</p><p><em>Why:</em> the module’s punchline is agreement≠truth. Watching 1.00 agreement with awful gold accuracy makes that stick harder than a definition box.</p></aside><pre class=\"playground\">\nimport random\nrandom.seed(0)\nn = 100\n# Majority-class annotators on 90/10 data\ntruth = [1]*10 + [0]*90\na = [0]*100  # always majority\nb = [0]*100\nagree = sum(x==y for x,y in zip(a,b))/n\nprint(\"raw agreement always-majority:\", agree)\n# Gold accuracy vs truth\nprint(\"A gold acc:\", sum(x==y for x,y in zip(a,truth))/n)\n\n# More realistic: correlate with truth + noise\ndef noisy(p_correct=0.9):\n    out=[]\n    for t in truth:\n        out.append(t if random.random()<p_correct else 1-t)\n    return out\nA, B = noisy(0.92), noisy(0.70)\nprint(\"A gold\", sum(x==y for x,y in zip(A,truth))/n, \"B gold\", sum(x==y for x,y in zip(B,truth))/n)\nprint(\"A↔B agree\", sum(x==y for x,y in zip(A,B))/n)\n</pre><aside class=\"box whatif\"><p class=\"box-title\">Try / what-if</p><p>Compare always-majority agreement to the noisy A/B pair. What if you only gated on A↔B agree? Worker B could slip through — that is why gold belongs in CI.</p></aside>",
+      "sources": [
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Applications",
+      "html": "<p>Moderation, medical imaging second reads, map features, speech transcription — all live/die on label QA. Course: systems foundation inferred from Lecture 2 / Huyen; feeds eval gates.</p><aside class=\"box def\"><p class=\"box-title\">How this showed up</p><p>At-scale annotation industry + model sensitivity to noise → QA tooling and guideline engineering.</p></aside><aside class=\"box think\"><p class=\"box-title\">Label QA applications</p><p>Moderation, medical imaging panels, speech transcription locales, ads brand-safety. Course: underpins data-centric and eval gates. Warm-up: name the gold owner in a system you know — if nobody, that is the finding.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why applications after numerics</p><p><em>Thresholds feel real when attached to domains with harm.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if generative AI labels everything?</p><p>Then you still need gold audits — teachers can share bias too.</p></aside><aside class=\"box example\"><p class=\"box-title\">Name the gold owner</p><p>Application check: who can change gold items for this product? If the answer is “the vendor,” I write a risk note — gold ownership is part of labeling quality, not an afterthought.</p></aside>",
+      "sources": [
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        },
+        {
+          "label": "Lecture 2 · ML system life cycle (PDF)",
+          "href": "../02_ML_System_Development_Life_Cycle.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "CRISP-ML(Q) overview",
+          "href": "https://ml-ops.org/content/crisp-ml",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Corner / what-if",
+      "html": "<aside class=\"box whatif\"><p class=\"box-title\">Corner / what if</p><ul><li>What if experts disagree on gold? Task underspecified — fix guideline before hiring more raters.</li><li>What if honeypots leak to workers? Scores inflate; rotate/refresh gold.</li><li>What if ε→0 disagreement but product still fails? Bias shared across annotators.</li></ul></aside><aside class=\"box think\"><p class=\"box-title\">Labeling corners</p><p>Shared bias with high agreement; AL monoculture; guideline flip mid-campaign; honeypot leakage; merging datasets across versions. Warm-up what-if: ε→0 ambiguous items — then IAA collapses and guidelines need examples, not adjectives.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why corners finish the module body</p><p><em>They become quiz fodder and incident patterns.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if vendors optimize only for speed?</p><p>Contracts must pay for quality metrics explicitly.</p></aside><aside class=\"box example\"><p class=\"box-title\">Ambiguity corner</p><p>When items are almost all ambiguous, forcing high IAA just encodes the loudest rater. The fix is better examples in the guideline, not yelling “be consistent” in Slack.</p></aside>",
+      "sources": [
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        },
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Practice + sample",
+      "html": "<aside class=\"box practice\"><p class=\"box-title\">Practice</p><p>Draft a 5-line guideline changelog entry and a honeypot policy for spam vs ham.</p></aside><aside class=\"box hwq\"><p class=\"box-title\">Sample</p><p>Why can 90% agreement coexist with unacceptable label bias? Give a numeric sketch.</p></aside><aside class=\"box hwsol\"><p class=\"box-title\">Sketch</p><p>Shared bias vs gold (e.g. both 88% agree, gold 60%); report gold separately.</p></aside><aside class=\"box think\"><p class=\"box-title\">Practicing a QA gate</p><p>Write honeypot threshold, IAA threshold, guideline version pin, and merge blocker. Warm-up: “honeypot≥0.85, pairwise≥0.80, guideline==v1.3 else fail CI.”</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why write the gate in code-shaped English</p><p><em>It transfers into the playground and into real CI.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if practice feels too operational for a theory course?</p><p>MLSE is systems — operational is the theory.</p></aside><aside class=\"box example\"><p class=\"box-title\">CI-shaped English</p><p>I rewrite the practice gate as: <code>assert honeypot&gt;=0.85 and pairwise&gt;=0.80 and guideline==pinned</code>. If it is not assertable in CI, it is not yet a real quality system for labels.</p></aside>",
+      "sources": [
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Further + takeaway",
+      "html": "<aside class=\"box sources\"><p class=\"box-title\">Further</p><p>Huyen labeling chapters; Rules of ML; CRISP QA; next 04 train/eval/monitor.</p></aside><aside class=\"box result\"><p class=\"box-title\">Takeaway</p><p>Engineer label quality with guidelines-as-versions, gold/honeypots, and agreement — never equate agreement with truth.</p></aside><aside class=\"box think\"><p class=\"box-title\">Labeling takeaway</p><p>Further: Huyen labeling chapters, Rules of ML measure data, CRISP QA. Takeaway: agreement≠truth; gold+versions+CI make label quality real; bias can be shared.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why this takeaway is three clauses</p><p><em>Each clause blocks a different false comfort.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if I only adopt honeypots?</p><p>Better than nothing — still add versions and slice-aware AL next.</p></aside><aside class=\"box example\"><p class=\"box-title\">Three-clause sticky</p><p>Agreement≠truth; gold+versions+CI; bias can be shared. I want those three clauses on a sticky near the labeling vendor contract, next to the honeypot threshold we actually enforce.</p></aside>\n<aside class=\"box think\"><p class=\"box-title\">Closing labeling without romance</p><p>Further pointers stay Huyen’s labeling chapters, Rules of ML on measuring data, and CRISP QA language. The unglamorous win is a merge blocker in CI when honeypots fail — not a nicer adjective for “high-quality labels.” Warm-up exit ticket: write tomorrow’s on-call the honeypot number and the guideline version pin.</p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if we only adopt honeypots?</p><p>Better than nothing, still incomplete: without versions we mix tasks; without bias audits we bless shared mistakes. Next slice-aware active-learning constraint is the follow-on homework I give myself.</p></aside>",
+      "sources": [
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        },
+        {
+          "label": "CRISP-ML(Q) overview",
+          "href": "https://ml-ops.org/content/crisp-ml",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        },
+        {
+          "label": "Lecture 2 · ML system life cycle (PDF)",
+          "href": "../02_ML_System_Development_Life_Cycle.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Micro-quiz — labeling quality",
+      "html": "<p>Agreement versus gold truth, worker quality gates, and guideline version pins — module 03 operationalizes Lecture 2’s labeling loop. Majority vote is not oracle.</p><aside class=\"box think\"><p class=\"box-title\">Check yourself</p><p>Can I explain why high inter-annotator agreement might still miss product truth — shared bias, ambiguous rules? Can I read a gold-panel table and say who fails an eighty-five percent gold gate even when pairwise agreement looks decent?</p></aside><aside class=\"box example\"><p class=\"box-title\">Warm-up before you click</p><p>Warm-up: seventy agreements, thirty disagreements, twenty senior-marked ambiguous — blind majority vote invents false certainty. Schema tests catch age two fifty and negative fares; guideline vNext mid-week without relabel queues mixes semantics in one snapshot.</p></aside><aside class=\"box watch\"><p class=\"box-title\">What breaks if…</p><p>What breaks if we optimize agreement percentage while never auditing against gold? We train to crowd folklore. Tossing all hard examples removes the production difficulty distribution the monitor will later scream about.</p></aside><aside class=\"box practice\"><p class=\"box-title\">Quiz mindset</p><p>Quality items want contract vocabulary — guideline_id, gold set, affected-row query. If a choice equates agreement with truth, I say why out loud, then click. One breath on chargeback-delayed fraud labels: immediate deploy gates need proxies because the gold score arrives weeks later.</p></aside>",
+      "sources": [
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        }
+      ],
+      "videos": [],
+      "quiz": [
+        {
+          "q": "High inter-annotator agreement primarily indicates…",
+          "choices": [
+            "Labels match product truth",
+            "Annotators are consistent with each other (possibly shared bias)",
+            "Model AUROC is high",
+            "Guidelines are unnecessary"
+          ],
+          "answer": "Annotators are consistent with each other (possibly shared bias)",
+          "why": "Agreement ≠ gold truth."
+        },
+        {
+          "q": "Worker A gold 92%, B gold 70%, A↔B agree 88%. Who fails a 85% gold gate?",
+          "choices": [
+            "Only A",
+            "Only B",
+            "Both",
+            "Neither"
+          ],
+          "answer": "Only B",
+          "why": "Gold gate catches B despite decent agreement."
+        },
+        {
+          "q": "Why pin guideline versions on dataset rows?",
+          "choices": [
+            "Decorative PDF metadata",
+            "So semantics don’t silently mix across instruction changes",
+            "To improve GPU utilization",
+            "Because κ requires Git"
+          ],
+          "answer": "So semantics don’t silently mix across instruction changes",
+          "why": "Versioned contracts keep tasks identifiable."
+        },
+        {
+          "q": "Honeypots in a labeling queue are mainly for…",
+          "choices": [
+            "Decorating dashboards",
+            "Hidden quality probes scoring workers/vendors",
+            "Replacing training data",
+            "Training the model directly"
+          ],
+          "answer": "Hidden quality probes scoring workers/vendors",
+          "why": "QA instrumentation."
+        }
+      ]
+    }
+  ]
+}

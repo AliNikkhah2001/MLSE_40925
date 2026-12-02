@@ -1,0 +1,395 @@
+{
+  "id": "01d-research-vs-production",
+  "title": "01d · Research vs production",
+  "slides": [
+    {
+      "title": "Orient — why one leaderboard number isn’t enough",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">What are we trying to understand?</p><p>Lecture 1’s big comparison table: research often optimizes model performance; production has many stakeholders, cares about fast inference, shifting data, fairness, interpretability. I need to feel why a single test-set accuracy is not a shipping contract — and what replaces it.</p></aside><p>Core idea (hop 0): <dfn>research vs production ML</dfn> contrasts success metrics, compute priorities (train vs infer), data regimes, and constraints like fairness/interpretability. You need this because later lifecycle and monitoring decks assume offline accuracy ≠ online utility.</p><aside class=\"box prereq\"><p class=\"box-title\">Two-hop map</p><ul><li><strong>Hop 1:</strong> different success metrics; latency vs throughput; data/fairness/interpretability rows.</li><li><strong>Hop 2:</strong> offline ≠ online utility; A/B tests; ownership of incidents.</li></ul></aside><aside class=\"box think\"><p class=\"box-title\">Orienting past the leaderboard cell</p><p>I used to treat a green benchmark as permission to ship. Lecture 1’s comparison table is the rebuttal: production has stakeholders, shifting data, latency, fairness, interpretability. Warm-up: hold one accuracy number against four sticky notes — ML, sales, product, manager — and force myself to name who is still unhappy. That discomfort is the orient signal for this whole module.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why orient before hops</p><p><em>Without feeling the conflict, the table becomes trivia to memorize.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if research and production goals coincide this week?</p><p>Lucky — still instrument production constraints so next week’s clash is visible.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "History — from leaderboards to production guides",
+      "html": "<p>Academic culture optimized leaderboards; practitioners wrote postmortems. Google’s Rules of ML and the Brief Guide to Running ML Systems in Production pushed measurement, simple first models, and operational realities. SRE monitoring chapters gave vocabulary for latency, traffic, errors, and saturation — the four golden signals — that production ML services inherit. Sculley warned that hidden feedback loops make production objectives drift even when offline metrics look fine.</p><aside class=\"box intuition\"><p class=\"box-title\">Why history softens the culture clash</p><p><em>Research and production are different artifact classes — not “smart vs dumb.” The clash is objective functions and constraints.</em></p></aside><aside class=\"box def\"><p class=\"box-title\">Glossary — leaderboard utility</p><p><dfn>Leaderboard-style ML</dfn> (Lecture 1 phrasing) ranks models on a narrow score. Production wants a richer utility: performance, latency, cost, interpretability, robustness, hardware needs, and adaptation under shift.</p></aside><p>Ethayarajh &amp; Jurafsky-style critiques of NLP leaderboards are the academic echo of the same dissatisfaction Lecture 1 channels into systems design.</p>",
+      "sources": [
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        },
+        {
+          "label": "Brief Guide to Running ML in Production (Google)",
+          "href": "https://research.google/pubs/a-brief-guide-to-running-ml-systems-in-production/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google SRE — Monitoring Distributed Systems",
+          "href": "https://sre.google/sre-book/monitoring-distributed-systems/",
+          "kind": "paper"
+        },
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 2 — offline accuracy ≠ online utility",
+      "html": "<p>Hop 2: an offline metric is computed on a frozen labeled set. <dfn>Online utility</dfn> is what users and the business experience under live traffic, feedback loops, and delayed labels. A model can raise validation AUROC while hurting revenue if it changes user behavior, lags on a slice, or violates latency so users bounce.</p><aside class=\"box example\"><p class=\"box-title\">Warm-up mismatch</p><p>Offline accuracy 98% on ad show/don’t-show with 99.99% negatives. Always predicting “don’t show” looks strong offline and destroys revenue online. The metric lied about the product.</p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if labels arrive in 30 days?</p><p>Then online quality metrics need proxies (clicks, complaints, human review) — otherwise you steer blind for a month. Ownership must include who watches proxies.</p></aside><p>You need this hop because “research vs production” is partly “which ruler is allowed to declare success.”</p>",
+      "sources": [
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        },
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 2 — A/B tests and incident ownership",
+      "html": "<p>Hop 2 continued: an <dfn>A/B test</dfn> (or canary with business metrics) compares variants on live traffic with a pre-registered success metric and stop rules. <dfn>Incident ownership</dfn> names who gets paged when latency, errors, or quality proxies burn — research papers rarely assign on-call.</p><aside class=\"box example\"><p class=\"box-title\">Ownership card</p><p>Fraud score v4 canary at 5%. ML owns offline gate; platform owns p99 latency; risk owns false-positive complaints. If only ML looks at AUROC during canary, product and risk are undeclared consumers of the decision — Sculley vibes.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why ownership is hop-2</p><p><em>Without owners, production “metrics” are screenshots nobody is accountable for.</em></p></aside><p>Google’s production ML guidance and SRE monitoring chapter both insist on actionable signals tied to responders — the social half of research-vs-production.</p><aside class=\"box think\"><p class=\"box-title\">Canaries need named humans</p><p>An A/B or canary without owners is a dashboard hobby. Warm-up card: ML owns offline gate; platform owns p99; risk owns false-positive complaints. If only AUROC is watched, latency and product harm are undeclared. I practice writing the three names before the canary fraction — ownership first, traffic split second.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why ownership is hop-2 under research-vs-prod</p><p><em>Research papers rarely assign on-call; production utility requires responders.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if the team is three people?</p><p>Still write deputy names; bus factor is a design input.</p></aside>",
+      "sources": [
+        {
+          "label": "Brief Guide to Running ML in Production (Google)",
+          "href": "https://research.google/pubs/a-brief-guide-to-running-ml-systems-in-production/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google SRE — Monitoring Distributed Systems",
+          "href": "https://sre.google/sre-book/monitoring-distributed-systems/",
+          "kind": "paper"
+        },
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Warm-up — four sticky notes",
+      "html": "<aside class=\"box example\"><p class=\"box-title\">Warm-up</p><p>Imagine four notes on a wall: ML team — highest accuracy; Sales — sell more ads; Product — fastest inference; Manager — maximize profit. Pick a single test-set accuracy. Which notes are still unhappy? Usually three of four — latency, revenue, and profit constraints never entered the accuracy cell.</p></aside>\n<figure class=\"media\" aria-label=\"Four stakeholder sticky notes\">\n<svg viewBox=\"0 0 720 260\" width=\"100%\" role=\"img\">\n  <rect x=\"30\" y=\"40\" width=\"150\" height=\"100\" rx=\"6\" fill=\"#fff7d6\" stroke=\"#a68b00\"/>\n  <text x=\"105\" y=\"85\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\">ML team</text>\n  <text x=\"105\" y=\"110\" text-anchor=\"middle\" font-size=\"11\">max accuracy</text>\n  <rect x=\"200\" y=\"40\" width=\"150\" height=\"100\" rx=\"6\" fill=\"#fff7d6\" stroke=\"#a68b00\"/>\n  <text x=\"275\" y=\"85\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\">Sales</text>\n  <text x=\"275\" y=\"110\" text-anchor=\"middle\" font-size=\"11\">sell more ads</text>\n  <rect x=\"370\" y=\"40\" width=\"150\" height=\"100\" rx=\"6\" fill=\"#fff7d6\" stroke=\"#a68b00\"/>\n  <text x=\"445\" y=\"85\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\">Product</text>\n  <text x=\"445\" y=\"110\" text-anchor=\"middle\" font-size=\"11\">fast inference</text>\n  <rect x=\"540\" y=\"40\" width=\"150\" height=\"100\" rx=\"6\" fill=\"#fff7d6\" stroke=\"#a68b00\"/>\n  <text x=\"615\" y=\"85\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\">Manager</text>\n  <text x=\"615\" y=\"110\" text-anchor=\"middle\" font-size=\"11\">maximize profit</text>\n  <text x=\"360\" y=\"190\" text-anchor=\"middle\" font-size=\"13\">One test-set accuracy number leaves most notes unhappy</text>\n  <text x=\"360\" y=\"220\" text-anchor=\"middle\" font-size=\"12\" fill=\"#5a2e12\">Lecture 1 stakeholder sequence as conflict, not a list</text>\n</svg>\n<figcaption>Four sticky notes: production utility is multi-stakeholder; a leaderboard cell is not a product contract.</figcaption>\n</figure>\n<aside class=\"box intuition\"><p class=\"box-title\">Why this step</p><p><em>This is the Lecture 1 stakeholder sequence — I’m replaying it as a conflict, not a list to memorize.</em></p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 1 — different success metrics",
+      "html": "<p>Hop 1: research success is often “state of the art on benchmark B.” Production success is a bundle: quality on critical slices, latency/availability SLOs, cost, fairness constraints, and operational load. Rules of ML push measuring what matters before chasing fancy models — Phase I is infrastructure and metrics discipline.</p><aside class=\"box example\"><p class=\"box-title\">Metric bundle toy</p><p>Search ranking: nDCG@10 on a judged set + p95 latency &lt; 100ms + no revenue regression in A/B + max cost per 1k queries. Any one alone can look “green” while the product is red.</p></aside><aside class=\"box def\"><p class=\"box-title\">Glossary — stakeholder metric</p><p>A <dfn>stakeholder metric</dfn> is a number someone with power will use to accept or reject a launch. If it is not instrumented, that stakeholder will invent a vibe in the launch meeting.</p></aside><p>Huyen frames design around business objectives and constraints; Lecture 1’s table is the same idea in comparison rows.</p>",
+      "sources": [
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 1 — latency vs throughput",
+      "html": "<p>Lecture metaphor: latency = time for one leaf to fall; throughput = leaves per second. Real-time paths need low latency under load; batch jobs tolerate higher latency and push throughput. Cited vibes: ~100 ms delay can hurt conversion; phones abandon slow pages. Research compute priority is often fast <em>training</em>; production usually needs fast <em>inference</em>. Same GPUs, different objective.</p><aside class=\"box example\"><p class=\"box-title\">Numeric contrast</p><p>Batch embedding job: 2 hours for 50M rows OK (high throughput). Checkout fraud score: p99 80ms hard. A research-trained giant model that needs 300ms is a production non-starter even if paper accuracy wins.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why this hop-1 row matters</p><p><em>Confusing train-time speed with serve-time latency is a classic research→prod bug.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if you optimize only CTR and ignore latency?</p><p>Conversion can fall anyway — users bounce before the clever ranker returns.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Google SRE — Monitoring Distributed Systems",
+          "href": "https://sre.google/sre-book/monitoring-distributed-systems/",
+          "kind": "paper"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 1 — data, fairness, interpretability rows",
+      "html": "<p>Research data: often cleaner, more static, collected for the benchmark. Production data: messy, shifting, biased in unknown ways, privacy-constrained. Fairness and interpretability are “nice” in many papers and requirements in many products (Lecture’s surgeon poll on interpretability).</p><aside class=\"box example\"><p class=\"box-title\">Slice failure</p><p>Global accuracy 91%; night-shift dialect slice 72%; complaints cluster there. Average metric hid a fairness/quality incident. Production tables must include slice floors when slices matter.</p></aside><aside class=\"box def\"><p class=\"box-title\">Glossary — interpretability (product sense)</p><p><dfn>Interpretability</dfn> here means a stakeholder can get an actionable explanation of a decision (why was this loan denied / why flagged). It is a product/compliance constraint, not only a visualization aesthetic.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why this step</p><p><em>If I only report average accuracy, I hide cohort failures and unexplained decisions.</em></p></aside><aside class=\"box think\"><p class=\"box-title\">Average metrics hide cohorts</p><p>Production data is messy and shifting; fairness and interpretability are often requirements, not poster decorations. Warm-up: global 91%, night dialect slice 72%, complaints cluster there — average lied. Interpretability in product sense means an actionable why for a stakeholder (loan denial, flag reason), not a pretty saliency GIF alone.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why these rows are hop-1</p><p><em>They are first-class constraints in Lecture 1’s table, not optional ethics footnotes.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if you only measure fairness on one attribute you happen to store?</p><p>Then you optimized a proxy of fairness and may still harm unlabeled cohorts.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        },
+        {
+          "label": "Brief Guide to Running ML in Production (Google)",
+          "href": "https://research.google/pubs/a-brief-guide-to-running-ml-systems-in-production/",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Applications — richer utilities",
+      "html": "<p>Lecture 1 “Leaderboard-style ML” wants richer utilities adaptive to each company’s needs. Course bridge: 02a lifecycle gates, 04 online metrics, 05 canaries all implement production success definitions. Outside: ads (latency+revenue), lending (fairness+explanations), moderation (guideline versions + precision on review queue).</p><aside class=\"box practice\"><p class=\"box-title\">Quick application</p><p>Pick one product you use. Name one research-style metric and one production constraint that could veto a “better” model.</p></aside><p>Application of 01d in meetings: when someone waves a benchmark screenshot, ask which sticky notes are still unhappy — and who owns the incident if launch goes wrong.</p><aside class=\"box think\"><p class=\"box-title\">Utilities across products</p><p>Ads need latency+revenue; lending needs fairness+explanations; moderation needs guideline versions + queue precision. Course bridge: 02a gates, 04 online metrics, 05 canaries implement production success. Warm-up application: pick an app you use daily and name one research-style metric and one veto constraint. In meetings, wave the sticky-note question when someone waves a benchmark screenshot.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why applications matter</p><p><em>They nail multi-objective thinking to surfaces I will actually ship or critique.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if a startup says it has no time for fairness rows?</p><p>Then say the risk is deferred, not absent — and who inherits the incident.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        },
+        {
+          "label": "Brief Guide to Running ML in Production (Google)",
+          "href": "https://research.google/pubs/a-brief-guide-to-running-ml-systems-in-production/",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Playground — tiny multi-objective utility",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Orient — what this toy is asking</p><p>I encode quality with a latency guardrail. Raise λ and watch who wins politically. This is Lecture 1’s conflict turned into a one-line utility.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why a utility playground</p><p><em>Why:</em> production vs research becomes concrete when shipping flips as p95 crosses the threshold under different λ.</p></aside><pre class=\"playground\">\n# U = nDCG - λ * 1[p95_ms > budget]\ncandidates = [\n    {\"name\": \"big_model\", \"ndcg\": 0.82, \"p95_ms\": 140},\n    {\"name\": \"mid_model\", \"ndcg\": 0.79, \"p95_ms\": 95},\n    {\"name\": \"tiny_model\", \"ndcg\": 0.74, \"p95_ms\": 40},\n]\nbudget = 100\nfor lam in [0.0, 0.05, 0.2]:\n    print(f\"--- λ={lam} ---\")\n    scored = []\n    for c in candidates:\n        penalty = lam if c[\"p95_ms\"] > budget else 0.0\n        U = c[\"ndcg\"] - penalty\n        scored.append((U, c))\n    scored.sort(reverse=True)\n    for U, c in scored:\n        flag = \"FAIL_SLO\" if c[\"p95_ms\"] > budget else \"ok\"\n        print(f\"{c['name']:10s} U={U:.3f} nDCG={c['ndcg']} p95={c['p95_ms']} {flag}\")\n</pre>",
+      "sources": [
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google SRE — Monitoring Distributed Systems",
+          "href": "https://sre.google/sre-book/monitoring-distributed-systems/",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Corner cases & what-ifs",
+      "html": "<aside class=\"box whatif\"><p class=\"box-title\">Corner / what if</p><ul><li>What if you optimize only CTR and ignore latency? Conversion can fall anyway.</li><li>What if the validation set is two months old (foreshadow Lecture 2 ad-click story)?</li><li>What if fairness is measured only on one demographic attribute you happen to have?</li><li>What if A/B is underpowered on the safety slice?</li><li>What if research publishes only average accuracy and production copies that culture?</li></ul></aside><p>Corners show that production tables fail open when slices, delay, or ownership are missing — the same class of failure as undeclared consumers in Sculley.</p><aside class=\"box watch\"><p class=\"box-title\">Watch for</p><p>Do not treat “we beat the benchmark” as a launch criterion without latency, cost, and stakeholder metrics.</p></aside><aside class=\"box think\"><p class=\"box-title\">Corners that break pretty tables</p><p>CTR without latency; stale validation; fairness on one attribute; underpowered safety-slice A/B; copying research culture into launch criteria. Warm-up what-if: ε→0 label delay — online quality arrives too late, so proxies and owners must be designed. Corners become checklist items on the design card, not after-credits.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why corners after the utility playground</p><p><em>Happy-path utilities fail open without slice and delay thinking.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if product secretly swaps the success metric mid-canary?</p><p>That is silent objective drift — update the risk doc or stop the canary.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Practice + sample question",
+      "html": "<aside class=\"box practice\"><p class=\"box-title\">Practice</p><p>Write a one-line utility mixing quality and a latency guardrail for search ranking, e.g. \\( U = \\mathrm{nDCG} - \\lambda\\,\\mathbf{1}[\\mathrm{p95} > 100\\,\\mathrm{ms}] \\). Then say in words what \\(\\lambda\\) is doing politically (who wins when \\(\\lambda\\) grows).</p></aside><aside class=\"box hwq\"><p class=\"box-title\">Sample exam-style / HW scaffold</p><p>Fill a 3-row table (objectives, compute priority, data) contrasting research vs production with one concrete product example per row. Then add a fourth row of your choice (fairness or interpretability).</p></aside><aside class=\"box hwsol\"><p class=\"box-title\">Sketch (try first)</p><p>Restate Lecture 1 table: objectives (benchmark vs multi-stakeholder utility); compute (fast train vs fast infer); data (static/clean vs shifting/messy). Examples: checkout fraud for latency; lending for fairness; clinical decision support for interpretability.</p></aside><aside class=\"box think\"><p class=\"box-title\">Practicing the comparison table</p><p>I fill objectives/compute/data myself before the sketch, with fraud for latency and lending for fairness as examples. For the utility practice, I say aloud who wins when λ grows — product/latency owners gain power over pure nDCG hunters. Warm-up: write the fourth row (interpretability) with a surgeon-poll style stakeholder.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why practice fills the table by hand</p><p><em>Buzzword restatements fail; concrete product examples are the learning signal.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if my examples are all ads?</p><p>Force one non-ads row so fairness/interpretability do not stay hypothetical.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Further study + takeaway",
+      "html": "<aside class=\"box sources\"><p class=\"box-title\">Further study</p><p>Re-skim Lecture 1 comparison tables; Rules of ML; Brief Guide to Running ML in Production; SRE monitoring golden signals; Sculley feedback-loop section. Next <strong>01e</strong>: code↔data coupling, versioning pain, poisoning, quantization.</p></aside><aside class=\"box result\"><p class=\"box-title\">Takeaway</p><p>Production utility is multi-objective; latency and shifting data are first-class; offline winners need online/A-B and owners. Research and production differ by constraints and rulers, not by IQ.</p></aside><p>Sticky sentence: ask which sticky notes are still unhappy before celebrating a leaderboard cell.</p><aside class=\"box think\"><p class=\"box-title\">Sticky-note takeaway</p><p>Further: Lecture 1 tables, Rules of ML, Brief Guide, SRE golden signals, Sculley loops. Takeaway: production utility is multi-objective; offline winners need online/A-B and owners. Warm-up exit ticket: ask which sticky notes are still unhappy before celebrating a leaderboard cell — that sentence is the module.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why this takeaway is operational</p><p><em>It changes launch meetings immediately without requiring a new platform.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if I only remember “production is harder”?</p><p>Too vague — name latency, shift, fairness, ownership.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        },
+        {
+          "label": "Brief Guide to Running ML in Production (Google)",
+          "href": "https://research.google/pubs/a-brief-guide-to-running-ml-systems-in-production/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google SRE — Monitoring Distributed Systems",
+          "href": "https://sre.google/sre-book/monitoring-distributed-systems/",
+          "kind": "paper"
+        },
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Micro-quiz — research vs production",
+      "html": "<p>Items cover sticky-note stakeholder conflicts, latency versus throughput, and why offline leaderboard cells mislead production. I commit before revealing each why.</p><aside class=\"box think\"><p class=\"box-title\">Check yourself</p><p>Can I replay the four sticky notes (ML team, sales, product, manager) and name which remain unhappy when I only announce test-set accuracy? Can I define latency as one leaf falling versus throughput as leaves per second without swapping training FLOPs into the sentence?</p></aside><aside class=\"box example\"><p class=\"box-title\">Warm-up before you click</p><p>Warm-up: ninety-eight percent accuracy on ads with ninety-nine point nine nine percent negatives — always-don’t-show can look strong offline. Fraud chargebacks arriving thirty days later mean online quality is a delayed label problem, not a single dashboard refresh.</p></aside><aside class=\"box watch\"><p class=\"box-title\">What breaks if…</p><p>What breaks if product optimizes only click-through while p99 inference creeps past the signed service level? Conversion falls even though the research slide still shows a higher area under curve. Validation frozen two months ago flatters offline while yesterday’s traffic already shifted.</p></aside><aside class=\"box practice\"><p class=\"box-title\">Quiz mindset</p><p>Mark any choice that collapses production utility into one offline number. Trade-off answers should name at least two stakeholders or constraints before I click.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        },
+        {
+          "label": "Google SRE — Monitoring Distributed Systems",
+          "href": "https://sre.google/sre-book/monitoring-distributed-systems/",
+          "kind": "paper"
+        },
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        }
+      ],
+      "videos": [],
+      "quiz": [
+        {
+          "q": "Why can 98% offline accuracy on a heavily negative ad dataset be a production failure?",
+          "choices": [
+            "Because 98% is low",
+            "Because a trivial always-negative policy can look strong offline while destroying revenue online",
+            "Because GPUs cannot serve ads",
+            "Because A/B tests are illegal"
+          ],
+          "answer": "Because a trivial always-negative policy can look strong offline while destroying revenue online",
+          "why": "Offline ruler ≠ online utility under imbalance."
+        },
+        {
+          "q": "Research often prioritizes fast training; production often prioritizes…",
+          "choices": [
+            "Fast inference under latency SLOs",
+            "Larger batch sizes only",
+            "Ignoring stakeholders",
+            "Higher FLOPs regardless of users"
+          ],
+          "answer": "Fast inference under latency SLOs",
+          "why": "Lecture 1 compute-priority contrast."
+        },
+        {
+          "q": "In the four sticky-note warm-up, what does a single test-set accuracy leave unresolved?",
+          "choices": [
+            "Nothing — accuracy covers all stakeholders",
+            "Sales/product/manager constraints like revenue, latency, and profit",
+            "Only GPU brand choice",
+            "Only the choice of activation function"
+          ],
+          "answer": "Sales/product/manager constraints like revenue, latency, and profit",
+          "why": "Stakeholder conflict is the point of the warm-up."
+        },
+        {
+          "q": "What breaks if a canary watches only AUROC with no latency/error owners?",
+          "choices": [
+            "Nothing if AUROC rises",
+            "Saturation/latency/product incidents can ship unnoticed — undeclared consumers of risk",
+            "SRE golden signals become optional forever",
+            "Fairness automatically improves"
+          ],
+          "answer": "Saturation/latency/product incidents can ship unnoticed — undeclared consumers of risk",
+          "why": "Hop-2 ownership + SRE signals; Sculley undeclared consumers vibe."
+        }
+      ]
+    }
+  ]
+}

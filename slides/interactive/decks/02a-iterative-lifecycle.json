@@ -1,0 +1,333 @@
+{
+  "id": "02a-iterative-lifecycle",
+  "title": "02a · Iterative life cycle & CRISP-ML(Q)",
+  "slides": [
+    {
+      "title": "Orient — why is “train again” the process?",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">What are we trying to understand?</p><p>Lecture 2 says ML development is iterative. I want more than a slogan: which phases exist, what a <em>quality gate</em> is, and why CRISP-ML(Q) added the Q.</p></aside><p>Hop 0: an <dfn>ML life cycle</dfn> is a repeating sequence of scoping, data work, modeling, evaluation, deployment, and monitoring with explicit return edges. You need this map before MLOps tooling (02c) or you will automate chaos.</p><aside class=\"box prereq\"><p class=\"box-title\">Two-hop map</p><ul><li><strong>Hop 1:</strong> iterative train→evaluate→deploy; quality gates; CRISP-ML(Q) phases.</li><li><strong>Hop 2:</strong> why retrain is normal; stakeholder requirements; risk/quality documentation.</li></ul></aside><aside class=\"box think\"><p class=\"box-title\">Orienting to the loop</p><p>I used to hear “iterate” as motivational wallpaper. Now I hear it as a control loop: measure → diagnose → change data/model/policy → gate → ship → measure. Warm-up: ad CTR flat, revenue −4%; the loop says open error analysis before inventing a new architecture. Retrain is one possible control action, not the only one — guideline fixes and feature joins count too.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why the orient slide exists</p><p><em>If I think training once is the product, every later gate feels like bureaucracy. Orienting reframes gates as how the loop stays honest.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if the world is truly stationary?</p><p>Then the loop still monitors; it just rarely fires retrain — absence of change is still an observation.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 2 · ML system life cycle (PDF)",
+          "href": "../02_ML_System_Development_Life_Cycle.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "CRISP-ML(Q) overview",
+          "href": "https://ml-ops.org/content/crisp-ml",
+          "kind": "paper"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "History — CRISP-DM to CRISP-ML(Q)",
+      "html": "<p>CRISP-DM (late 1990s) gave data mining a common language: business understanding → data → modeling → evaluation → deployment. ML production added continuous monitoring, model risk, and automated retraining. CRISP-ML(Q) (documented at ml-ops.org) keeps the spirit and stresses <strong>quality assurance</strong> across phases — the (Q).</p><aside class=\"box def\"><p class=\"box-title\">Glossary — quality gate</p><p>A <dfn>quality gate</dfn> is a pass/fail check that must succeed before the next phase — e.g. schema validation before training, offline metric thresholds before canary, freshness SLO before calling the system healthy.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why this step</p><p><em>I’m grounding “lifecycle” in a named process model so phase names stop being slide decoration.</em></p></aside><aside class=\"box think\"><p class=\"box-title\">Why the Q showed up</p><p>CRISP-DM gave data-mining phases; CRISP-ML(Q) added quality and risk paperwork because ML systems keep failing after “model complete.” Warm-up timeline: business understanding → data → modeling felt enough in 1990s mining; production ML added monitoring, CT, and risk docs. History explains why Lecture 2 insists on documentation without being pedantic for sport.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why history helps me take QA seriously</p><p><em>The Q is a reaction to silent production failures, not academic ornament.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if my team already has agile tickets?</p><p>Tickets without risk/quality artifacts still allow silent objective drift — CRISP’s Q is about that gap.</p></aside>",
+      "sources": [
+        {
+          "label": "CRISP-ML(Q) overview",
+          "href": "https://ml-ops.org/content/crisp-ml",
+          "kind": "paper"
+        },
+        {
+          "label": "Lecture 2 · ML system life cycle (PDF)",
+          "href": "../02_ML_System_Development_Life_Cycle.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Google Cloud — MLOps CD/CT pipelines",
+          "href": "https://cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 2 — stakeholder requirements & risk docs",
+      "html": "<p>Hop 2: before data munging, write who cares and what failure costs. A <dfn>stakeholder requirement</dfn> might be “reduce chargebacks 15% without increasing support tickets &gt;5%.” A <dfn>risk/quality document</dfn> records known failure modes, evaluation slices, and rollback criteria — living notes, not a binder for auditors only.</p><aside class=\"box example\"><p class=\"box-title\">Warm-up</p><p>Ad-click model. Marketing wants CTR. Finance wants incremental revenue after position bias. Without a requirements doc, the team “wins” CTR and loses money — then “iterates” blindly.</p></aside><p>You need this hop because empty CRISP boxes start with empty “business understanding.”</p><aside class=\"box think\"><p class=\"box-title\">Writing who cares before munging</p><p>A stakeholder requirement names who is hurt when we are wrong and what “wrong” costs. Risk docs capture privacy, safety, and failure blast radius. Warm-up: fraud false positives lock cards; cost might be support minutes × volume. If I start feature engineering first, I optimize a ghost objective. This hop sits under lifecycle because scope is a phase, not a vibe.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why this is hop-2 under iteration</p><p><em>Iteration without a locked objective is thrashing. Stakeholders define the objective language.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if stakeholders change mid-quarter?</p><p>Then the risk doc and metric owner must update explicitly — silent changes poison the loop.</p></aside>",
+      "sources": [
+        {
+          "label": "CRISP-ML(Q) overview",
+          "href": "https://ml-ops.org/content/crisp-ml",
+          "kind": "paper"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 2 — why “train again” is not shame",
+      "html": "<p>Statistical systems track a moving world. Retraining is the control action when monitoring says the controller (model) is out of date — analogous to recalibrating a sensor.</p><aside class=\"box example\"><p class=\"box-title\">Numeric cadence</p><p>Weekly retrain on 7 days of labels. Label delay = 3 days → the model always misses the newest 3 days. If attack patterns shift inside those 3 days, cadence design — not learning-rate — is the bug.</p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if we never retrain?</p><p>Then we chose a frozen system. That can be correct for regulated models — but then monitoring must detect when frozen is no longer safe.</p></aside><aside class=\"box think\"><p class=\"box-title\">Normalizing retrain as control</p><p>In classical software, redeploying after a bugfix is normal. In ML, people treat retrain as confession that the first model “failed.” Warm-up: weekly seasonality means last week’s weights are slightly wrong by construction. Retrain (or recalibrate) is the control action when the world moved. Shame culture delays the loop until users write the postmortem for us.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why shame is an engineering hazard</p><p><em>It delays tickets, hides guideline edits, and encourages silent metric swaps.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if we chose a frozen regulated model?</p><p>Then “train again” becomes a formal change request — still normal, just slower and documented.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 2 · ML system life cycle (PDF)",
+          "href": "../02_ML_System_Development_Life_Cycle.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Google Cloud — MLOps CD/CT pipelines",
+          "href": "https://cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning",
+          "kind": "paper"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 1 — the iterative loop with gates",
+      "html": "<p>Ask/orient: “iterate” is not a poster — it is a control loop where each arrow can refuse to advance. Hop 1 is learning to place <dfn>quality gates</dfn> on those arrows so the life cycle cannot silently optimize a ghost objective.</p><aside class=\"box example\"><p class=\"box-title\">Warm-up — five gates on a napkin</p><p>Data → Model: schema + feature tests (null rates, range checks). Model → Evaluate: holdout AUROC plus slice floors. Evaluate → Deploy: written approval + canary plan with kill rule. Deploy → Monitor: dashboards and pages actually owned. Monitor → Data/Model: error-analysis tickets that change guidelines, joins, or weights. Toy numbers: label_coverage 0.92 fails the data gate even if AUROC would have been 0.90.</p></aside>\n<figure class=\"media\"><svg viewBox=\"0 0 720 260\" width=\"100%\" role=\"img\">\n  <circle cx=\"360\" cy=\"130\" r=\"90\" fill=\"none\" stroke=\"#3a5f7a\" stroke-width=\"3\"/>\n  <text x=\"360\" y=\"50\" text-anchor=\"middle\" font-size=\"13\">Business / scope</text>\n  <text x=\"520\" y=\"100\" text-anchor=\"middle\" font-size=\"13\">Data</text>\n  <text x=\"520\" y=\"170\" text-anchor=\"middle\" font-size=\"13\">Model</text>\n  <text x=\"360\" y=\"230\" text-anchor=\"middle\" font-size=\"13\">Evaluate</text>\n  <text x=\"200\" y=\"170\" text-anchor=\"middle\" font-size=\"13\">Deploy</text>\n  <text x=\"200\" y=\"100\" text-anchor=\"middle\" font-size=\"13\">Monitor / QA</text>\n  <text x=\"360\" y=\"135\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\">iterate</text>\n</svg>\n<figcaption>CRISP-ML(Q)-style loop: quality gates sit on the arrows, not only at the end.</figcaption></figure>\n<p>I walk the SVG clockwise and ask, for each arrow: what boolean must be true, who owns it, and where we return on failure. <em>Why</em> gates: without them, “agile ML” means changing prompts, metrics, or labels without updating the risk doc — silent iteration. CRISP-ML(Q)’s Q is paperwork glued to the same loop as modeling.</p><aside class=\"box intuition\"><p class=\"box-title\">Why gates engineer the loop</p><p><em>Gates turn a vague loop into an engineered process — adjectives like “high quality” cannot page anyone.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if a gate is only global AUROC?</p><p>Then a safety slice can collapse while we celebrate. What if monitor has charts but no ticket ritual? The loop opens and never closes. What if ε→0 label delay? Online quality arrives too late — design proxies and human review, or the deploy→monitor arrow lies. Corner: regulated freeze still needs monitor→human gates.</p></aside>",
+      "sources": [
+        {
+          "label": "CRISP-ML(Q) overview",
+          "href": "https://ml-ops.org/content/crisp-ml",
+          "kind": "paper"
+        },
+        {
+          "label": "Lecture 2 · ML system life cycle (PDF)",
+          "href": "../02_ML_System_Development_Life_Cycle.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Google Cloud — MLOps CD/CT pipelines",
+          "href": "https://cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 1 — CRISP-ML(Q) phases in practice",
+      "html": "<p>Sketch mapping to Lecture 2: scope &amp; success metrics; data collection/labeling; feature &amp; dataset versioning; training experiments; evaluation &amp; model selection; deployment; monitoring &amp; QA; back to scope when metrics change.</p><aside class=\"box def\"><p class=\"box-title\">Glossary — continuous training (CT)</p><p><dfn>Continuous training</dfn> (Google MLOps language) automates retraining/triggering when data or performance criteria say so — beyond one-off CI for code.</p></aside><p>Maturity levels in Google’s MLOps article: from manual training to automated CT/CD. Lifecycle thinking comes before picking a level.</p><aside class=\"box think\"><p class=\"box-title\">Mapping phases to calendar work</p><p>Scope &amp; metrics; collect/label; version features/datasets; train experiments; evaluate &amp; select; deploy; monitor &amp; QA; return to scope when metrics change. Warm-up week: Mon scope freeze, Tue label QA, Wed train, Thu gate, Fri canary. Continuous training is the automation of “train again when triggers fire,” not a replacement for the phase names. Maturity levels come after we can name the phases by hand.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why phases before platforms</p><p><em>Tools without phase language become DAG cosplay.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if evaluate is skipped because offline looks “obviously fine”?</p><p>Then deploy inherits hope as a strategy — the loop is broken at the gate.</p></aside>",
+      "sources": [
+        {
+          "label": "CRISP-ML(Q) overview",
+          "href": "https://ml-ops.org/content/crisp-ml",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Cloud — MLOps CD/CT pipelines",
+          "href": "https://cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning",
+          "kind": "paper"
+        },
+        {
+          "label": "Lecture 2 · ML system life cycle (PDF)",
+          "href": "../02_ML_System_Development_Life_Cycle.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Ad-click swimlane story (numerical)",
+      "html": "<p>Day 0: ship model v3. Day 3: CTR flat but revenue down 4%. Day 4: error analysis finds a new UI widget shifted features. Day 5: relabel 2k examples; retrain v4; offline gate passes; 5% canary. Day 6: canary OK → full rollout. Day 10: monitor still watches slice “new-widget users.”</p><aside class=\"box example\"><p class=\"box-title\">Counts</p><p>2k relabels × $0.40 = $800 label cost; engineer-days ≈ 3; prevented continued 4% revenue bleed on a $100k/day channel → ~$4k/day. Process ROI is obvious once you write the loop times.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why this step</p><p><em>I’m making iteration concrete with calendar + money so “agile ML” isn’t vibes.</em></p></aside><aside class=\"box think\"><p class=\"box-title\">Replaying the swimlane with money</p><p>Day 0 ship v3; day 3 CTR flat, revenue −4%; day 4 UI widget shift found; day 5 relabel 2k, retrain v4, offline gate, 5% canary; day 6 promote; day 10 still watch new-widget slice. Cost: 2k×$0.40=$800 labels + ~3 eng days vs ~$4k/day bleed on a $100k channel. Warm-up: write the same swimlane for your domain with fake but plausible numbers — the calendar is the lesson.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why the story is numerical</p><p><em>Without money and days, “iterate” stays abstract and loses budget fights.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if canary looks OK but the slice is tiny?</p><p>Duration/sample size may be insufficient — iteration includes designing observation windows.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 2 · ML system life cycle (PDF)",
+          "href": "../02_ML_System_Development_Life_Cycle.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Playground — simulate gate failures",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Orient — what this toy is asking</p><p>This snippet is a tiny state machine for lifecycle gates. I am practicing <em>where the loop refuses to advance</em>, not fitting a model. Start with failing <code>label_coverage</code>; then fix data and move the failure to canary.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why simulate failures</p><p><em>Why:</em> reading “put gates on arrows” is cheap; feeling the FAIL line print is what makes predicates stick when I write a real CI check later.</p></aside><pre class=\"playground\">\nphases = [\"scope\", \"data\", \"train\", \"evaluate\", \"deploy\", \"monitor\"]\ngates = {\n    \"data\": lambda s: s[\"schema_ok\"] and s[\"label_coverage\"] >= 0.95,\n    \"evaluate\": lambda s: s[\"auroc\"] >= 0.85 and s[\"slice_min_recall\"] >= 0.7,\n    \"deploy\": lambda s: s[\"canary_error_rate\"] <= 1.1 * s[\"baseline_error_rate\"],\n}\nstate = {\n    \"schema_ok\": True,\n    \"label_coverage\": 0.92,  # FAIL data gate\n    \"auroc\": 0.90,\n    \"slice_min_recall\": 0.75,\n    \"canary_error_rate\": 0.04,\n    \"baseline_error_rate\": 0.035,\n}\nfor g, fn in gates.items():\n    ok = fn(state)\n    print(f\"gate:{g} -> {'PASS' if ok else 'FAIL — iterate before advancing'}\")\n</pre><aside class=\"box whatif\"><p class=\"box-title\">Try / what-if</p><p>Raise <code>label_coverage</code> to 0.96 and worsen <code>canary_error_rate</code> — watch the failure move. What if evaluate’s slice floor is removed? Global AUROC can hide harm.</p></aside>",
+      "sources": [
+        {
+          "label": "CRISP-ML(Q) overview",
+          "href": "https://ml-ops.org/content/crisp-ml",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Cloud — MLOps CD/CT pipelines",
+          "href": "https://cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Applications + lecture bridge",
+      "html": "<p>Lecture 2 centers this loop. Google MLOps CD/CT doc operationalizes it. Huyen’s lifecycle chapters match. Applications: fraud, ads, recommendations, moderation — all live in monitor→iterate mode.</p><aside class=\"box def\"><p class=\"box-title\">How this showed up</p><p>Process models migrated from data mining (CRISP-DM) into MLOps maturity models once teams needed shared vocabulary across DS and engineering.</p></aside><aside class=\"box think\"><p class=\"box-title\">Lifecycle across later decks</p><p>Labeling QA (03), train/eval/monitor (04), deploy/canary (05) are phases with gates. Outside: Google MLOps maturity, Rules of ML, Huyen lifecycle chapters. Warm-up bridge: take one Lecture 2 slide title and name the gate that would sit on its outgoing arrow.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why bridges matter</p><p><em>Otherwise each module feels disconnected and I forget the loop is one system.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if MLOps tooling arrives before lifecycle language?</p><p>We automate confusion — CT on bad labels scales harm.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 2 · ML system life cycle (PDF)",
+          "href": "../02_ML_System_Development_Life_Cycle.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "CRISP-ML(Q) overview",
+          "href": "https://ml-ops.org/content/crisp-ml",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Cloud — MLOps CD/CT pipelines",
+          "href": "https://cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning",
+          "kind": "paper"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Corner / what-if",
+      "html": "<aside class=\"box whatif\"><p class=\"box-title\">Corner / what if</p><ul><li>What if every gate is manual email approval? Iteration latency dominates model quality.</li><li>What if CT retrains on poisoned labels overnight? Automation amplifies data bugs.</li><li>What if scope changes weekly with no doc updates? Phases desynchronize from goals.</li><li>Discrete vs continuous delivery: batch weekly vs streaming features change gate design.</li></ul></aside><aside class=\"box think\"><p class=\"box-title\">Broken loops I have seen (or fear)</p><p>Silent guideline edits; metrics swapped without risk-doc updates; retrain on polluted labels; gates that only check global AUROC; monitor dashboards that nobody owns. Warm-up what-if: ε→0 label delay — then online quality metrics arrive too late for the weekly loop, so design must use proxies and human review.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why corners belong after the swimlane</p><p><em>Happy-path stories hide where gates fail open.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if every gate is manual forever?</p><p>Then toil explodes — but that is an automation maturity question after the gates exist.</p></aside>",
+      "sources": [
+        {
+          "label": "Google Cloud — MLOps CD/CT pipelines",
+          "href": "https://cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning",
+          "kind": "paper"
+        },
+        {
+          "label": "CRISP-ML(Q) overview",
+          "href": "https://ml-ops.org/content/crisp-ml",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Practice + sample",
+      "html": "<aside class=\"box practice\"><p class=\"box-title\">Practice</p><p>Draw the loop for ETA prediction. Put one quality gate on each arrow. Mark which gate is currently missing in a typical student project.</p></aside><aside class=\"box hwq\"><p class=\"box-title\">Sample</p><p>Explain how CRISP-ML(Q)’s quality emphasis changes a team that only tracks training loss. Give two concrete gates.</p></aside><aside class=\"box hwsol\"><p class=\"box-title\">Sketch</p><p>Add schema/label coverage gate pre-train; add slice-metric + canary gate pre-full-deploy. Loss alone ignores data and production risk.</p></aside><aside class=\"box think\"><p class=\"box-title\">Practicing gate placement</p><p>Exercise: draw six boxes (scope→…→monitor) and write one concrete gate predicate on each arrow. Warm-up predicate: “schema_ok and label_coverage≥0.95” on data→train. Then invent one failing state and say which phase you return to.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why predicates beat adjectives</p><p><em>“High quality data” is not a gate. Booleans and thresholds are.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if two gates disagree?</p><p>That conflict is useful — it means objectives are misaligned and need a human decision rule.</p></aside>",
+      "sources": [
+        {
+          "label": "CRISP-ML(Q) overview",
+          "href": "https://ml-ops.org/content/crisp-ml",
+          "kind": "paper"
+        },
+        {
+          "label": "Lecture 2 · ML system life cycle (PDF)",
+          "href": "../02_ML_System_Development_Life_Cycle.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Further + takeaway",
+      "html": "<aside class=\"box sources\"><p class=\"box-title\">Further</p><p>ml-ops.org CRISP-ML(Q); Google MLOps CD/CT; Lecture 2 PDF; next 02b data-centric iteration inside the data phase.</p></aside><aside class=\"box result\"><p class=\"box-title\">Takeaway</p><p>Lifecycle = intentional iteration with quality gates; retrain is normal; document stakeholders/risks or the loop optimizes the wrong thing.</p></aside><aside class=\"box think\"><p class=\"box-title\">Lifecycle takeaway I want sticky</p><p>Further: CRISP-ML(Q) overview, Google MLOps CD/CT, Lecture 2 PDF. Takeaway: iteration is a gated control loop; retrain is normal; silent objective drift is the scary version of iteration.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why this takeaway is operational</p><p><em>It tells me what to put in the runbook: gates, owners, and triggers — not vibes.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if I only remember “agile ML”?</p><p>I will skip documentation and recreate the failures that created CRISP-ML(Q).</p></aside><aside class=\"box example\"><p class=\"box-title\">Loop sticky note</p><p>I draw six boxes once more and put a boolean on two arrows only — data→train and evaluate→deploy. If I cannot invent those booleans, I do not understand the lifecycle yet, even if I can recite CRISP phase names.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 2 · ML system life cycle (PDF)",
+          "href": "../02_ML_System_Development_Life_Cycle.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "CRISP-ML(Q) overview",
+          "href": "https://ml-ops.org/content/crisp-ml",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Cloud — MLOps CD/CT pipelines",
+          "href": "https://cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Micro-quiz — lifecycle",
+      "html": "<p>Three-plus checks on CRISP-ML(Q) phases, boolean gates, and continuous training vocabulary from Lecture 2’s ad-click loop. Retrain is one edge, not the whole diagram.</p><aside class=\"box think\"><p class=\"box-title\">Check yourself</p><p>Can I walk the ad-click story edges — bad labels, imbalance, stale test set, metric change — and say which hub each returns to (scoping, data, modeling, deployment)? Can I state what the Q adds beyond classic CRISP-DM without saying “quality” as a empty word?</p></aside><aside class=\"box example\"><p class=\"box-title\">Warm-up before you click</p><p>Warm-up: impressions metric until revenue falls, then switch to click-through and return to step one. Gates sound like predicates: schema_ok, label_coverage above threshold, slice floor — not “high quality data.”</p></aside><aside class=\"box watch\"><p class=\"box-title\">What breaks if…</p><p>What breaks if ninety-eight percent accuracy on show-don’t-show with endless negatives ships while revenue bleeds? The loop never revisited scoping — offline ruler mismatched online utility. Quarterly deploy freeze without a data path still blocks the iterate story.</p></aside><aside class=\"box practice\"><p class=\"box-title\">Quiz mindset</p><p>Phase questions: name the hub you return to before clicking. Any answer that treats one training run as the entire product lifecycle should feel wrong in my gut.</p></aside>",
+      "sources": [
+        {
+          "label": "CRISP-ML(Q) overview",
+          "href": "https://ml-ops.org/content/crisp-ml",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Cloud — MLOps CD/CT pipelines",
+          "href": "https://cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning",
+          "kind": "paper"
+        },
+        {
+          "label": "Lecture 2 · ML system life cycle (PDF)",
+          "href": "../02_ML_System_Development_Life_Cycle.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": [],
+      "quiz": [
+        {
+          "q": "What does the (Q) in CRISP-ML(Q) emphasize beyond classic CRISP-DM?",
+          "choices": [
+            "Quantization-only workflows",
+            "Quality assurance / gates across ML phases",
+            "Quantum ML",
+            "Quick-and-dirty prototypes with no docs"
+          ],
+          "answer": "Quality assurance / gates across ML phases",
+          "why": "CRISP-ML(Q) foregrounds quality management in the ML process model."
+        },
+        {
+          "q": "Label delay is 3 days and you retrain weekly. What’s the systems issue?",
+          "choices": [
+            "SGD is biased",
+            "Cadence/freshness design: newest patterns may be invisible to training",
+            "AUROC cannot be computed weekly",
+            "CRISP forbids weekly cadence"
+          ],
+          "answer": "Cadence/freshness design: newest patterns may be invisible to training",
+          "why": "Process timing, not optimizer choice, dominates."
+        },
+        {
+          "q": "Continuous training (CT) differs from ordinary code CI because it…",
+          "choices": [
+            "Only lints Python",
+            "Automates model retraining/triggers from data or performance signals",
+            "Deletes monitoring",
+            "Requires GPUs by definition"
+          ],
+          "answer": "Automates model retraining/triggers from data or performance signals",
+          "why": "Google MLOps: CT extends CD ideas to models/data."
+        },
+        {
+          "q": "A quality gate that blocks deploy when canary error &gt; 1.1× baseline is mainly protecting…",
+          "choices": [
+            "Notebook aesthetics",
+            "Production users from a regressing candidate",
+            "The mathematical uniqueness of the optimum",
+            "License headers"
+          ],
+          "answer": "Production users from a regressing candidate",
+          "why": "Gates encode risk controls on lifecycle arrows."
+        }
+      ]
+    }
+  ]
+}

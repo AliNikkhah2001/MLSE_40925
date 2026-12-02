@@ -1,0 +1,335 @@
+{
+  "id": "01a-why-systems",
+  "title": "01a · Why ML systems?",
+  "slides": [
+    {
+      "title": "Orient — why “systems,” not another classifier?",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">What are we trying to understand?</p><p>Lecture 1 flashes recommendations, fraud checks, ETAs, and self-driving demos — then quietly says most ML projects never ship. I am not looking for a better loss function today. I want a story for <em>where time and failure actually go</em> once the notebook accuracy looks fine.</p></aside><p>Core idea (hop 0): an <dfn>ML system</dfn> is the whole path from raw events and human labels through features, training, evaluation, serving, monitoring, and the people who own each piece — not just the <code>.pt</code> / <code>.pkl</code> file. You need this framing because every later deck (design, lifecycle, labeling, deploy) assumes you stopped treating the model as the product.</p><aside class=\"box prereq\"><p class=\"box-title\">Two-hop map for this module</p><ul><li><strong>Hop 1:</strong> model code is a small fraction; data/feature/monitoring/serving debt; maintainability over time.</li><li><strong>Hop 2:</strong> technical debt as metaphor; training–serving skew preview; stakeholders beyond the notebook.</li></ul></aside>",
+      "sources": [
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "History — Sculley 2015 and the “tiny ML box”",
+      "html": "<p>In 2015, Sculley and coauthors at Google published <em>Hidden Technical Debt in Machine Learning Systems</em> (NeurIPS). The memorable figure is almost rude: a huge constellation of data collection, verification, feature extraction, configuration, monitoring, serving infrastructure, and resource management — with a tiny box in the middle labeled <strong>ML code</strong>.</p><aside class=\"box def\"><p class=\"box-title\">Glossary — technical debt</p><p><dfn>Technical debt</dfn> is the cost of shortcuts that make tomorrow’s change harder: duplicated logic, undeclared dependencies, config sprawl. In ML the debt compounds because data and models change even when you “freeze” the code.</p></aside><p>Chip Huyen’s <em>Designing Machine Learning Systems</em> later popularizes the same industrial lesson for students: reliability, scalability, and maintainability beat a one-shot SOTA table. Google’s <em>Rules of ML</em> Rule #4 says keep the first model simple and focus on infrastructure — same lineage.</p><aside class=\"box intuition\"><p class=\"box-title\">Why this step</p><p><em>I’m locating the idea historically so “systems design” stops sounding like HR fluff and starts sounding like a specific paper + engineering culture.</em></p></aside>",
+      "sources": [
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        },
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 2 — what “technical debt” buys us as a metaphor",
+      "html": "<p>Before I can say “ML systems have debt,” I need the hop-2 idea of ordinary software debt. Suppose two services share a hand-copied threshold <code>0.73</code>. Shipping is fast today. Next quarter product changes the threshold in one place only; the other service silently drifts. That unpaid cleanup is debt interest.</p><aside class=\"box example\"><p class=\"box-title\">Warm-up numbers</p><p>Lab ships 1 model/week with copy-paste feature code. Each copy takes 30 minutes to keep in sync when a column renames. After 12 weeks there are 12 copies → about <strong>6 engineer-hours</strong> of rename toil per rename event, not counting the outages when one copy is missed.</p></aside><p>Sculley maps ML-specific debt flavors: <dfn>glue code</dfn> (pipelines wrapping a small model), <dfn>pipeline jungles</dfn>, <dfn>dead experimental codepaths</dfn>, and <dfn>undeclared consumers</dfn> of a feature. You need this hop because later when we say “maintainability,” we mean reducing those interest payments — not polishing docstring tone.</p><aside class=\"box whatif\"><p class=\"box-title\">Corner / what if</p><p>What if the team “has no debt” because everything is one giant notebook? Then the debt is <em>invisible</em> until the author leaves — ownership debt.</p></aside>",
+      "sources": [
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Warm-up — 85% never ship, as a count",
+      "html": "<aside class=\"box example\"><p class=\"box-title\">Warm-up</p><p>Lecture 1 cites a rough industry line: about <strong>85%</strong> of ML projects never reach production. Take a lab that trains <strong>20</strong> models this year. Then \\(0.15 \\times 20 = 3\\) might ship. Seventeen are not “bad SGD” stories — something else blocked them.</p></aside><p>I force the statistic into a count so it stops being a vibe. For each of those seventeen, I ask: was it labels, a missing data contract, latency SLOs, privacy review, metric disagreement, or “nobody owned serving”? That list is the systems agenda.</p><aside class=\"box intuition\"><p class=\"box-title\">Why this step</p><p><em>If I only optimize validation accuracy, I am optimizing a quantity that may be orthogonal to the blockers that killed the other seventeen.</em></p></aside><p>Application outside class: pitch decks that claim “we’ll just train a model” without naming owners for data quality and monitoring are predicting themselves into the 85% bin.</p>",
+      "sources": [
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 1 — the tiny black box of ML code",
+      "html": "<p>Hop 1 claim: the trainable model file is a <em>small fraction</em> of the production surface area. Around it sit feature join jobs, label stores, training launchers, offline eval suites, canary configs, dashboards, and on-call runbooks.</p>\n<figure class=\"media\" aria-label=\"Notebook vs production checklist\">\n<svg viewBox=\"0 0 720 280\" width=\"100%\" role=\"img\">\n  <rect x=\"20\" y=\"40\" width=\"300\" height=\"200\" rx=\"8\" fill=\"#eef4fa\" stroke=\"#3a5f7a\"/>\n  <text x=\"170\" y=\"70\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#1c3a52\">Notebook fantasy</text>\n  <text x=\"40\" y=\"105\" font-size=\"13\" fill=\"#1c3a52\">1. load CSV</text>\n  <text x=\"40\" y=\"130\" font-size=\"13\" fill=\"#1c3a52\">2. fit model</text>\n  <text x=\"40\" y=\"155\" font-size=\"13\" fill=\"#1c3a52\">3. print accuracy</text>\n  <text x=\"40\" y=\"180\" font-size=\"13\" fill=\"#1c3a52\">4. celebrate</text>\n  <text x=\"40\" y=\"210\" font-size=\"12\" fill=\"#6b4a2a\">missing: owners, SLOs, labels…</text>\n  <rect x=\"400\" y=\"40\" width=\"300\" height=\"200\" rx=\"8\" fill=\"#f7f0e8\" stroke=\"#8a4b2a\"/>\n  <text x=\"550\" y=\"70\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#5a2e12\">Production reality</text>\n  <text x=\"420\" y=\"100\" font-size=\"12\" fill=\"#5a2e12\">data contracts · feature store</text>\n  <text x=\"420\" y=\"122\" font-size=\"12\" fill=\"#5a2e12\">training–serving parity</text>\n  <text x=\"420\" y=\"144\" font-size=\"12\" fill=\"#5a2e12\">monitoring · on-call</text>\n  <text x=\"420\" y=\"166\" font-size=\"12\" fill=\"#5a2e12\">rollback · privacy · cost</text>\n  <text x=\"420\" y=\"188\" font-size=\"12\" fill=\"#5a2e12\">stakeholder metrics</text>\n  <text x=\"420\" y=\"210\" font-size=\"12\" fill=\"#5a2e12\">relabel → retrain loop</text>\n  <path d=\"M330 140 L390 140\" stroke=\"#444\" stroke-width=\"2\" marker-end=\"url(#arrow)\"/>\n  <defs><marker id=\"arrow\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\">\n    <path d=\"M0,0 L6,3 L0,6 Z\" fill=\"#444\"/></marker></defs>\n</svg>\n<figcaption>Sculley-style contrast: the model file is a tiny box inside a much larger socio-technical system.</figcaption>\n</figure>\n<aside class=\"box def\"><p class=\"box-title\">Glossary — glue code</p><p><dfn>Glue code</dfn> is the adapter layer that shoves data into a general-purpose package and shoves predictions out. Sculley warns it can dominate the repo until the “ML” is a thin wrapper.</p></aside><p>Lecture 1 even nods that many production failures live in non-ML components. Budget calendar time the way the diagram looks, not the way a Kaggle leaderboard looks.</p>",
+      "sources": [
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 1 — data, features, monitoring, serving debt",
+      "html": "<p>Four debt buckets I keep on a sticky note:</p><ol><li><strong>Data debt:</strong> schemas change; joins go silent-null; yesterday’s fraud labels are incomplete.</li><li><strong>Feature debt:</strong> training uses a slow join that serving approximates → <dfn>training–serving skew</dfn> (preview of hop 2): train-time features disagree with serve-time features.</li><li><strong>Monitoring debt:</strong> no alert on prediction volume collapse; you learn from Twitter.</li><li><strong>Serving debt:</strong> a batch job “deploy” that nobody can roll back at 2am.</li></ol><aside class=\"box example\"><p class=\"box-title\">Numeric skew toy</p><p>Train fills missing <code>age</code> with mean 40. Serve drops missing as 0. On a slice with 20% missing ages, served inputs are systematically younger → accuracy on that slice can crater while global accuracy barely moves.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why this step</p><p><em>Each bucket invents failure modes that never show up in <code>model.fit</code> logs.</em></p></aside><aside class=\"box think\"><p class=\"box-title\">Restating the four debt buckets</p><p>I keep mixing up “data debt” with “feature debt,” so I force a separation on paper. Data debt is missing labels, rotten joins, or silent nulls in the warehouse. Feature debt is train-time logic that never got a serve-time twin — imputation that only runs in the notebook. Monitoring debt is the dashboard we promised after launch and never built. Serving debt is the brittle wrapper that times out when QPS doubles. Warm-up numbers: if each bucket burns one engineer-day per week, that is a full-time person before we touch the loss function.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why split the buckets</p><p><em>If I collapse everything into “tech debt,” the incident ticket becomes un-actionable. Naming the bucket picks the owner and the first test.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if monitoring is green but labels rot?</p><p>Then serving looks healthy while the model learns yesterday’s wrong story — which is why monitoring debt ≠ data debt.</p></aside>",
+      "sources": [
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Google ML crash course — Production monitoring",
+          "href": "https://developers.google.com/machine-learning/crash-course/production-ml-systems/monitoring",
+          "kind": "paper"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 2 — stakeholders beyond the notebook",
+      "html": "<p>Hop 2: systems fail socially as often as mathematically. A model has <dfn>stakeholders</dfn> — product managers owning a business metric, compliance reviewing features, ops owning latency SLOs, annotators living inside labeling guidelines, and users who experience false positives as real harm.</p><aside class=\"box example\"><p class=\"box-title\">Warm-up stakeholder map</p><p>Fraud model. Data scientist wants recall. Risk wants precision (fewer angry customers). Platform wants p99 latency &lt; 80ms. Compliance forbids a nationality feature. If I only report AUROC, I have not talked to three of four stakeholders.</p></aside><p>Google Rules of ML push measuring what matters before chasing fancy models. Huyen frames design around business objectives and constraints, not architecture fashion. You need this hop because “why systems” is partly “why meetings.”</p><aside class=\"box whatif\"><p class=\"box-title\">What if leadership celebrates staging accuracy?</p><p>Then the org metric is wrong: celebrating a model that never leaves staging trains the team to ignore compliance and serving ownership.</p></aside>",
+      "sources": [
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        },
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Fantasy pipeline vs the long reality list",
+      "html": "<p><strong>Fantasy:</strong> collect data → train → deploy → done. <strong>Reality (Lecture 1 montage):</strong> wrong labels → relabel; one class fails → collect more; model stale on yesterday’s traffic; deploy; 2am bias complaint → revert; revenue falls → change metric → start over.</p><aside class=\"box intuition\"><p class=\"box-title\">Why this step</p><p><em>Each “train again” is not personal failure — it’s the default control loop when data and stakeholders move.</em></p></aside><p>This list is why later decks obsess over lifecycle (02a), data-centric iteration (02b), and feedback loops (05). The “systems” course is really a course about that loop’s machinery.</p><aside class=\"box practice\"><p class=\"box-title\">Practice</p><p>Rewrite the fantasy pipeline with at least six boxes, including one explicit “who gets paged?” box and one “who can change the label guideline?” box.</p></aside><aside class=\"box think\"><p class=\"box-title\">Walking the fantasy list</p><p>The fantasy is: dump CSV → fit → ship Flask → celebrate. The reality list I keep rewriting is longer: consent, labeling guidelines, feature store or at least a parity test, offline gate, canary plan, on-call, rollback, freshness SLO, and a stakeholder who owns the metric. Warm-up: I timed a toy “fantasy” at 4 hours of coding and a “reality” checklist at 11 named artifacts. The point is not to romanticize process; it is to stop being surprised when the 4-hour path stalls in staging.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why the list feels annoying</p><p><em>Each artifact blocks a different failure mode. Skipping one does not save time — it relocates the failure to production.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if leadership wants only the fantasy demo?</p><p>I still keep the reality list as the definition of “done,” and demote the demo to a spike with explicit non-goals.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Applications — course + outside",
+      "html": "<p>In MLSE, this framing is the entrance ticket to Lecture 2’s life cycle and every “inferred systems foundation” deck. Outside: ad ranking, content moderation, medical imaging triage, logistics ETAs — each has the tiny-model / huge-glue shape.</p><aside class=\"box def\"><p class=\"box-title\">How the idea showed up</p><p>Academic ML papers optimized leaderboards; production orgs accumulated Sculley-style debt; textbooks (Huyen) and company guides (Rules of ML) translated the postmortem language back into curricula.</p></aside><p>When you read a paper that only reports a test-set number, ask the systems questions: Who labels? How is serve-time feature parity tested? What is monitored after launch? That habit is the application of 01a.</p><aside class=\"box think\"><p class=\"box-title\">Where 01a shows up next</p><p>Inside MLSE, this opener is the reason Lecture 2 talks about life cycles instead of only optimizers, and why later decks obsess over labels, gates, and canaries. Outside the course I see the same shape in ad ranking (tiny model, huge feature join), moderation (guideline debt), medical triage (stakeholder metric fights), and logistics ETAs (serving latency as a product promise). Warm-up: pick one product you use daily and name three non-model components that would break UX if they quietly failed.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why applications matter here</p><p><em>If “systems thinking” stays abstract, I will still default to swapping architectures under pressure. Applications nail the habit to concrete surfaces.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if a research paper only reports test accuracy?</p><p>I treat that as incomplete for production claims — not as worthless research, but as a different artifact class.</p></aside>",
+      "sources": [
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        },
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Playground — count the non-ML surface area",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Orient — what this toy is asking</p><p>I am counting non-ML blockers on a shipping checklist, not training a classifier. The snippet scores whether data/serving/monitoring owners exist beside a model metric. Edit the booleans — a perfect AUROC should still fail ship when systems gaps remain.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why a checklist playground</p><p><em>Why:</em> 01a’s claim that the model is a tiny box becomes concrete when <code>SHIP?</code> prints <code>no</code> despite <code>auroc_ok: True</code>.</p></aside><pre class=\"playground\">\n# Toy shipping gate: model quality is necessary, not sufficient.\nchecklist = {\n    \"auroc_ok\": True,          # offline metric looks fine\n    \"label_guideline_versioned\": False,\n    \"train_serve_parity_tested\": False,\n    \"latency_slo_defined\": True,\n    \"oncall_owner\": False,\n    \"rollback_runbook\": True,\n    \"monitoring_dashboard\": False,\n}\n\nmodel_ready = checklist[\"auroc_ok\"]\nsystems_ready = all(v for k, v in checklist.items() if k != \"auroc_ok\")\nprint(\"model_ready:\", model_ready)\nprint(\"systems_ready:\", systems_ready)\nprint(\"SHIP?\" , \"yes\" if model_ready and systems_ready else \"no — fix systems gaps\")\nprint(\"gaps:\", [k for k, v in checklist.items() if not v])\n</pre>",
+      "sources": [
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Corner cases & what-ifs",
+      "html": "<aside class=\"box whatif\"><p class=\"box-title\">Corner / what if</p><ul><li>Offline accuracy is great but one rare class is systematically mislabeled — users still hit that class daily.</li><li>Leadership celebrates a model stuck in staging because compliance blocked a feature.</li><li>We optimize the wrong metric for six months (clicks instead of long-term satisfaction).</li><li>ε→0 latency budget: a heavier ensemble wins the bake-off but blows the p99 SLO.</li><li>What if the only engineer who understands the feature join leaves? Undeclared bus factor.</li></ul></aside><p>Each what-if points at a component outside the loss function. That is the pedagogical punchline of “why systems.”</p><aside class=\"box watch\"><p class=\"box-title\">Watch for</p><p>Do not answer “add dropout” when the failure mode is missing owners or skewed features.</p></aside><aside class=\"box think\"><p class=\"box-title\">Sitting with the uncomfortable corners</p><p>The corner list is where I catch myself reaching for dropout. Offline accuracy great but a rare class mislabeled; leadership celebrating a staging-only model; optimizing clicks instead of retention; a latency budget that kills the ensemble; the one engineer who understands the join leaving. Warm-up toy: a 0.1% class that is 20% of support tickets — global accuracy barely moves when it breaks, so “accuracy up” can still be a bad week.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why corners are the curriculum</p><p><em>They show that systems failures are often orthogonal to the loss curve. That is the pedagogical punchline of why-systems.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if ε→0 on the latency SLO?</p><p>Then heavier models lose by construction; design must sequence hard constraints before soft quality gains.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Practice + sample question",
+      "html": "<aside class=\"box practice\"><p class=\"box-title\">Practice</p><p>List three <em>non-ML</em> blockers that could stop a fraud model from shipping. For each, say whether it is data, interface, infra, or process — and name one concrete artifact (guideline doc, dashboard, runbook) that would unblock it.</p></aside><aside class=\"box hwq\"><p class=\"box-title\">Sample exam-style / HW scaffold</p><p>A teammate says: “Our ResNet is SOTA on the test set; systems work is optional.” Write a short rebuttal using the 85% figure and the Sculley diagram. No buzzwords without a concrete component name.</p></aside><aside class=\"box hwsol\"><p class=\"box-title\">Sketch (try first)</p><p>Most models don’t ship; the model is a small fraction of the system; name monitoring, labeling, serving latency, and metric ownership as concrete blockers. Cite glue-code risk if the ResNet is wrapped by brittle pipelines.</p></aside><aside class=\"box think\"><p class=\"box-title\">Practicing the rebuttal out loud</p><p>Before I open the sample answer, I try my own list: three non-ML blockers for a fraud model — maybe missing chargeback labels with SLA, no p99 SLO owner, and undeclared consumers of the score. I classify each as data, interface, infra, or process and name an artifact. Warm-up: if I cannot name the artifact, the blocker is still a vibe, not a ticket.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why practice before the sketch</p><p><em>The HW-style prompt is easy to buzzword. Forcing artifact names is how I know I internalized Sculley’s tiny-box idea.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if my teammate only wants SOTA on the test set?</p><p>I answer with the 85% never-ship framing and concrete components, not with contempt for modeling.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Further study + takeaway",
+      "html": "<aside class=\"box sources\"><p class=\"box-title\">Further study</p><p>Read Sculley §§ on glue code and feedback loops. Skim Google Rules of ML Phase I. Huyen Ch.1 framing. Next deck <strong>01b</strong> turns “why” into a design question list (interfaces, SLOs, ownership).</p></aside><aside class=\"box result\"><p class=\"box-title\">Takeaway</p><p>Systems design exists because production is a loopy socio-technical system, not a single training run. Budget for data, features, monitoring, serving, and stakeholders — the tiny ML box is necessary and nowhere near sufficient.</p></aside><p>If you remember one diagram from Lecture 1, remember the tiny box. Everything else in this course is naming the surrounding rectangles and learning how they fail.</p><aside class=\"box think\"><p class=\"box-title\">Closing the loop without a slogan</p><p>Further reading for me is Sculley end-to-end once, Huyen’s framing chapters, and Rules of ML Phase I — then I stop collecting tabs and write one page: “components around our model that can block ship.” The takeaway I want sticky is not “ML is hard,” it is “the trainable file is a small fraction of the production surface.” Warm-up: if I can only remember one sentence from 01a, that is the one.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why linger on takeaway</p><p><em>Courses move fast; a single portable sentence beats a slide deck I will never reopen.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if I skip Sculley and only skim slides?</p><p>I will keep proposing model swaps for glue failures — the exact anti-pattern this module exists to break.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Micro-quiz — why ML systems?",
+      "html": "<p>These items mix the hop-0 claim from Lecture 1, a numeric warm-up on the eighty-five percent statistic, and a what-breaks-if story about debugging under the wrong lamp. I click only after I commit mentally.</p><aside class=\"box think\"><p class=\"box-title\">Check yourself</p><p>Without rereading slides, can I name why most lab models never ship, what the Sculley tiny-box picture implies for on-call time, and at least two non-ML blockers (labeling, serving, monitoring, process) that still kill a fraud classifier with strong offline AUROC?</p></aside><aside class=\"box example\"><p class=\"box-title\">Warm-up before you click</p><p>Quick numbers: twenty models trained, roughly fifteen percent ship → about three production paths. The other seventeen are not “SGD failed” stories — they are data contracts, metric fights, compliance, or monitoring gaps. I picture the huge glue diagram and the small rectangle labeled ML code in the middle.</p></aside><aside class=\"box watch\"><p class=\"box-title\">What breaks if…</p><p>What breaks if we celebrate ImageNet accuracy while staging never got monitoring owners or labeling queue SLAs? Users still hit rare classes daily; leadership thinks we shipped; postmortems blame the architecture family instead of the missing rectangles around the model file.</p></aside><aside class=\"box practice\"><p class=\"box-title\">Quiz mindset</p><p>Tie each option to a named surrounding component — features, serve, monitor, stakeholders — not vibes. When a choice mentions only the model file, I ask whether Sculley’s diagram would redraw the failure there or in the glue.</p></aside>",
+      "sources": [
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        }
+      ],
+      "videos": [],
+      "quiz": [
+        {
+          "q": "In the Sculley-style picture, why is focusing only on the model file usually the wrong debugging lamp?",
+          "choices": [
+            "Because neural nets cannot overfit",
+            "Because ML code is typically a small fraction of the surrounding data/feature/serving/monitoring system",
+            "Because accuracy metrics are illegal in production",
+            "Because GPUs make systems design unnecessary"
+          ],
+          "answer": "Because ML code is typically a small fraction of the surrounding data/feature/serving/monitoring system",
+          "why": "The canonical diagram puts a tiny ML-code box inside a large glue/data/config/monitor/serve graph."
+        },
+        {
+          "q": "A lab trains 20 models; ~85% never ship. About how many might ship, and what does the gap emphasize?",
+          "choices": [
+            "17 ship; the gap is mostly bad optimizers",
+            "3 ship; the gap is mostly non-model blockers (data, process, infra, ownership)",
+            "20 ship if AUROC > 0.9",
+            "0 ship; production ML is impossible"
+          ],
+          "answer": "3 ship; the gap is mostly non-model blockers (data, process, infra, ownership)",
+          "why": "0.15×20=3. The pedagogical point is blockers outside pure training."
+        },
+        {
+          "q": "Train imputes missing age with mean 40; serve uses 0. What systems issue is this?",
+          "choices": [
+            "A pure hyperparameter bug",
+            "Training–serving skew (feature parity failure)",
+            "Proof that AUROC is always invalid",
+            "An SRE error budget for CPU"
+          ],
+          "answer": "Training–serving skew (feature parity failure)",
+          "why": "Same logical feature, different implementations → skewed inputs at serve time."
+        },
+        {
+          "q": "Which stakeholder conflict is a systems issue rather than an optimizer issue?",
+          "choices": [
+            "Adam vs SGD on the same loss",
+            "Risk wants higher precision while growth wants higher recall, with a shared latency SLO",
+            "ReLU vs GELU",
+            "Float32 vs float16 matmul"
+          ],
+          "answer": "Risk wants higher precision while growth wants higher recall, with a shared latency SLO",
+          "why": "Metric and constraint owners disagree — classic socio-technical systems design."
+        }
+      ]
+    }
+  ]
+}

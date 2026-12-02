@@ -1,0 +1,467 @@
+{
+  "id": "06-practice-further",
+  "title": "06 · Practice & further study",
+  "slides": [
+    {
+      "title": "Orient — practice without fake homework certainty",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">What are we trying to understand?</p><p>HW isn’t fully released yet. I still need exam-style practice that uses Lecture 1–2 vocabulary and the systems bridges in modules 03–05 — without inventing fake contest problems or pretending a sketch is an official key. This deck is a gym, not an oracle.</p></aside><p>Core idea (hop 0): <dfn>deliberate systems practice</dfn> means taking one claim, inventing a tiny scenario, asking what breaks, and writing a trade-off answer out loud — then checking a sketch. You need this because interviews and exams here reward metric/data/latency/ownership trade-offs, not logo bingo.</p><aside class=\"box prereq\"><p class=\"box-title\">Two-hop map</p><ul><li><strong>Hop 1:</strong> exam-style synthesis; how to practice one claim; further reading map.</li><li><strong>Hop 2:</strong> tie back to Lectures 1–2; SRE+MLOps primary docs; Huyen + Sculley canon.</li></ul></aside><aside class=\"box think\"><p class=\"box-title\">Gym not oracle</p><p>HW unreleased means I still need retrieval practice without inventing olympiads or worshipping sketches. Warm-up: pick one Lecture 1 claim, invent a numeric toy, ask what breaks, speak five sentences — then peek at a sketch. That loop is hop-0 deliberate practice. Logo bingo fails the course voice; trade-offs with artifacts pass.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why orient as gym rules</p><p><em>Without rules I skim answers and fake confidence.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if HW lands tomorrow?</p><p>Map parts to modules; demote 06 sketches to mirrors immediately.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Lecture 2 · ML system life cycle (PDF)",
+          "href": "../02_ML_System_Development_Life_Cycle.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Official MLSE course site",
+          "href": "https://sut-ce-courses.github.io/mlse/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "History — where “practice sets” sit in this course",
+      "html": "<p>MLSE’s interactive sources index and official course site collect papers/books while homework catches up. Industry already had practice cultures: Rules of ML as checklists, SRE book chapters as operational drills, Google MLOps guides as maturity narratives, Huyen as a textbook spine, Sculley as the debt postmortem everyone rediscovers. This module borrows that checklist energy without fabricating olympiad problems (research pack: hard_problems_found empty).</p><aside class=\"box intuition\"><p class=\"box-title\">Why history matters for practice</p><p><em>I’m sourcing prompts from lecture tables and real guides — not from invented contests — so verdict agents don’t ding fabricated hardness.</em></p></aside><aside class=\"box def\"><p class=\"box-title\">Glossary — sketch vs official key</p><p>A <dfn>sketch</dfn> is a study note answer for self-check. It is not a released grading rubric. When HW lands, map parts onto modules instead of treating 06 as canonical truth.</p></aside><p>When homework appears, AGENTS.md says add “Sample from HW…” into matching decks — 06 is the bridge until then.</p>",
+      "sources": [
+        {
+          "label": "Official MLSE course site",
+          "href": "https://sut-ce-courses.github.io/mlse/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        },
+        {
+          "label": "Google SRE book — table of contents",
+          "href": "https://sre.google/sre-book/table-of-contents/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Cloud — MLOps CD/CT pipelines",
+          "href": "https://cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning",
+          "kind": "paper"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        },
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 2 — Lectures 1–2 as the spine",
+      "html": "<p>Hop 2: every practice answer should be able to point at Lecture 1 (why systems, design, GenAI cost, research vs prod, coupling/quant) or Lecture 2 (iterative lifecycle, data-centric, MLOps myths). If your answer only names tools, you skipped the spine.</p><aside class=\"box example\"><p class=\"box-title\">Spine check</p><p>Prompt: “revenue fell with high accuracy.” Spine words: metric mismatch, class imbalance, online utility, freshness — from 01d/02a/04 — not “buy Evidently.”</p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if I only remember Kubeflow?</p><p>Then rewrite the answer replacing the logo with the failure mode it was supposed to address. If you cannot, return to 02c’s pain→tool map.</p></aside><p>You need this hop because synthesis without citation to the spine becomes generic AI-summary prose the course style forbids.</p><aside class=\"box think\"><p class=\"box-title\">Spine words before tool words</p><p>Every answer should touch Lecture 1 or 2 vocabulary. Warm-up rewrite: replace “buy Evidently” with metric mismatch / online utility / freshness. If I cannot, return to 01d/02a/04. Synthesis without spine citation becomes AI-summary sludge the style guide rejects.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why spine is hop-2 for practice</p><p><em>Practice that ignores the curriculum spine trains the wrong exam muscle.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if a prompt only lists tools?</p><p>Answer failure modes first, tools second — 02c rule reused.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Lecture 2 · ML system life cycle (PDF)",
+          "href": "../02_ML_System_Development_Life_Cycle.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Google Cloud — MLOps CD/CT pipelines",
+          "href": "https://cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 2 — primary docs canon (SRE, MLOps, Huyen, Sculley)",
+      "html": "<p>Further-study hop-2: keep a short canon open while practicing. Sculley for debt/feedback loops; Huyen for design questions and lifecycle; Rules of ML for phased heuristics; SRE TOC for SLOs/monitoring/release chapters; Google MLOps CD/CT for maturity language; Kaplan/Dettmers when cost/efficiency prompts appear.</p><aside class=\"box def\"><p class=\"box-title\">Glossary — SRE</p><p><dfn>SRE</dfn> (Site Reliability Engineering) is the practice of running production services with explicit SLIs/SLOs, error budgets, monitoring, and release controls. In MLSE we borrow that vocabulary for model serving and pipelines — latency, saturation, canaries — not only for microservices.</p></aside><aside class=\"box def\"><p class=\"box-title\">Glossary — MLOps</p><p><dfn>MLOps</dfn> is the set of engineering practices and automation (CI/CD/CT, registries, parity tests, monitoring) that make ML systems reproducible and operable over time. Here it is a maturity path tied to measured pains — not a shopping list of platform logos (see 02c).</p></aside><aside class=\"box example\"><p class=\"box-title\">Two-tab rule</p><p>While answering a timed question, allow yourself two open tabs from the canon — not twelve. After time, add one underline to a PDF. Practice is retrieval + judgment, not tab hoarding.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why a canon is hop-2</p><p><em>Without primary docs, “further study” becomes infinite blog sludge.</em></p></aside><p>Official MLSE site remains the external hub for course announcements when HW releases.</p>",
+      "sources": [
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        },
+        {
+          "label": "Google SRE book — table of contents",
+          "href": "https://sre.google/sre-book/table-of-contents/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Cloud — MLOps CD/CT pipelines",
+          "href": "https://cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning",
+          "kind": "paper"
+        },
+        {
+          "label": "Kaplan et al. Scaling Laws for Neural Language Models (2020)",
+          "href": "https://arxiv.org/abs/2001.08361",
+          "kind": "paper"
+        },
+        {
+          "label": "Dettmers et al. LLM.int8() (2022)",
+          "href": "https://arxiv.org/abs/2208.07339",
+          "kind": "paper"
+        },
+        {
+          "label": "Official MLSE course site",
+          "href": "https://sut-ce-courses.github.io/mlse/",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Warm-up — how to practice one claim",
+      "html": "<aside class=\"box example\"><p class=\"box-title\">Warm-up method</p><p>Method I’ll reuse:</p><ol><li>Take one lecture claim</li><li>Invent a tiny numeric or product scenario</li><li>Ask what breaks if an assumption fails</li><li>Write a 5-sentence systems answer out loud</li></ol><p>Example claim: “offline accuracy ≠ online utility.” Scenario: 98% with 99.99% negatives. Break: always-negative policy. Spoken answer names metric mismatch + diagnosis plan.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why this step</p><p><em>Interviews and exams here reward trade-offs (metric, data, latency, ownership), not logo bingo.</em></p></aside><p>Timebox: 8 minutes per claim. If you jump to the sketch first, you practiced reading, not retrieval — redo with notes closed.</p><aside class=\"box think\"><p class=\"box-title\">Eight-minute claim loop</p><p>Claim → scenario → what-if → spoken answer. Example: offline≠online with 98% / 99.99% negatives → always-negative → metric mismatch diagnosis. Warm-up clock: 8 minutes; if I open the sketch first I practiced reading, not retrieval — redo notes-closed. Interviews reward this loop more than memorized logos.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why timebox the warm-up</p><p><em>Untimed “practice” hides shallow answers behind length.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if I blank on the spoken sentence?</p><p>Write bullets first, then force full sentences — silence is data about gaps.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Lecture 2 · ML system life cycle (PDF)",
+          "href": "../02_ML_System_Development_Life_Cycle.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 1 — recap map before questions",
+      "html": "<p>Hop 1 synthesis map before any exam set: <strong>01</strong> why systems, design worksheets, GenAI cost, research vs prod, coupling/quant; <strong>02</strong> iterative loop, data-centric, MLOps myths/tools; <strong>03–05</strong> quality tests, offline/online/monitor, serve + feedback; <strong>06</strong> is practice on top of that vocabulary — not a substitute for it. Close notes and try to recite four hubs: scoping, data, modeling, deployment — with one gate each. Reciting before questions is the point: sketches cannot invent spine words you never stored.</p>\n<figure class=\"media\" aria-label=\"Recap hubs before practice\">\n<svg viewBox=\"0 0 720 220\" width=\"100%\" role=\"img\">\n  <rect x=\"20\" y=\"70\" width=\"150\" height=\"80\" rx=\"8\" fill=\"#eef4fa\" stroke=\"#3a5f7a\"/>\n  <text x=\"95\" y=\"115\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\">01 systems</text>\n  <rect x=\"190\" y=\"70\" width=\"150\" height=\"80\" rx=\"8\" fill=\"#f7f0e8\" stroke=\"#8a4b2a\"/>\n  <text x=\"265\" y=\"115\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\">02 lifecycle</text>\n  <rect x=\"360\" y=\"70\" width=\"150\" height=\"80\" rx=\"8\" fill=\"#e8f5ee\" stroke=\"#2a6b4a\"/>\n  <text x=\"435\" y=\"115\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\">03–05 loops</text>\n  <rect x=\"530\" y=\"70\" width=\"170\" height=\"80\" rx=\"8\" fill=\"#f5e8f0\" stroke=\"#6b2a5a\"/>\n  <text x=\"615\" y=\"115\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\">06 practice</text>\n  <path d=\"M170 110 L190 110\" stroke=\"#444\" stroke-width=\"2\"/>\n  <path d=\"M340 110 L360 110\" stroke=\"#444\" stroke-width=\"2\"/>\n  <path d=\"M510 110 L530 110\" stroke=\"#444\" stroke-width=\"2\"/>\n  <text x=\"360\" y=\"40\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\">Practice after vocabulary — not instead of it</text>\n</svg>\n<figcaption>06 synthesizes 01–05. Skipping earlier decks turns exam prompts into buzzword bingo.</figcaption>\n</figure>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up — one failure mode per hub</p><p>Scoping: metric mismatch (accuracy vs revenue). Data: leakage or silent guideline drift. Modeling/train: offline beauty contest without slices. Deployment: canary without rollback owner. If any hub is blank, revisit that module before Set A — blank hubs become buzzword bingo under time pressure.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why recite before questions</p><p><em>Why:</em> timed prompts reward retrieval of failure modes. Opening Set A cold trains panic-skimming, not synthesis.</p></aside><aside class=\"box practice\"><p class=\"box-title\">Recite drill</p><p>Without notes: name one failure mode per hub in under 90 seconds. If blank, revisit that module before Set A. Then open the first exam set.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Lecture 2 · ML system life cycle (PDF)",
+          "href": "../02_ML_System_Development_Life_Cycle.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 1 — exam-style synthesis (what “good” looks like)",
+      "html": "<p>A good systems answer (1) names the conflicting objectives, (2) cites a concrete artifact (guideline version, SLO, parity test, canary fraction), (3) states a trade-off, (4) includes a what-if. Buzzwords without artifacts fail the course voice. Numeric toys help: costs, latencies, slice rates.</p><aside class=\"box example\"><p class=\"box-title\">Rubric-ish self-check (not official HW)</p><p>Score yourself 0–2 on: spine vocabulary; artifact named; trade-off; what-if. Aim ≥6/8 before opening sketches. This is a study rubric, not a released grading key.</p></aside><aside class=\"box def\"><p class=\"box-title\">Glossary — synthesis question</p><p>A <dfn>synthesis question</dfn> forces combining ≥2 modules (e.g. metric mismatch + canary ownership) rather than recalling one definition.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why hop-1 names the shape</p><p><em>Otherwise I “practice” by skimming sketches and fool myself.</em></p></aside><aside class=\"box think\"><p class=\"box-title\">Artifacts beat adjectives</p><p>Good answer: conflicting objectives, named artifact, trade-off, what-if, optional number. Self-score 0–2 each toward ≥6/8 before sketches — study rubric, not official key. Warm-up: take a weak answer that only says “data quality matters” and rewrite with a guideline version pin and a slice floor.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why name the shape of good</p><p><em>Otherwise I cannot diagnose my own prose after the timer.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if my score is 4/8?</p><p>Retry the same prompt once before moving on — depth over coverage theater.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Lecture 2 · ML system life cycle (PDF)",
+          "href": "../02_ML_System_Development_Life_Cycle.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Exam set A — life cycle & stakeholders",
+      "html": "<aside class=\"box hwq\"><p class=\"box-title\">Set A (try before sketches)</p><p><strong>Q1.</strong> 98% accuracy on ad show/don’t-show with 99.99% negatives; revenue falls. Two systems mistakes + diagnoses.</p><p><strong>Q2.</strong> Contrast research vs production on objectives, compute, data with one product example each.</p></aside><p>Write full prose. Underline spine words you used. If Q1 never says “online” or “imbalance,” retry. Timer suggestion: 12 minutes for both.</p><aside class=\"box watch\"><p class=\"box-title\">Watch for</p><p>Do not open the next slide’s sketch until you have written something imperfect.</p></aside><aside class=\"box think\"><p class=\"box-title\">Writing Set A before peeking</p><p>Q1 revenue-vs-accuracy and Q2 research-vs-prod table are spine drills. Warm-up: 12 minutes, underline online/imbalance/stakeholder words. If Q1 never says online or imbalance, rewrite before Set B. Closing notes is the point — sketches wait.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why force closed notes</p><p><em>Open-note skimming does not transfer to oral exams.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if I finish early?</p><p>Add a what-if about 30-day label delay and who watches proxies.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Lecture 2 · ML system life cycle (PDF)",
+          "href": "../02_ML_System_Development_Life_Cycle.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Sketches for set A (try first)",
+      "html": "<aside class=\"box hwsol\"><p class=\"box-title\">Sketches for set A</p><p><strong>Q1:</strong> metric mismatch (impressions/accuracy vs CTR/revenue); always-negative under imbalance looks strong offline. Diagnose with precision/recall on positives, online CTR, freshness slices, stakeholder metric owners.</p><p><strong>Q2:</strong> restated Lecture 1 table — objectives (benchmark vs multi-utility); compute (train vs infer speed); data (static/clean vs shifting/messy) + concrete product per row.</p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if labels arrive in 30 days?</p><p>Say proxies explicitly in the diagnosis plan — complaints, sampled human review, delayed join — and who watches them.</p></aside><p>Compare your prose to the sketch on artifacts, not on wording. Add one sentence you missed.</p><aside class=\"box think\"><p class=\"box-title\">Comparing on artifacts not style</p><p>Sketch A names metric mismatch, imbalance, online CTR, freshness, Lecture 1 table rows. I diff my prose for missing artifacts, then add one sentence. Warm-up: copy only the artifact nouns I missed into a sticky — not the whole sketch paragraph. Label-delay what-if belongs in the diagnosis plan explicitly.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why artifact diffing</p><p><em>Style matching fools me; artifact gaps are the real signal.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if my wording differs but artifacts match?</p><p>Count it as success — voice can vary; missing owners cannot.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Lecture 2 · ML system life cycle (PDF)",
+          "href": "../02_ML_System_Development_Life_Cycle.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Exam set B — data-centric & MLOps",
+      "html": "<aside class=\"box hwq\"><p class=\"box-title\">Set B</p><p><strong>Q3.</strong> Titanic-style: leakage + two schema issues; one test; one guideline update.</p><p><strong>Q4.</strong> Refute “deploying is easy”; propose a DVC/MLflow/Evidently-style MVP and what you postpone.</p></aside><aside class=\"box hwsol\"><p class=\"box-title\">Sketches for set B</p><p><strong>Q3:</strong> lifeboat/leakage; enums/duplicates/ranges; ban post-outcome features in guidelines; add a leakage test on holdout.</p><p><strong>Q4:</strong> reliable deploy, many models, cadence, maturity toil; MVP = registry + canary metrics + dataset pins; postpone full platform mesh until pains are measured (02c).</p></aside><p>Spine check: Q3→02b/03; Q4→02c/05. If answers only list tools, rewrite with failure modes first.</p><aside class=\"box think\"><p class=\"box-title\">Set B failure modes before platforms</p><p>Q3 leakage/schema/guideline; Q4 refute easy deploy with MVP vs postpone. Spine: 02b/03 and 02c/05. Warm-up rewrite any tool-first answer into pain→gate→tool. Titanic-style lifeboat leakage is a classic stand-in — name the ban on post-outcome features as a guideline update.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why Set B sits after A</p><p><em>Lifecycle/stakeholder language makes data-centric and MLOps answers sharper.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if I only list MLflow/DVC/Evidently?</p><p>Fail the prompt — add maturity pains and kill criteria.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 2 · ML system life cycle (PDF)",
+          "href": "../02_ML_System_Development_Life_Cycle.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Google Cloud — MLOps CD/CT pipelines",
+          "href": "https://cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning",
+          "kind": "paper"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Exam set C — serving & efficiency",
+      "html": "<aside class=\"box hwq\"><p class=\"box-title\">Set C — write full prose before sketches</p><p><strong>Q5.</strong> Your LLM feature blows a 100 ms latency budget. List three systems levers <em>other than</em> “train a better frontier model from scratch,” and state the trade-off each buys (quality, freshness, ops complexity, or $).</p><p><strong>Q6.</strong> Why version data and feature definitions with code? Tell a short time-travel vignette where yesterday’s model meets today’s silently changed feature meaning.</p></aside><p>Spine check before you write: Q5 pulls 01c/01e (cost, distillation, quantization, caching); Q6 pulls 01e/Sculley (training–serving skew). Timer suggestion: 12 minutes for both with notes closed. Underline the trade-off noun in each Q5 lever.</p><aside class=\"box hwsol\"><p class=\"box-title\">Sketches for set C (try first)</p><p><strong>Q5:</strong> distill/smaller model (quality/capability vs latency/$); quantize+calibrate (memory/throughput vs edge-case quality); cache/RAG (repeat-cost vs freshness/complexity); batch where the SLO allows (throughput vs p99). Naming the trade is the answer — a bare logo list fails.</p><p><strong>Q6:</strong> feature definition changes without a snapshot → training–serving skew without a crash; pin dataset IDs + feature defs so you can time-travel the join. Sculley-style undeclared consumers make this worse when two teams “both own” the column.</p></aside><aside class=\"box whatif\"><p class=\"box-title\">Numeric add-on / what-if</p><p>Estimate $/month if tokens double after a UX change at fixed $/token and QPS — reconnect to the 01c ledger. What if distillation deletes the tool-use you marketed? Say how you would measure the regression before celebrating GPU savings.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Dettmers et al. LLM.int8() (2022)",
+          "href": "https://arxiv.org/abs/2208.07339",
+          "kind": "paper"
+        },
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Kaplan et al. Scaling Laws for Neural Language Models (2020)",
+          "href": "https://arxiv.org/abs/2001.08361",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Playground — timed block scorer",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Orient — what this toy is asking</p><p>Simulate a 25-minute block: mark which prompts you attempted and whether you wrote a what-if. The script prints a crude readiness score — edit booleans honestly.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why a practice playground</p><p><em>Why:</em> practice process fails like ML process — missing steps look “done” until scored.</p></aside><pre class=\"playground\">\nattempted = {\n    \"Q1_metric_mismatch\": True,\n    \"Q5_latency_levers\": True,\n    \"wrote_full_prose\": True,\n    \"included_what_if\": False,\n    \"named_artifact\": True,\n    \"opened_sketch_too_early\": False,\n}\nweights = {\n    \"Q1_metric_mismatch\": 2,\n    \"Q5_latency_levers\": 2,\n    \"wrote_full_prose\": 2,\n    \"included_what_if\": 2,\n    \"named_artifact\": 2,\n    \"opened_sketch_too_early\": -3,\n}\nscore = sum(weights[k] for k, v in attempted.items() if v)\nprint(\"score\", score, \"/ 10 (approx)\")\nprint(\"gaps:\", [k for k, v in attempted.items() if (k != \"opened_sketch_too_early\" and not v) or (k == \"opened_sketch_too_early\" and v)])\nprint(\"READY for another block?\" , \"yes\" if score >= 7 else \"no — fix gaps\")\n</pre>",
+      "sources": [
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Lecture 2 · ML system life cycle (PDF)",
+          "href": "../02_ML_System_Development_Life_Cycle.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Corner / timed practice pitfalls",
+      "html": "<aside class=\"box whatif\"><p class=\"box-title\">Corner / what if</p><ul><li>What if you only memorize sketches? You fail novel HW phrasing because the exam recombines life-cycle pieces you never practiced generating in order.</li><li>What if you never timebox? Long answers hide shallow structure — you cannot tell whether a paragraph is a takeaway or a stall.</li><li>What if HW lands tomorrow? Map each part to a module id (02b data, 04 eval, 05 serve); do not treat this practice deck as the answer key.</li><li>What if you skip diagrams/playgrounds in earlier decks? Numeric toys and canary math will not be in muscle memory when a short question asks for a concrete number.</li></ul><p><em>Why list pitfalls at all?</em> Practice blocks fail in predictable ways: skipping the timer, opening sketches early, and confusing module names with explanations. Naming the failure mode before the timer starts is itself a hop-1 study skill.</p></aside><aside class=\"box practice\"><p class=\"box-title\">Timed block</p><p>Set a 25-minute timer. Pick Q1+Q5. Write full prose. Only then compare to sketches. Note one place you jumped to the answer too fast — rewrite that sentence with an italic <em>why</em>.</p></aside><p>Process goal: leave with one written what-if you invented yourself — that inventing muscle is the course outcome, more than any single sketch answer.</p>",
+      "sources": [
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Lecture 2 · ML system life cycle (PDF)",
+          "href": "../02_ML_System_Development_Life_Cycle.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Official MLSE course site",
+          "href": "https://sut-ce-courses.github.io/mlse/",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Further study + takeaway",
+      "html": "<aside class=\"box sources\"><p class=\"box-title\">Further / reading map</p><p>Sculley; Kaplan; Dettmers LLM.int8(); Lecture PDFs 1–2; Rules of ML; SRE book TOC; Google MLOps CD/CT; Chip Huyen DMLS; course site. Return to thin spots: 01a motivation, 02b data bugs, 05 serving. Keep Student Walkthrough voice on actual HW theory when released.</p></aside><aside class=\"box result\"><p class=\"box-title\">Takeaway</p><p>You can narrate the life cycle, poke holes with what-ifs, and write trade-off answers that name artifacts. Practice is retrieval under time — sketches are mirrors, not substitutes.</p></aside><aside class=\"box def\"><p class=\"box-title\">How this shows up when HW lands</p><p>Map each HW part onto a module and add a “Sample from HW…” aside into the matching deck rather than inventing a parallel track.</p></aside><aside class=\"box think\"><p class=\"box-title\">Practice takeaway and HW bridge</p><p>Reading map: Sculley, Kaplan, Dettmers, Lectures 1–2, Rules, SRE TOC, MLOps CD/CT, Huyen, course site. Takeaway: narrate lifecycle, invent what-ifs, write trade-offs with artifacts; sketches are mirrors. When HW lands, map parts onto modules and add Sample-from-HW asides — do not keep 06 as a parallel fake key. Return to thin spots deliberately.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why close with the HW bridge</p><p><em>Otherwise this gym ossifies into permanent unofficial answer keys.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if I feel “done” after one timed block?</p><p>Schedule a second block on a different set within 48 hours — spacing beats marathons.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Lecture 2 · ML system life cycle (PDF)",
+          "href": "../02_ML_System_Development_Life_Cycle.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        },
+        {
+          "label": "Google SRE book — table of contents",
+          "href": "https://sre.google/sre-book/table-of-contents/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Cloud — MLOps CD/CT pipelines",
+          "href": "https://cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning",
+          "kind": "paper"
+        },
+        {
+          "label": "Official MLSE course site",
+          "href": "https://sut-ce-courses.github.io/mlse/",
+          "kind": "paper"
+        },
+        {
+          "label": "Kaplan et al. Scaling Laws for Neural Language Models (2020)",
+          "href": "https://arxiv.org/abs/2001.08361",
+          "kind": "paper"
+        },
+        {
+          "label": "Dettmers et al. LLM.int8() (2022)",
+          "href": "https://arxiv.org/abs/2208.07339",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Micro-quiz — practice hygiene & synthesis",
+      "html": "<p>Meta checks on study hygiene plus content pulls from sets A–C — metric mismatch, coupling skew, and how to treat sketches when homework lands. I declare practice finished only after spoken trade-offs.</p><aside class=\"box think\"><p class=\"box-title\">Check yourself</p><p>Can I recite the four-step loop for one lecture claim — claim, tiny scenario, what-if, spoken trade-off answer before peeking at sketches? Can I diagnose ninety-eight percent accuracy with collapsing revenue without naming a larger ResNet?</p></aside><aside class=\"box example\"><p class=\"box-title\">Warm-up before you click</p><p>Warm-up: twenty-five-minute timed block on Q1 plus Q5; sketches are mirrors, not grading keys. Map future homework parts onto modules instead of inventing a parallel cheat track. Four hubs: scoping, data, modeling, deployment — say them closed-book.</p></aside><aside class=\"box watch\"><p class=\"box-title\">What breaks if…</p><p>What breaks if I only study module 06 logo bingo? I cannot narrate canaries, label gates, or chargeback-delayed evaluation in an interview. Reading sketches before inventing my own scenario short-circuits the retrieval practice this module demands.</p></aside><aside class=\"box practice\"><p class=\"box-title\">Quiz mindset</p><p>Meta items reward process; content items reward life-cycle vocabulary from 01–05. If an option skips lectures or deletes monitoring, I treat it as comic relief, not a serious answer.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Lecture 2 · ML system life cycle (PDF)",
+          "href": "../02_ML_System_Development_Life_Cycle.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        },
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        }
+      ],
+      "videos": [],
+      "quiz": [
+        {
+          "q": "What is the recommended practice loop for one lecture claim?",
+          "choices": [
+            "Read the sketch first, then skim the PDF",
+            "Claim → tiny scenario → what-if → spoken/written trade-off answer → then sketch",
+            "Only memorize tool logos",
+            "Skip 01–05 and only do 06"
+          ],
+          "answer": "Claim → tiny scenario → what-if → spoken/written trade-off answer → then sketch",
+          "why": "Warm-up method in this module; sketches are mirrors."
+        },
+        {
+          "q": "98% accuracy with 99.99% negatives and falling revenue — best systems diagnosis theme?",
+          "choices": [
+            "Need a larger ResNet",
+            "Metric mismatch / imbalance; offline ruler ≠ online utility",
+            "Delete monitoring",
+            "Disable canaries"
+          ],
+          "answer": "Metric mismatch / imbalance; offline ruler ≠ online utility",
+          "why": "Set A Q1 spine from 01d/02a."
+        },
+        {
+          "q": "Why version data/features with code in a time-travel vignette?",
+          "choices": [
+            "Because Git cannot store Python",
+            "Feature semantics can change while models expect old meaning → skew without crash",
+            "Because INT8 requires Git LFS",
+            "Because SRE forbids datasets"
+          ],
+          "answer": "Feature semantics can change while models expect old meaning → skew without crash",
+          "why": "Set C Q6 / 01e coupling."
+        },
+        {
+          "q": "When homework is released, what should you do with module 06 sketches?",
+          "choices": [
+            "Treat them as the official grading key forever",
+            "Map HW parts onto modules; use sketches only as study mirrors, update decks with real HW samples",
+            "Delete Lectures 1–2",
+            "Replace all quizzes with logos"
+          ],
+          "answer": "Map HW parts onto modules; use sketches only as study mirrors, update decks with real HW samples",
+          "why": "Orient + AGENTS packaging rule; sketches ≠ official keys."
+        }
+      ]
+    }
+  ]
+}

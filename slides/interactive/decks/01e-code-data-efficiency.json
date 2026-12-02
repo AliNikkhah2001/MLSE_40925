@@ -1,0 +1,410 @@
+{
+  "id": "01e-code-data-efficiency",
+  "title": "01e · Code↔data coupling & efficiency",
+  "slides": [
+    {
+      "title": "Orient — code and data refuse to separate",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">What are we trying to understand?</p><p>Traditional software separates code and data. Lecture 1 says ML systems couple them: we must test and version data too. Separately: quantization is how SysML fits big models into memory/latency — naive INT8 can wreck accuracy. I need both stories as one operability theme.</p></aside><p>Core idea (hop 0): <dfn>code↔data coupling</dfn> means feature logic and datasets co-evolve; Git diffs alone cannot validate meaning. Efficiency levers like <dfn>quantization</dfn> change representation under the same coupling constraints. You need this before MLOps tools or poisoning talk becomes concrete.</p><aside class=\"box prereq\"><p class=\"box-title\">Two-hop map</p><ul><li><strong>Hop 1:</strong> data deps harder than code deps; feature/code co-evolution; quantization for efficiency.</li><li><strong>Hop 2:</strong> training–serving skew; schema/versioning; poisoning as integrity threat.</li></ul></aside><aside class=\"box think\"><p class=\"box-title\">Orienting to coupling + efficiency as one theme</p><p>Lecture 1 places coupling beside quantization on purpose: both are operability under change and resource limits. Warm-up: the 7→14 day feature change that never rebuilds snapshots — no crash, quiet rot — sits next to the OOM meme that forces int8. I am not learning two trivia piles; I am learning how meaning and representation stay honest.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why bind the halves in orient</p><p><em>Split teaching makes people buy feature stores without parity tests and quantize without calibration.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if my org versions only code?</p><p>Then say explicitly that feature meaning is unversioned debt — Sculley interest.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Dettmers et al. LLM.int8() (2022)",
+          "href": "https://arxiv.org/abs/2208.07339",
+          "kind": "paper"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "History — Sculley deps, skew docs, int8 papers",
+      "html": "<p>Sculley et al. (2015) argued unstable data dependencies cost more than many code dependencies: entanglement, underchecked inputs, and silent changes. Google’s production ML monitoring material names training–serving skew types (including feature-engineering mismatch). Dettmers et al. LLM.int8() (2022) made mixed-precision outlier-aware quantization a practical serving story for large Transformers. Lecture 1 places coupling slides next to efficiency slides on purpose.</p><aside class=\"box intuition\"><p class=\"box-title\">Why history binds the two halves</p><p><em>Coupling is about correctness under change; quantization is about fitting under constraints — both are operability, not fashion.</em></p></aside><aside class=\"box def\"><p class=\"box-title\">Glossary — data dependency</p><p>A <dfn>data dependency</dfn> is a reliance on an external table, stream, label source, or feature definition whose silent change alters model behavior without a failing unit test.</p></aside><p>Huyen’s lifecycle chapters treat versioned data/features as first-class artifacts beside code.</p>",
+      "sources": [
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Google ML crash course — Production monitoring",
+          "href": "https://developers.google.com/machine-learning/crash-course/production-ml-systems/monitoring",
+          "kind": "paper"
+        },
+        {
+          "label": "Dettmers et al. LLM.int8() (2022)",
+          "href": "https://arxiv.org/abs/2208.07339",
+          "kind": "paper"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        },
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 2 — training–serving skew",
+      "html": "<p>Hop 2: <dfn>training–serving skew</dfn> happens when the features (or labels) used at training time disagree with what production computes at serve time — different code paths, different default fills, different clocks, or different feature definitions. Nothing crashes; predictions quietly rot.</p><aside class=\"box example\"><p class=\"box-title\">Warm-up skew</p><p>Train fills missing <code>age</code> with mean 40. Serve drops missing as 0. On a slice with 20% missing ages, served inputs are systematically younger → slice accuracy craters while global metrics barely move.</p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if train and serve share one library?</p><p>Better — still version the library with the model and test parity on fixtures. Shared code with divergent configs can reintroduce skew.</p></aside><p>You need this hop because “version data” talk is really “prevent skew and unreproducible meaning.”</p><aside class=\"box think\"><p class=\"box-title\">Skew as the hop-2 spine</p><p>Skew is the reason versioning talk exists. Warm-up age-impute 40 vs serve 0 on a 20% missing slice — global metrics calm, slice metrics scream. Shared libraries help but divergent configs reintroduce skew. I write “parity fixture” on the same sticky as “dataset ID” so versioning is not only storage cosplay.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why skew underpins coupling</p><p><em>Without it, “version data” sounds like DVC fashion instead of correctness.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if batch features are hours stale at serve?</p><p>That is skew in time — freshness SLOs belong beside parity tests.</p></aside>",
+      "sources": [
+        {
+          "label": "Google ML crash course — Production monitoring",
+          "href": "https://developers.google.com/machine-learning/crash-course/production-ml-systems/monitoring",
+          "kind": "paper"
+        },
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 2 — schema/versioning & poisoning integrity",
+      "html": "<p>Hop 2 continued: <dfn>schema/versioning</dfn> means pinning dataset IDs, feature definitions, and guideline versions so “what trained this model?” is answerable. <dfn>Data poisoning</dfn> is an integrity threat: adversaries (or careless pipelines) insert points that steer models or plant backdoors. Schema-valid rows can still be malicious — validation is not only types.</p><aside class=\"box example\"><p class=\"box-title\">Version pin vignette</p><p>Label batch <code>labels@2024-11-02</code> + guideline <code>v1.3</code> + feature set <code>fs@7d</code> → model <code>m-184</code>. Without pins, a 14-day feature “improvement” rebuilds nothing and serving skews against m-184’s expectations.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why poisoning sits under hop-2</p><p><em>Integrity is a prerequisite for trusting versioned data; otherwise versions record the poisoned world faithfully.</em></p></aside><p>Lecture 1’s poisoning/backdoor sketches are the security boundary reminder beside DVC-style tooling motivations.</p><aside class=\"box think\"><p class=\"box-title\">Pins and poison</p><p>Pins answer “what trained this?”; poisoning asks whether those pins record a hostile world. Warm-up: labels@date + guideline v + feature set → model id. Schema-valid poison still passes type checks — integrity needs honeypots, reviews, anomaly scans. I refuse to call a pipeline “validated” for types alone.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why integrity is hop-2 with versioning</p><p><em>Versions without integrity faithfully reproduce attacks and silent label rot.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if vendors refuse guideline version pins?</p><p>Treat dumps as untrusted raw; your contract layer still owns semantics.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Warm-up — a one-line feature change",
+      "html": "<aside class=\"box example\"><p class=\"box-title\">Warm-up</p><p>Feature: <code>active_user = last_7_days</code>. Someone “improves” it to 14 days in the pipeline but doesn’t rebuild training snapshots. Yesterday’s model still expects 7-day semantics; today’s traffic uses 14-day. Nothing crashes. Predictions quietly rot — the time-travel / training–serving skew story Lecture 1 points at (Tecton “Back to the Future” theme).</p></aside>\n<figure class=\"media\" aria-label=\"Code and data co-evolve\">\n<svg viewBox=\"0 0 720 240\" width=\"100%\" role=\"img\">\n  <rect x=\"60\" y=\"60\" width=\"220\" height=\"120\" rx=\"8\" fill=\"#eef4fa\" stroke=\"#3a5f7a\"/>\n  <text x=\"170\" y=\"110\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\">Code / features</text>\n  <text x=\"170\" y=\"140\" text-anchor=\"middle\" font-size=\"12\">last_N_days = 7 → 14</text>\n  <rect x=\"440\" y=\"60\" width=\"220\" height=\"120\" rx=\"8\" fill=\"#f7f0e8\" stroke=\"#8a4b2a\"/>\n  <text x=\"550\" y=\"110\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\">Data / snapshots</text>\n  <text x=\"550\" y=\"140\" text-anchor=\"middle\" font-size=\"12\">train still on 7-day semantics</text>\n  <path d=\"M280 120 L440 120\" stroke=\"#a33\" stroke-width=\"3\"/>\n  <text x=\"360\" y=\"100\" text-anchor=\"middle\" font-size=\"12\" fill=\"#a33\">skew</text>\n  <text x=\"360\" y=\"210\" text-anchor=\"middle\" font-size=\"13\">Git diff on code ≠ versioned meaning of data</text>\n</svg>\n<figcaption>Feature definition drift without snapshot rebuild → training–serving skew without a crash.</figcaption>\n</figure>\n<aside class=\"box intuition\"><p class=\"box-title\">Why this step</p><p><em>I’m making coupling visceral: a one-line semantic change is a data event, not only a code review comment.</em></p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Google ML crash course — Production monitoring",
+          "href": "https://developers.google.com/machine-learning/crash-course/production-ml-systems/monitoring",
+          "kind": "paper"
+        },
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 1 — data dependencies harder than code deps",
+      "html": "<p>Hop 1 (Sculley): unstable data dependencies are often costlier than code dependencies because they fail silently, entangle consumers, and lack the cultural tooling Git gave source. Lecture questions: how do we validate data? test feature usefulness? detect distribution change? detect bad changes without labels? detect malicious data?</p><aside class=\"box example\"><p class=\"box-title\">Silent null join</p><p>A warehouse join starts dropping 8% of keys after an upstream key format change. Unit tests on the trainer still pass on a cached sample. Production scores a biased subpopulation. Diff tools on Python files show nothing relevant.</p></aside><aside class=\"box def\"><p class=\"box-title\">Glossary — entanglement</p><p><dfn>Entanglement</dfn> (Sculley) is when improving or changing one signal unexpectedly changes others because models and features are statistically coupled — correction cascades.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why this hop-1 claim</p><p><em>Line diffs don’t scale to huge datasets; naive copies are expensive; merges are messy — hence later DVC/feature-store talk.</em></p></aside>",
+      "sources": [
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 1 — feature/code co-evolution",
+      "html": "<p>Features are code that manufactures data. When feature code evolves, datasets and models must co-evolve or skew appears. That is why “config as code” and feature registries exist: to make the co-evolution reviewable. Undeclared consumers of a feature (Sculley) make co-evolution politically hard — someone scrapes your score with yesterday’s meaning.</p><aside class=\"box example\"><p class=\"box-title\">Co-evolution checklist</p><p>Change N: 7→14. Required artifacts: updated definition doc; rebuilt training snapshot; parity test; model retrain or explicit “old model incompatible” flag; consumer notification. Missing any one → partial rollout landmine.</p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if PII cannot be versioned in the clear?</p><p>Version hashes, aggregates, access-controlled snapshots — still version meaning, not only rows in a laptop folder.</p></aside><p>Google monitoring docs’ feature-engineering mismatch is exactly this co-evolution failure mode.</p><aside class=\"box think\"><p class=\"box-title\">Features are code that manufactures data</p><p>Changing N days is a data event. Checklist: definition doc, rebuilt snapshot, parity test, retrain or incompatible flag, consumer notify. Miss one → landmine. Undeclared consumers keep calling deprecated semantics — Sculley again. Warm-up: write the five checklist items for a rename of active_user before touching serving YAML.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why co-evolution is hop-1</p><p><em>It is the daily mechanism behind coupling, not an abstract dependency graph.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if PII blocks cleartext snapshots?</p><p>Version hashes/aggregates under access control — still pin meaning.</p></aside>",
+      "sources": [
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Google ML crash course — Production monitoring",
+          "href": "https://developers.google.com/machine-learning/crash-course/production-ml-systems/monitoring",
+          "kind": "paper"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        },
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 1 — quantization without magic",
+      "html": "<p>FP32 is comfortable; INT8 is smaller/faster. Naive min-max scaling with outliers wastes bins: bulk weights get coarse steps. Outlier-aware mixed precision (LLM.int8() in Lecture 1 / Dettmers) keeps sensitive channels in higher precision. The OOM meme (new weights → rent A100s → still OOM) is the systems punchline: efficiency work is part of design, not a homework afterthought.</p><aside class=\"box example\"><p class=\"box-title\">Toy numeric</p><p>Most weights in \\([-10,10]\\), a few at \\(\\pm 60\\). One global 8-bit scale dominated by outliers → step size ~120/255 ≈ 0.47 on the bulk range that “wanted” ~20/255 ≈ 0.08. Mixed precision isolates outliers so the bulk keeps finer steps.</p></aside><aside class=\"box def\"><p class=\"box-title\">Glossary — quantization</p><p><dfn>Quantization</dfn> maps higher-precision tensors to fewer bits for memory/bandwidth/speed, with calibration so accuracy loss stays acceptable on realistic inputs.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why quantization is hop-1 here</p><p><em>It is an efficiency lever under the same operability theme as coupling — making the system fit constraints without silent correctness loss.</em></p></aside>",
+      "sources": [
+        {
+          "label": "Dettmers et al. LLM.int8() (2022)",
+          "href": "https://arxiv.org/abs/2208.07339",
+          "kind": "paper"
+        },
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Applications — contracts, stores, serving stacks",
+      "html": "<p>Course bridge: 02c feature stores / parity tests; 03 labeling contracts; 04 monitoring for skew; 05 versioned deploys. Industry: data contracts, canaries, quantization-aware serving. Coupling slides sit next to efficiency slides in Lecture 1 because both make the whole system operable under change and resource limits.</p><aside class=\"box practice\"><p class=\"box-title\">Application drill</p><p>Name one coupling control (parity test, dataset ID pin) and one efficiency control (int8 calibration set) for a system you know — or invent a plausible fraud scorer.</p></aside><p>When someone says “we’ll just retrain,” ask whether feature semantics and snapshots are pinned — retrain on skewed semantics amplifies the bug.</p><aside class=\"box think\"><p class=\"box-title\">Controls across the course</p><p>02c parity/stores, 03 contracts, 04 skew monitors, 05 versioned deploys — same coupling story. Efficiency: calibrated int8 in serving stacks. Warm-up drill: name one coupling control and one efficiency control for a fraud scorer. When someone says “just retrain,” ask whether semantics and snapshots are pinned — retrain on skew amplifies the bug.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why applications after quantization</p><p><em>Levers without homes in the lifecycle become orphan scripts.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if we bought a feature store already?</p><p>Great — still write the parity test that justifies it.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google ML crash course — Production monitoring",
+          "href": "https://developers.google.com/machine-learning/crash-course/production-ml-systems/monitoring",
+          "kind": "paper"
+        },
+        {
+          "label": "Dettmers et al. LLM.int8() (2022)",
+          "href": "https://arxiv.org/abs/2208.07339",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Playground — int8 scale vs outliers",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Orient — what this toy is asking</p><p>Compare uniform 8-bit step size with vs without outlier isolation. See how outliers coarsen the bulk grid — the Dettmers intuition in arithmetic.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why this playground</p><p><em>Why:</em> quantization stops being magic when step sizes print as numbers you can argue about in a design review.</p></aside><pre class=\"playground\">\nimport statistics as stats\nweights = [-8, -3, -1, 0.5, 2, 4, 7, 9, 60, -55]  # two outliers\nlo, hi = min(weights), max(weights)\nstep_naive = (hi - lo) / 255\nbulk = [w for w in weights if abs(w) < 20]\nlo_b, hi_b = min(bulk), max(bulk)\nstep_bulk = (hi_b - lo_b) / 255\nprint(f\"naive range [{lo}, {hi}] step≈{step_naive:.3f}\")\nprint(f\"bulk  range [{lo_b}, {hi_b}] step≈{step_bulk:.3f}\")\nprint(f\"coarsening factor≈{step_naive/step_bulk:.1f}× on bulk\")\n# pretend mixed: outliers kept fp16, bulk int8\nprint(\"mixed policy: outliers→hi-prec, bulk→int8 with step\", round(step_bulk, 3))\nprint(\"mean |w| bulk:\", round(stats.mean(abs(x) for x in bulk), 2))\n</pre>",
+      "sources": [
+        {
+          "label": "Dettmers et al. LLM.int8() (2022)",
+          "href": "https://arxiv.org/abs/2208.07339",
+          "kind": "paper"
+        },
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Corner cases & what-ifs",
+      "html": "<aside class=\"box whatif\"><p class=\"box-title\">Corner / what if</p><ul><li>What if you quantize without calibrating on realistic prompts?</li><li>What if PII cannot be versioned in the clear — hashes/aggregates?</li><li>What if poisoned rows look schema-valid?</li><li>What if feature stores exist but parity tests were never written?</li><li>What if undeclared consumers keep calling a deprecated 7-day feature?</li></ul></aside><p>Corners connect integrity, skew, and efficiency: each is a silent failure mode that unit tests on model code alone will miss.</p><aside class=\"box watch\"><p class=\"box-title\">Watch for</p><p>Do not treat “passed CI on trainer” as evidence of serve-time feature parity or calibrated quantization.</p></aside><aside class=\"box think\"><p class=\"box-title\">Silent failure corners</p><p>Quantize without realistic calibration; PII versioning; schema-valid poison; stores without parity; undeclared consumers on deprecated features. Warm-up: invent a ticket title for each bullet. Corners connect integrity, skew, and efficiency — unit tests on trainer code alone will miss them.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why corners after the int8 playground</p><p><em>Arithmetic without threat models still ships brittle systems.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if CI is green on the trainer?</p><p>Irrelevant to serve-time parity and calibrated quantization until those checks exist.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Google ML crash course — Production monitoring",
+          "href": "https://developers.google.com/machine-learning/crash-course/production-ml-systems/monitoring",
+          "kind": "paper"
+        },
+        {
+          "label": "Dettmers et al. LLM.int8() (2022)",
+          "href": "https://arxiv.org/abs/2208.07339",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Practice + sample question",
+      "html": "<aside class=\"box practice\"><p class=\"box-title\">Practice</p><p>(1) Write two checks before merging a new labeling batch. (2) Write one parity assertion for a feature shared by train and serve. (3) Name one quantization calibration mistake.</p></aside><aside class=\"box hwq\"><p class=\"box-title\">Sample exam-style / HW scaffold</p><p>Why isn’t Git enough for ML data/features? Give a time-travel vignette and name two artifacts you would version beside code. Then explain how naive INT8 can hurt accuracy using the outlier story.</p></aside><aside class=\"box hwsol\"><p class=\"box-title\">Sketch (try first)</p><p>Semantic feature change without snapshot → skew; version dataset IDs + feature defs + guideline versions; naive global scale wastes bins on outliers → use outlier-aware / calibrated quantization (Dettmers).</p></aside><aside class=\"box think\"><p class=\"box-title\">Practicing checks and vignettes</p><p>Two checks before merging labels; one parity assertion; one quantization calibration mistake. Exam vignette: Git isn’t enough — time-travel feature change — pin dataset IDs + feature defs; outliers coarsen int8 steps. Warm-up: speak the vignette in 60 seconds without looking.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why timed speaking helps</p><p><em>Exam voice is oral trade-offs, not silent skim of sketches.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if the sample answer forgets poisoning?</p><p>Add one integrity sentence — schema≠safety.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Dettmers et al. LLM.int8() (2022)",
+          "href": "https://arxiv.org/abs/2208.07339",
+          "kind": "paper"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Further study + takeaway",
+      "html": "<aside class=\"box sources\"><p class=\"box-title\">Further study</p><p>Sculley § data dependencies; Google production ML monitoring (skew); Dettmers LLM.int8(); Huyen data/feature lifecycle; Lecture 1 coupling + efficiency slides. Next lifecycle modules <strong>02a–02c</strong> turn coupling into process and tooling maturity.</p></aside><aside class=\"box result\"><p class=\"box-title\">Takeaway</p><p>Code and data co-evolve — pin meaning, test parity, treat poisoning as integrity. Efficiency levers like quantization need calibration; silent skew is the default failure without contracts.</p></aside><p>Portable sentence: if feature semantics can change without a dataset/model version bump, you are volunteering for skew.</p><aside class=\"box think\"><p class=\"box-title\">Coupling takeaway sticky</p><p>Further: Sculley data deps, Google skew monitoring, Dettmers, Huyen lifecycle, Lecture 1. Takeaway: pin meaning, test parity, treat poison as integrity; quantize with calibration. Portable sentence: if feature semantics can change without a dataset/model bump, you volunteered for skew. Next 02* turns this into process maturity.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why a single portable sentence</p><p><em>On-call and design review need one rule of thumb, not a paper stack.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if I only remember “use DVC”?</p><p>Failed — tools without parity semantics are furniture.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Google ML crash course — Production monitoring",
+          "href": "https://developers.google.com/machine-learning/crash-course/production-ml-systems/monitoring",
+          "kind": "paper"
+        },
+        {
+          "label": "Dettmers et al. LLM.int8() (2022)",
+          "href": "https://arxiv.org/abs/2208.07339",
+          "kind": "paper"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Micro-quiz — coupling & efficiency",
+      "html": "<p>Skew, versioning, poisoning, and quantization arithmetic — the Lecture 1 coupling thread plus efficiency under memory pressure. Silent failures count as much as crashes here.</p><aside class=\"box think\"><p class=\"box-title\">Check yourself</p><p>Can I tell the last-seven-days versus fourteen-days feature vignette without saying “skew” until I explain the semantic mismatch? Can I paraphrase why Sculley-style data dependencies hurt more than code deps — silent drift, entangled consumers, weak cultural tooling?</p></aside><aside class=\"box example\"><p class=\"box-title\">Warm-up before you click</p><p>Warm-up: pipeline quietly changes active_user from seven-day to fourteen-day windows; training snapshots still encode seven-day meaning; nothing exceptions. Outlier weights at plus or minus sixty dominate a naive eight-bit scale — bulk weights get coarse bins.</p></aside><aside class=\"box watch\"><p class=\"box-title\">What breaks if…</p><p>What breaks if we cast a seventy-billion parameter model to int8 without calibration on realistic prompts? Accuracy collapses on tail tokens while benchmarks on cherry-picked sentences still look fine. Poisoned rows that pass schema checks still steer the decision boundary.</p></aside><aside class=\"box practice\"><p class=\"box-title\">Quiz mindset</p><p>Coupling questions want stories where the service stays up but predictions rot. Quantization items want outlier-aware mixed precision intuition, not “smaller equals free.” I picture the OOM meme: new weights, rent accelerators, still OOM — efficiency belongs in the design card, not a Friday panic.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 1 · Introduction (PDF)",
+          "href": "../01-Introduction.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Google ML crash course — Production monitoring",
+          "href": "https://developers.google.com/machine-learning/crash-course/production-ml-systems/monitoring",
+          "kind": "paper"
+        },
+        {
+          "label": "Dettmers et al. LLM.int8() (2022)",
+          "href": "https://arxiv.org/abs/2208.07339",
+          "kind": "paper"
+        }
+      ],
+      "videos": [],
+      "quiz": [
+        {
+          "q": "Feature last_7_days “improved” to 14 days in serve without rebuilding train snapshots. Main issue?",
+          "choices": [
+            "Git merge conflict",
+            "Training–serving skew / semantic drift without crash",
+            "Proof that INT8 is required",
+            "AUROC becomes undefined"
+          ],
+          "answer": "Training–serving skew / semantic drift without crash",
+          "why": "Classic coupling vignette from Lecture 1 / monitoring skew docs."
+        },
+        {
+          "q": "Why do Sculley-style arguments say data dependencies can cost more than code deps?",
+          "choices": [
+            "Because SQL is slower than Python",
+            "Because they often fail silently, entangle consumers, and lack Git-like cultural tooling",
+            "Because GPUs ignore data",
+            "Because benchmarks forbid data versioning"
+          ],
+          "answer": "Because they often fail silently, entangle consumers, and lack Git-like cultural tooling",
+          "why": "Hidden Technical Debt — unstable data deps."
+        },
+        {
+          "q": "Naive global INT8 scaling with large outliers mainly hurts how?",
+          "choices": [
+            "It deletes the Git repo",
+            "Outliers stretch the scale so bulk weights get coarse quantization steps",
+            "It always improves accuracy",
+            "It removes the need for calibration forever"
+          ],
+          "answer": "Outliers stretch the scale so bulk weights get coarse quantization steps",
+          "why": "Dettmers/Lecture toy: outlier-aware mixed precision motivation."
+        },
+        {
+          "q": "Schema-valid labeling rows can still be a systems threat when…",
+          "choices": [
+            "They use UTF-8",
+            "They are poisoned / backdoored while looking well-typed",
+            "They are versioned",
+            "They are small"
+          ],
+          "answer": "They are poisoned / backdoored while looking well-typed",
+          "why": "Poisoning as integrity threat beyond schema checks."
+        }
+      ]
+    }
+  ]
+}

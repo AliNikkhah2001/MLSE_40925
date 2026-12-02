@@ -1,0 +1,343 @@
+{
+  "id": "04-train-eval-monitor",
+  "title": "04 · Training, evaluation & monitoring bridge",
+  "slides": [
+    {
+      "title": "Orient — train vs release vs watch",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">What are we trying to understand?</p><p>Training produces candidates. Evaluation decides release. Monitoring decides whether yesterday’s release is still sane. I keep mixing these three — this deck separates them.</p></aside><p>Hop 0: bridge <dfn>offline evaluation</dfn> (batch metrics on held-out data), <dfn>release gates</dfn> (candidate vs champion policy), and <dfn>production monitoring</dfn> (live health + quality signals). You need the bridge before deploy/canary (05).</p><aside class=\"box prereq\"><p class=\"box-title\">Two-hop map</p><ul><li><strong>Hop 1:</strong> offline vs online metrics; candidate gates; drift/freshness monitoring.</li><li><strong>Hop 2:</strong> four golden signals; training–serving skew; error-analysis loops.</li></ul></aside><aside class=\"box think\"><p class=\"box-title\">Three calendars</p><p>I keep separate mental calendars: training experiments, release gates, and what pages me at night. Warm-up: AUROC lives on calendar 1–2; latency/error rate/freshness live on 3. Confusing them produces “but offline looked great” incidents. Orient names the separation before hops teach metrics.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why three calendars</p><p><em>One dashboard pretending to be all three hides ownership.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if a tiny team shares one person across calendars?</p><p>Still separate the artifacts — same person, different checklists.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 2 · ML system life cycle (PDF)",
+          "href": "../02_ML_System_Development_Life_Cycle.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Google ML crash course — Production monitoring",
+          "href": "https://developers.google.com/machine-learning/crash-course/production-ml-systems/monitoring",
+          "kind": "paper"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "History — SRE golden signals meet ML",
+      "html": "<p>Google SRE’s monitoring chapter popularized the <strong>four golden signals</strong>: latency, traffic, errors, saturation. ML crash-course monitoring adds prediction-quality and skew concerns. SRE↔MLOps posts treat freshness as an SLO. Rules of ML: keep the pipeline solid and measure. Huyen’s monitoring themes close the textbook loop.</p><aside class=\"box def\"><p class=\"box-title\">Glossary — four golden signals</p><p><dfn>Latency</dfn> (how long), <dfn>traffic</dfn> (demand), <dfn>errors</dfn> (fail rate), <dfn>saturation</dfn> (resource fullness). ML adds quality/freshness/drift on top — not instead.</p></aside><aside class=\"box think\"><p class=\"box-title\">Collision of cultures</p><p>SRE golden signals (latency, traffic, errors, saturation) met ML quality metrics and produced hybrid monitoring. Warm-up: a 2010s SRE dashboard next to a 2020s ML monitoring doc — both necessary. History explains why this deck refuses AUROC-only ops.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why history here</p><p><em>It legitimizes borrowing SRE without pretending ML is identical to microservices.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if ML quality labels are delayed a week?</p><p>Then online proxies + human review fill the gap — another SRE-like design.</p></aside>",
+      "sources": [
+        {
+          "label": "Google SRE — Monitoring Distributed Systems",
+          "href": "https://sre.google/sre-book/monitoring-distributed-systems/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google ML crash course — Production monitoring",
+          "href": "https://developers.google.com/machine-learning/crash-course/production-ml-systems/monitoring",
+          "kind": "paper"
+        },
+        {
+          "label": "Applying SRE principles to MLOps pipelines",
+          "href": "https://cloud.google.com/blog/products/devops-sre/applying-sre-principles-to-your-mlops-pipelines",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 2 — golden signals in an ML service",
+      "html": "<p>Hop 2 applied: p99 model latency; QPS; 5xx + timeout rate; CPU/GPU/queue depth. If you only watch AUROC weekly, you miss Tuesday’s saturation-driven timeouts.</p><aside class=\"box example\"><p class=\"box-title\">Warm-up numbers</p><p>Traffic doubles to 2×; saturation hits; latency p99 40ms→180ms; timeouts count as errors. Offline AUROC unchanged. Online failures are classic SRE — still “ML system” failures.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why this step</p><p><em>I’m forcing ML folks to inherit SRE primitives before inventing exotic drift dashboards.</em></p></aside><aside class=\"box think\"><p class=\"box-title\">Translating the four signals</p><p>p99 model latency; QPS; 5xx/timeouts; CPU/GPU/queue depth. Warm-up: only watching AUROC misses a saturation-induced timeout storm that users feel as “AI is down.” Golden signals are hop-2 because offline/online debates still need a live service language.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why not replace ML metrics with golden signals</p><p><em>Both layers; golden signals are necessary, not sufficient for quality.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if batch scoring has no QPS?</p><p>Translate traffic to jobs/hour and lag — same idea, different units.</p></aside>",
+      "sources": [
+        {
+          "label": "Google SRE — Monitoring Distributed Systems",
+          "href": "https://sre.google/sre-book/monitoring-distributed-systems/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google ML crash course — Production monitoring",
+          "href": "https://developers.google.com/machine-learning/crash-course/production-ml-systems/monitoring",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 2 — training–serving skew + error analysis",
+      "html": "<p><dfn>Training–serving skew</dfn>: mismatch between train-time and serve-time features/code. <dfn>Error analysis</dfn>: structured review of mistakes → data/model/process tickets (feeds 02a loop).</p><aside class=\"box example\"><p class=\"box-title\">Skew taxonomy skim</p><ul><li>Code skew: different libraries.</li><li>Data skew: different aggregates/windows.</li><li>Feedback skew: model changes future labels (Sculley loops — more in 05).</li></ul></aside><aside class=\"box think\"><p class=\"box-title\">Skew as a bridge back to data</p><p>Training–serving skew: feature logic differs between train and serve. Error analysis turns red charts into tickets (label, join, UI shift). Warm-up: imputation default 0 in training, median in serving → silent score shift. This hop closes the loop to lifecycle iteration.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why skew sits with monitoring</p><p><em>Monitors detect; analysis attributes; tickets change data/model/policy.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if we have monitors but no error-analysis ritual?</p><p>Then alerts become noise and the lifecycle loop stalls.</p></aside>",
+      "sources": [
+        {
+          "label": "Google ML crash course — Production monitoring",
+          "href": "https://developers.google.com/machine-learning/crash-course/production-ml-systems/monitoring",
+          "kind": "paper"
+        },
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 1 — offline vs online metrics",
+      "html": "<p>Ask/orient: why can a challenger win the offline bake-off and still lose the canary? Hop 1 splits two rulers. <dfn>Offline metrics</dfn> estimate quality on frozen labeled data; <dfn>online metrics</dfn> measure live user/system outcomes. They disagree when training–serving skew, label delay, or metric mismatch bites — and that disagreement is information, not paradox.</p><aside class=\"box example\"><p class=\"box-title\">Warm-up — two dashboards, one week</p><p>Monday: challenger AUROC 0.912 vs champion 0.900 on a locked eval → offline green. Wednesday 5% canary: click metric flat, complaint rate +15%, p99 +30ms → online red, rollback. Root causes to investigate: feature imputation differs serve-side, delayed labels make AUROC a poor live proxy, or the product cares about complaints more than ranking AUC. The SVG below is the habit: keep both dashboards.</p></aside>\n<figure class=\"media\"><svg viewBox=\"0 0 720 240\" width=\"100%\" role=\"img\">\n  <rect x=\"20\" y=\"40\" width=\"320\" height=\"180\" rx=\"8\" fill=\"#eef4fa\" stroke=\"#3a5f7a\"/>\n  <text x=\"180\" y=\"70\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\">Offline eval dashboard</text>\n  <text x=\"40\" y=\"105\" font-size=\"12\">AUROC / FPR slices</text>\n  <text x=\"40\" y=\"130\" font-size=\"12\">calibration / bias slices</text>\n  <text x=\"40\" y=\"155\" font-size=\"12\">candidate vs champion</text>\n  <text x=\"40\" y=\"180\" font-size=\"12\">gate: ship / no-ship</text>\n  <rect x=\"380\" y=\"40\" width=\"320\" height=\"180\" rx=\"8\" fill=\"#f7f0e8\" stroke=\"#8a4b2a\"/>\n  <text x=\"540\" y=\"70\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\">Online monitor dashboard</text>\n  <text x=\"400\" y=\"105\" font-size=\"12\">latency · traffic · errors · sat.</text>\n  <text x=\"400\" y=\"130\" font-size=\"12\">prediction volume / null rates</text>\n  <text x=\"400\" y=\"155\" font-size=\"12\">freshness / drift proxies</text>\n  <text x=\"400\" y=\"180\" font-size=\"12\">business KPIs + pages</text>\n</svg>\n<figcaption>Two dashboards: release decision ≠ production health.</figcaption></figure>\n<aside class=\"box def\"><p class=\"box-title\">Glossary — champion / challenger</p><p><dfn>Champion</dfn>: current production model. <dfn>Challenger/candidate</dfn>: proposed replacement evaluated offline then online (canary/A/B).</p></aside><p><em>Why</em> teach this as its own hop: teams that only fund offline beauty contests ship skew with confidence. Online without offline gates ships vibes. Release design needs both calendars — train/eval versus watch-at-night — from the orient slide.</p><aside class=\"box intuition\"><p class=\"box-title\">Why disagreement is the lesson</p><p><em>Offline is necessary, not sufficient. Online proxies without delayed labels can also lie — design both rulers deliberately.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if labels arrive a week late?</p><p>Then pure online “quality” vanishes; use proxies, sampled audits, and human review. What if ε→0 on canary traffic for a rare slice? Online estimates are noise — stratify or extend duration. Corner: champion and challenger evaluated on different frozen sets — offline comparison is invalid before online even starts.</p></aside>",
+      "sources": [
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google ML crash course — Production monitoring",
+          "href": "https://developers.google.com/machine-learning/crash-course/production-ml-systems/monitoring",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 1 — gates, drift, freshness",
+      "html": "<p>I am learning release gates as booleans that fire before a canary burns error budget: challenger beats champion on the primary metric, slice floors hold, latency stays inside budget. Drift watches distributions; freshness tracks how stale features or model weights are when a request arrives.</p><aside class=\"box example\"><p class=\"box-title\">Numeric gate</p><p>Champion AUROC 0.900. Challenger 0.912. Slice “new users” recall 0.62 &lt; floor 0.70 → NO-SHIP despite global win. <em>Why:</em> the gate encodes product ethics and cohort constraints, not only aggregate ranking metrics. A global win can still be a product loss.</p></aside><aside class=\"box think\"><p class=\"box-title\">Orient — what drift is not</p><p>Drift alerts mean “distributions moved — investigate,” not automatic rollback. Warm-up: fraud chargebacks land thirty days later; until then I need proxy metrics and sampled audits. Feature freshness SLO: if nightly batch features feed a checkout scorer pretending to be online, I violated freshness before any AUROC debate.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why slice floors precede canaries</p><p><em>Offline selection is not release.</em> I separate picking a candidate from exposing traffic. Slice floors catch the emotional whiplash case — offline celebration, online complaint spike — before five percent of users feel it.</p></aside>",
+      "sources": [
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        },
+        {
+          "label": "Applying SRE principles to MLOps pipelines",
+          "href": "https://cloud.google.com/blog/products/devops-sre/applying-sre-principles-to-your-mlops-pipelines",
+          "kind": "paper"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Numerical walkthrough — offline win, online loss",
+      "html": "<p>Offline: challenger +1.2 pts AUROC. Canary 5%: click metric flat, complaint rate +15%, p99 +30ms. Decision: rollback; open skew + error-analysis tickets. Lesson: offline is necessary, not sufficient.</p><aside class=\"box intuition\"><p class=\"box-title\">Why this step</p><p><em>I’m rehearsing the emotional whiplash so we design for it instead of denying it.</em></p></aside><aside class=\"box think\"><p class=\"box-title\">Rehearsing the whiplash</p><p>Offline +1.2 AUROC; canary: clicks flat, complaints +15%, p99 +30ms → rollback; open skew + analysis tickets. Warm-up: write the postmortem title before it happens — “offline necessary not sufficient.” Emotional rehearsal is engineering, not drama.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why rehearse</p><p><em>Teams that never practice rollback negotiate under panic.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if online metrics are too noisy for 5% canary?</p><p>Extend duration or increase fraction carefully — design the observation window.</p></aside><aside class=\"box example\"><p class=\"box-title\">Postmortem title drill</p><p>I practice writing the title before the incident: “Challenger +1.2 AUROC offline; canary complaints +15% — rolled back.” Rehearsal makes the dual-dashboard habit less theatrical when it happens.</p></aside>",
+      "sources": [
+        {
+          "label": "Google ML crash course — Production monitoring",
+          "href": "https://developers.google.com/machine-learning/crash-course/production-ml-systems/monitoring",
+          "kind": "paper"
+        },
+        {
+          "label": "Google SRE — Monitoring Distributed Systems",
+          "href": "https://sre.google/sre-book/monitoring-distributed-systems/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Playground — simple release gate",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Orient — what this toy is asking</p><p>I am compiling product values into a boolean gate: primary metric delta, slice floor, latency floor. Notice the challenger’s higher AUROC still prints NO-SHIP — that is the point, not a bug in the snippet.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why a gate before the canary</p><p><em>Why:</em> offline gates with slices encode ethics/constraints before we burn error budget online. Running the printer makes “slice floors” feel real.</p></aside><pre class=\"playground\">\nchampion = {\"auroc\": 0.900, \"slice_recall\": 0.74, \"p99_ms\": 50}\nchallenger = {\"auroc\": 0.912, \"slice_recall\": 0.62, \"p99_ms\": 55}\nfloors = {\"slice_recall\": 0.70, \"p99_ms\": 80}\ndelta_needed = 0.005\n\nok = (\n    challenger[\"auroc\"] >= champion[\"auroc\"] + delta_needed\n    and challenger[\"slice_recall\"] >= floors[\"slice_recall\"]\n    and challenger[\"p99_ms\"] <= floors[\"p99_ms\"]\n)\nprint(\"SHIP\" if ok else \"NO-SHIP\")\nprint(\"reasons:\")\nif challenger[\"auroc\"] < champion[\"auroc\"] + delta_needed:\n    print(\"- primary metric delta too small/negative\")\nif challenger[\"slice_recall\"] < floors[\"slice_recall\"]:\n    print(\"- slice floor failed\")\nif challenger[\"p99_ms\"] > floors[\"p99_ms\"]:\n    print(\"- latency floor failed\")\n</pre><aside class=\"box whatif\"><p class=\"box-title\">Try / what-if</p><p>Raise <code>slice_recall</code> to 0.71 and re-run. What if the slice floor is deleted? Global wins can hide harm — that is the corner this gate exists to catch.</p></aside>",
+      "sources": [
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Applications",
+      "html": "<p>Ads, fraud, recommendations, LLM assist features — all need dual dashboards. Course: Lecture 2 eval/monitor bridge; SRE + ML monitoring docs as primary outside sources.</p><aside class=\"box def\"><p class=\"box-title\">How this showed up</p><p>SRE monitoring culture collided with ML quality metrics → hybrid dashboards and freshness SLOs.</p></aside><aside class=\"box think\"><p class=\"box-title\">Dual dashboards in the wild</p><p>Ads, fraud, recommendations, LLM assists — all need offline+online. Course bridges Lecture 2 and SRE/ML monitoring docs. Warm-up: sketch two dashboard panels for a product you use.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why applications after the offline/online hop</p><p><em>They make the SVG diagram feel less cartoonish.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if product only gives click metrics?</p><p>Push for a delayed quality label sample — clicks alone can be gamed.</p></aside><aside class=\"box example\"><p class=\"box-title\">Two-panel sketch</p><p>Left panel: locked eval AUROC + slices. Right panel: latency, errors, complaints, freshness. If a product only has the left panel, I treat “production ML” as aspirational language.</p></aside>",
+      "sources": [
+        {
+          "label": "Google SRE — Monitoring Distributed Systems",
+          "href": "https://sre.google/sre-book/monitoring-distributed-systems/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google ML crash course — Production monitoring",
+          "href": "https://developers.google.com/machine-learning/crash-course/production-ml-systems/monitoring",
+          "kind": "paper"
+        },
+        {
+          "label": "Lecture 2 · ML system life cycle (PDF)",
+          "href": "../02_ML_System_Development_Life_Cycle.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Applying SRE principles to MLOps pipelines",
+          "href": "https://cloud.google.com/blog/products/devops-sre/applying-sre-principles-to-your-mlops-pipelines",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Corner / what-if",
+      "html": "<aside class=\"box whatif\"><p class=\"box-title\">Corner / what if</p><ul><li>What if labels for online metrics arrive after 14 days? Need proxy metrics + delayed evaluation.</li><li>What if drift alerts fire daily (alert fatigue)? Tune sensitivity; tie to decisions.</li><li>What if ε→0 allowed latency and model dies? Golden signals catch it before quality metrics.</li></ul></aside><aside class=\"box think\"><p class=\"box-title\">Monitor/eval corners</p><p>Slice floors missing; skewed features; label delay; alert fatigue; champion metrics not comparable to challenger (different eval sets). Warm-up what-if: ε→0 on label delay — online quality vanishes; rely on proxies + human review.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why corners after numerical whiplash</p><p><em>They generalize the one story into a checklist.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if challenger wins canary on average but harms a rare slice?</p><p>Need slice-aware online metrics or stratified canaries.</p></aside><aside class=\"box example\"><p class=\"box-title\">Incomparable champions</p><p>Corner: challenger evaluated on a refreshed eval set while champion numbers are a year old. Offline “wins” are then accounting tricks — fix comparability before canary.</p></aside>",
+      "sources": [
+        {
+          "label": "Google SRE — Monitoring Distributed Systems",
+          "href": "https://sre.google/sre-book/monitoring-distributed-systems/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google ML crash course — Production monitoring",
+          "href": "https://developers.google.com/machine-learning/crash-course/production-ml-systems/monitoring",
+          "kind": "paper"
+        },
+        {
+          "label": "Sculley et al. Hidden Technical Debt (NeurIPS 2015)",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Practice + sample",
+      "html": "<aside class=\"box practice\"><p class=\"box-title\">Practice</p><p>Sketch two dashboards for ETA prediction with ≥4 signals each; mark which drive pages.</p></aside><aside class=\"box hwq\"><p class=\"box-title\">Sample</p><p>Challenger wins offline, loses canary on complaints. Outline error-analysis steps and one skew test.</p></aside><aside class=\"box hwsol\"><p class=\"box-title\">Sketch</p><p>Slice complaints; compare train/serve feature histograms; check guideline/version; rollback; ticket.</p></aside><aside class=\"box think\"><p class=\"box-title\">Practicing a release gate card</p><p>Write primary metric delta, slice floors, latency floor, online kill rule. Warm-up: “ΔAUROC≥0.005; slice_recall≥0.70; p99≤80ms; canary complaint ≤1.1× baseline.”</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why the card is code-shaped</p><p><em>It should nearly paste into the playground.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if practice skips online kill rules?</p><p>Then you only practiced half of 04.</p></aside><aside class=\"box example\"><p class=\"box-title\">Kill rule on the card</p><p>My gate card is incomplete until it includes an online kill rule, not only offline floors. Canary complaint ≤1.1× baseline is a starting template, not gospel.</p></aside>",
+      "sources": [
+        {
+          "label": "Google ML crash course — Production monitoring",
+          "href": "https://developers.google.com/machine-learning/crash-course/production-ml-systems/monitoring",
+          "kind": "paper"
+        },
+        {
+          "label": "Chip Huyen — Designing Machine Learning Systems",
+          "href": "https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/",
+          "kind": "paper"
+        },
+        {
+          "label": "Lecture 2 · ML system life cycle (PDF)",
+          "href": "../02_ML_System_Development_Life_Cycle.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Further + takeaway",
+      "html": "<aside class=\"box sources\"><p class=\"box-title\">Further</p><p>SRE monitoring chapter; ML crash-course monitoring; SRE↔MLOps freshness; next 05 deploy/canary/feedback.</p></aside><aside class=\"box result\"><p class=\"box-title\">Takeaway</p><p>Separate train / release gates / monitor; inherit golden signals; gate on slices; expect offline≠online.</p></aside><aside class=\"box think\"><p class=\"box-title\">Train/eval/monitor takeaway</p><p>Further: SRE monitoring chapter, Google ML production monitoring, Rules of ML. Takeaway: offline≠online; golden signals + ML quality; gates with slices; error analysis closes the loop.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why four clauses</p><p><em>Each maps to a hop or calendar.</em></p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if I only build offline beauty contests?</p><p>I will ship skew with confidence.</p></aside><aside class=\"box example\"><p class=\"box-title\">Four-clause sticky</p><p>Offline≠online; golden signals plus ML quality; gates with slices; error analysis closes the loop. That breath is what I want available when a challenger looks beautiful on a frozen set.</p></aside>\n<aside class=\"box think\"><p class=\"box-title\">Closing the dual-dashboard habit</p><p>Further: SRE monitoring chapter, Google production ML monitoring, Rules of ML release discipline. Exit ticket: sketch two panels — locked eval vs live golden signals — and name who pages for each. If only research owns the left panel, production is still a hope.</p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if we only fund offline beauty contests?</p><p>We will ship skew with confidence. What if online proxies are gamed clicks? Add delayed label samples. The takeaway is dual rulers, not contempt for offline metrics.</p></aside>",
+      "sources": [
+        {
+          "label": "Google SRE — Monitoring Distributed Systems",
+          "href": "https://sre.google/sre-book/monitoring-distributed-systems/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google ML crash course — Production monitoring",
+          "href": "https://developers.google.com/machine-learning/crash-course/production-ml-systems/monitoring",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        },
+        {
+          "label": "Lecture 2 · ML system life cycle (PDF)",
+          "href": "../02_ML_System_Development_Life_Cycle.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Micro-quiz — train/eval/monitor",
+      "html": "<p>Golden signals, slice-aware NO-SHIP gates, and training–serving skew — the bridge from Lecture 1 objectives to Lecture 2 continuous monitoring. Offline necessary, not sufficient.</p><aside class=\"box think\"><p class=\"box-title\">Check yourself</p><p>Can I list latency, traffic, errors, saturation without substituting precision-recall-F1? Can I explain why challenger area-under-curve can rise while new-user recall fails a floor? Can I separate skew from covariate drift in one sentence each?</p></aside><aside class=\"box example\"><p class=\"box-title\">Warm-up before you click</p><p>Warm-up: canary five percent flat on clicks but complaints plus fifteen percent — rollback and open skew tickets. Champion and challenger trained on different frozen snapshots — offline comparison invalid before online even starts.</p></aside><aside class=\"box watch\"><p class=\"box-title\">What breaks if…</p><p>What breaks if drift pages fire daily with no runbook decision? Alert fatigue hides real skew when a broken pipeline silently zeros a feature column. Online business metrics move for reasons unrelated to the model — I need stratified duration, not superstition.</p></aside><aside class=\"box practice\"><p class=\"box-title\">Quiz mindset</p><p>Gate items want NO-SHIP when floors fail, not vibes. Golden-signal items are SRE classics — ML adds quality charts but does not replace the four. I draw the offline-to-canary arrow before clicking.</p></aside>",
+      "sources": [
+        {
+          "label": "Google SRE — Monitoring Distributed Systems",
+          "href": "https://sre.google/sre-book/monitoring-distributed-systems/",
+          "kind": "paper"
+        },
+        {
+          "label": "Google ML crash course — Production monitoring",
+          "href": "https://developers.google.com/machine-learning/crash-course/production-ml-systems/monitoring",
+          "kind": "paper"
+        },
+        {
+          "label": "Google Rules of ML",
+          "href": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+          "kind": "paper"
+        }
+      ],
+      "videos": [],
+      "quiz": [
+        {
+          "q": "Which are the four golden signals?",
+          "choices": [
+            "Precision, recall, F1, AUROC",
+            "Latency, traffic, errors, saturation",
+            "CPU only",
+            "Drift, skew, bias, fairness only"
+          ],
+          "answer": "Latency, traffic, errors, saturation",
+          "why": "SRE classic; ML adds more but doesn’t replace them."
+        },
+        {
+          "q": "Challenger AUROC 0.912 vs 0.900 but slice recall 0.62&lt;0.70. Gate result?",
+          "choices": [
+            "SHIP",
+            "NO-SHIP on slice floor",
+            "Ignore slices",
+            "Only check p99"
+          ],
+          "answer": "NO-SHIP on slice floor",
+          "why": "Global win can fail product floors."
+        },
+        {
+          "q": "Training–serving skew means…",
+          "choices": [
+            "Train and serve disagree on features/code paths",
+            "Batch size differs",
+            "Optimizer differs",
+            "Users disagree in surveys only"
+          ],
+          "answer": "Train and serve disagree on features/code paths",
+          "why": "Parity failure mode."
+        },
+        {
+          "q": "Freshness SLO for features primarily watches…",
+          "choices": [
+            "How old/stale inputs are vs allowed age",
+            "Font size on dashboards",
+            "Number of notebooks",
+            "Dropout rate"
+          ],
+          "answer": "How old/stale inputs are vs allowed age",
+          "why": "SRE↔MLOps freshness framing."
+        }
+      ]
+    }
+  ]
+}
