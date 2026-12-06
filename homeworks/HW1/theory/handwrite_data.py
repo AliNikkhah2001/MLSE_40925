@@ -223,17 +223,17 @@ OVERRIDES = {
     },
     (11, 'a'): {
         "steps": [
-            r'''Pivot ($\text{minutes}$): North $A=30,B=20$; South $A=10,B=20$; East $A=40,B=35$; West $-=15,B$ only $\Rightarrow$ West $A=0$. Row sums: $50,30,75,15$. Column sums: $A=80$, $B=90$, total $170$.''',
+            r'''Pivot day $2$ ($\text{minutes}$): North $A=20,B=40$; South $A=10,B=20$; East $A=40,B=35$. Row sums: $60,30,75$. Column sums: $A=70$, $B=95$. Grand total $165$.''',
         ],
-        "final": r'''Day-$2$ pivot totals: rows $50,30,75,15$; cols $80,90$; grand $170$.''',
+        "final": r'''Day-$2$ pivot: row totals $60,30,75$; column totals $70,95$; grand total $165$.''',
     },
     (11, 'b'): {
         "steps": [
-            r'''Dice South$\cup$East, $B$ only: day $1$ total $1$; day $2$ $20+35=55$; change $(55-1)/1=5400\%$.''',
-            r'''All regions with $B$: day $1$ $20+1=21$; day $2$ $20+20+35+15=90$; change $(90-21)/21\approx328.6\%$.''',
-            r'''Difference: inclusion of North’s stable $20$ and West’s new $15$ changes baseline and growth — conditional vs broader population.''',
+            r'''Dice South$\cup$East, version $B$: day $1$ $30+0=30$; day $2$ $20+35=55$; change $(55-30)/30\approx83.3\%$.''',
+            r'''All three regions, version $B$: day $1$ $10+30+0=40$; day $2$ $40+20+35=95$; change $(95-40)/40=137.5\%$.''',
+            r'''Filters differ: South+East highlights East coming online; all-region blends in North $B$ ($10\to40$).''',
         ],
-        "final": r'''South+East $B$: $+5400\%$; all-region $B$: $\approx+328.6\%$; filters change the story.''',
+        "final": r'''South+East $B$: $\approx+83.3\%$; all three regions $B$: $+137.5\%$; filter choice changes the headline.''',
     },
     (11, 'c'): {
         "steps": [

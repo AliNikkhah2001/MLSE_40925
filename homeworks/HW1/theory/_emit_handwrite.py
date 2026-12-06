@@ -241,7 +241,7 @@ def emit_html() -> str:
   <nav class="site" aria-label="Site">
     <a href="../../index.html">Course</a>
     <a href="../index.html">Homeworks</a>
-    <a href="./MLT_HW1.pdf">HW1 PDF</a>
+    <a href="./MLSE_HW1.pdf">HW1 PDF</a>
     <a href="./theory-solutions.html">Detailed walkthrough</a>
     <a href="./theory-solutions-handwrite.html" aria-current="page">Handwriting sheet</a>
     <a href="./theory/{OUT_PDF_NAME}">Handwrite PDF</a>

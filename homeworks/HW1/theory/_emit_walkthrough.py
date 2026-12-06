@@ -25,7 +25,7 @@ def _with_hints(prob_num: int, part: dict) -> dict:
         out.setdefault("watch", hint.get("watch", ""))
         out.setdefault("in_words", hint.get("in_words", ""))
         if hint.get("visual"):
-            out.setdefault("visual", hint.get("visual", ""))
+            out.setdefault("visual", hint["visual"])
     return out
 
 ROOT = Path(__file__).resolve().parent
@@ -117,7 +117,7 @@ def emit_md() -> str:
 def emit_tex() -> str:
     out = [r"\documentclass[11pt,a4paper]{article}", r"\input{student-walkthrough-preamble}",
            rf"\title{{{HW} -- theory solutions\\[0.35em]\large {tex_text(COURSE)}}}",
-           r"\author{Problems 1--11}", rf"\date{{{tex_text(TERM)}}}",
+           r"\author{Problems 1--7}", rf"\date{{{tex_text(TERM)}}}",
            r"\begin{document}", r"\maketitle", r"\noindent " + tex_text(INTRO), "", r"\tableofcontents", ""]
     for prob in PROBLEMS:
         sec = f"Problem {prob['num']}. {tex_text(prob['title'])} ({prob['points']})"
@@ -177,8 +177,7 @@ def emit_html() -> str:
   <nav class="site" aria-label="Site">
     <a href="../../index.html">Course</a>
     <a href="../index.html">Homeworks</a>
-    <a href="./MLT_HW1.pdf">HW1 PDF</a>
-    <a href="./study/hw1-theory-guide.html">Study guide</a>
+    <a href="./MLSE_HW1.pdf">HW1 PDF</a>
     <a href="./theory-solutions.html" aria-current="page">Theory solutions</a>
     <a href="./theory-solutions-handwrite.html">Handwriting sheet</a>
     <a href="./theory/hw1-theory-qa.pdf">Solutions PDF</a>
@@ -188,7 +187,7 @@ def emit_html() -> str:
   <p class="lede">{html_text(INTRO)}</p>
   <div class="meta-bar">
     <span>{html.escape(TERM)}</span>
-    <span>Handout: <a href="./MLT_HW1.pdf">MLT_HW1.pdf</a></span>
+    <span>Handout: <a href="./MLSE_HW1.pdf">MLSE_HW1.pdf</a></span>
     <span>Markdown: <a href="./theory/solutions-walkthrough.md">solutions-walkthrough.md</a></span>
     <span>LaTeX/PDF: <a href="./theory/hw1-theory-qa.tex">tex</a> · <a href="./theory/hw1-theory-qa.pdf">pdf</a></span>
     <span>Handwriting: <a href="./theory-solutions-handwrite.html">HTML</a> · <a href="./theory/hw1-theory-handwrite.pdf">PDF</a></span>

@@ -249,6 +249,11 @@ PREAMBLE = r"""% Self-contained preamble for the theory walkthrough PDFs.
 \newtcolorbox{inwordsbox}[1][]{breakable,enhanced,colback=wordsoft,colframe=wordcol,
   boxrule=0.4pt,arc=1pt,left=5pt,right=5pt,top=3pt,bottom=3pt,
   fontupper=\small,title={In words},fonttitle=\bfseries\small,coltitle=white,#1}
+\definecolor{vissoft}{HTML}{F0F3F8}
+\definecolor{viscol}{HTML}{3E4A59}
+\newtcolorbox{visualbox}[1][]{breakable,enhanced,colback=vissoft,colframe=viscol,
+  boxrule=0.4pt,arc=1pt,left=5pt,right=5pt,top=3pt,bottom=3pt,
+  fontupper=\small,title={Picture / real-world},fonttitle=\bfseries\small,coltitle=white,#1}
 \newtcolorbox{cornerbox}[1][]{breakable,enhanced,colback=cornersoft,colframe=cornercol,
   boxrule=0.4pt,arc=1pt,left=5pt,right=5pt,top=3pt,bottom=3pt,
   fontupper=\small,title={Corner case},fonttitle=\bfseries\small,coltitle=white,#1}

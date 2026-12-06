@@ -1068,16 +1068,16 @@ Two-day fact table of GPU minutes by day$\times$region$\times$model version (oth
 
 **In words.** In words: reshape filtered facts.
 
-**Warm-up.** Warm-up: day $2$ spend sums to $170$ minutes in table.
+**Warm-up.** Warm-up: day $2$ spend sums to $165$ minutes in the published two-day table.
 
-**Step 1.** Pivot ($\text{minutes}$): North $A=30,B=20$; South $A=10,B=20$; East $A=40,B=35$; West $-=15,B$ only $\Rightarrow$ West $A=0$. Row sums: $50,30,75,15$. Column sums: $A=80$, $B=90$, total $170$.
+**Step 1.** Pivot day $2$ ($\text{minutes}$): North $A=20,B=40$; South $A=10,B=20$; East $A=40,B=35$ (other day$\times$region combos are zero). Row sums: $60,30,75$. Column sums: $A=70$, $B=95$. Grand total $165$.
 
 
-*Missing cells are zero consumption, not null geography.*
+*Slice to day $2$ first; empty cells are zero GPU minutes, not “missing region.”*
 
-**Corner case.** If an empty cell prints blank, treat as $0$ for totals.
+**Corner case.** If an empty cell prints blank in a BI tool, treat it as $0$ before row/column totals.
 
-**Putting it together.** Day-$2$ pivot totals: rows $50,30,75,15$; cols $80,90$; grand $170$.
+**Putting it together.** Day-$2$ pivot: row totals $60,30,75$; column totals $70,95$; grand total $165$.
 
 
 ### (b) Dice version $B$ in South+East; percent change
@@ -1094,26 +1094,26 @@ Two-day fact table of GPU minutes by day$\times$region$\times$model version (oth
 
 **In words.** In words: 5400\% vs 329\% story.
 
-**Warm-up.** Warm-up: day $1$ only South had $B$ with $1$ minute.
+**Warm-up.** Warm-up: day $1$ South $B$ used $30$ minutes while East $B$ was $0$; day $2$ adds East load.
 
-**Step 1.** Dice South$\cup$East, $B$ only: day $1$ total $1$; day $2$ $20+35=55$; change $(55-1)/1=5400\%$.
-
-
-*Tiny day-$1$ base explodes percentage.*
-
-**Step 2.** All regions with $B$: day $1$ $20+1=21$; day $2$ $20+20+35+15=90$; change $(90-21)/21\approx328.6\%$.
+**Step 1.** Dice South$\cup$East, version $B$ only: day $1$ total $30+0=30$; day $2$ $20+35=55$; percent change $(55-30)/30\approx83.3\%$.
 
 
-*Adding North/West $B$ dilutes numerator and denominator differently than South+East only.*
+*East appears on day $2$ in the homework table, so the dice subset is not stationary across days.*
 
-**Step 3.** Difference: inclusion of North’s stable $20$ and West’s new $15$ changes baseline and growth — conditional vs broader population.
+**Step 2.** All three regions, version $B$: day $1$ $10+30+0=40$ (North+South+East); day $2$ $40+20+35=95$; change $(95-40)/40=137.5\%$.
 
 
-*Always state region filter when quoting $\%$.*
+*North’s large day-$2$ $B$ block ($40$) enters the wider filter but was already nonzero day $1$ ($10$).*
 
-**Corner case.** If day $1$ East $B$ were missing vs zero, dice definition matters — here zero.
+**Step 3.** The two percentages differ because the numerators/denominators integrate different regions: South+East emphasizes East coming online; all-region averages in North’s $B$ trajectory ($10\to40$).
 
-**Putting it together.** South+East $B$: $+5400\%$; all-region $B$: $\approx+328.6\%$; filters change the story.
+
+*Always state the dice filter when quoting $\%$ change — aggregation is part of the question.*
+
+**Corner case.** If day $1$ East $B$ were missing vs zero, define zero; here East $B=0$ on day $1$.
+
+**Putting it together.** South+East $B$: $\approx+83.3\%$; all three regions $B$: $+137.5\%$; filter choice changes the headline.
 
 
 ### (c) Row counts $T1$, $T2$
