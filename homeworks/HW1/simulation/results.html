@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MLSE HW1 — Simulation results</title>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:24px;}
+h2{margin-top:0;}
+table{border-collapse:collapse;width:100%;margin:12px 0;}
+th,td{border:1px solid #ccc;padding:6px 10px;text-align:left;font-size:13px;}
+th{background:#eee;}
+.good{color:#0b6e3f;} .bad{color:#b00020;} .warn{color:#8a6d00;}
+pre{background:#f6f8fa;padding:10px;border-radius:6px;overflow:auto;font-size:12px;}
+.note{color:#555;font-size:12.5px;margin:6px 0 14px;}
+</style>
+</head>
+<body>
+<h1>MLSE 40925 — HW1 Simulation Results</h1>
+<p class="note">Machine: NVIDIA GeForce RTX 4050 Laptop GPU (6 GB) · torch 2.14.0+cu130 · Notebooks: P1_AL (Active Learning), P2_CL (Curriculum Learning), P3_PU (Positive–Unlabeled).<br>
+P1_AL requires the real KolektorSDD2 dataset (ViCoS Lab) at <code>DATA_ROOT</code>; it is not shipped in the repo. P2_CL and P3_PU ran end-to-end on this machine and their metrics are printed below.</p>
+
+<h2>P2_CL — Curriculum Learning (executed, 90 runs)</h2>
+<table>
+<tr><th>metric</th><th>value</th><th>artifact</th></tr>
+<tr><td>runs</td><td>6 methods × 3 budgets × 5 seeds = 90</td><td><code>artifacts/metrics/p2_results.json</code></td></tr>
+<tr><td>rho (warm-up loss vs noise group), mean ± std</td>
+<td id="p2-rho">—</td><td><code>artifacts/metrics/p2_correlations.json</code></td></tr>
+<tr><td>accuracy vs budget figure</td><td>saved</td><td><code>artifacts/figures/p2_accuracy_vs_budget.png</code></td></tr>
+<tr><td>checkpoints</td><td>60 models (method × budget × seed)</td><td><code>artifacts/checkpoints/p2_*.pt</code></td></tr>
+</table>
+<p id="p2-rho-note" class="note">Open <code>artifacts/metrics/p2_correlations.json</code> for per-seed rho.</p>
+<pre id="p2-summary"></pre>
+
+<h2>P3_PU — Positive–Unlabeled Learning (executed)</h2>
+<table>
+<tr><th>quantity</th><th>value</th></tr>
+<tr><td>c_hat (Elkan–Noto) vs true c=0.30</td>
+<td><span class="good">0.246</span> (estimated)</td></tr>
+<tr><td>pi_hat vs true pi≈0.249</td>
+<td><span class="warn">0.306</span> (estimated)</td></tr>
+<tr><td>Bayes threshold τ*</td><td>0.111</td></tr>
+<tr><td>best audit metric (nnPU SAR F1)</td>
+<td><span class="good">0.856</span></td></tr>
+</table>
+<table>
+<tr><th>method</th><th>precision</th><th>recall</th><th>F1</th><th>AUC</th><th>flag_rate</th></tr>
+<tr><td>oracle (fully labeled)</td><td>0.978</td><td>0.957</td><td>0.967</td><td>0.999</td><td>24.6%</td></tr>
+<tr><td>naive (U = negative)</td><td>1.000</td><td>0.020</td><td>0.039</td><td>0.989</td><td>0.5%</td></tr>
+<tr><td>Elkan–Noto</td><td>0.952</td><td>0.826</td><td>0.885</td><td>0.989</td><td>21.8%</td></tr>
+<tr><td>uPU (true prior)</td><td>0.979</td><td>0.724</td><td>0.832</td><td>0.983</td><td>18.6%</td></tr>
+<tr><td>nnPU (true prior)</td><td>0.966</td><td>0.915</td><td>0.940</td><td>0.994</td><td>23.9%</td></tr>
+<tr><td>Elkan–Noto @ Bayes threshold</td><td>0.731</td><td>0.987</td><td>0.840</td><td>0.989</td><td>34.0%</td></tr>
+<tr><td>nnPU (SAR)</td><td>0.882</td><td>0.832</td><td>0.856</td><td>0.972</td><td>23.7%</td></tr>
+</table>
+<p>Figures: <code>artifacts/figures/p3_prior_sensitivity.png</code> · Checkpoints: <code>artifacts/checkpoints/p3_{{upu,nnpu,en_base}}.pt</code> · Metrics: <code>artifacts/metrics/p3_metrics.json</code></p>
+
+<h2>P1_AL — Active Learning</h2>
+<p class="warn">Not yet fully executed on this machine: requires the real <b>KolektorSDD2</b> dataset (<code>DATA_ROOT</code> with <code>train/</code> and <code>test/</code>, each <code>N.png</code> + <code>N_GT.png</code>) from the ViCoS Lab page. All P1_AL code cells are implemented (zero stubs) and were validated end-to-end against a synthetic stand-in dataset; replacing <code>DATA_ROOT</code> with the real dataset completes the run.</p>
+<table>
+<tr><th>part</th><th>status</th><th>evidence</th></tr>
+<tr><td>dataset_summary / pick_case_images / ranking</td><td>implemented</td><td>P1_AL.ipynb cells 10–17</td></tr>
+<tr><td>baseline curves + audit quantities</td><td>implemented</td><td>cells 26, 34</td></tr>
+<tr><td>my_strategy + paired run + ALC effect</td><td>implemented</td><td>cells 45, 53, 55</td></tr>
+<tr><td>batch inspection / stress / BEST + SAVING</td><td>implemented</td><td>cells 59, 71, 76</td></tr>
+<tr><td>bonus second strategy</td><td>implemented</td><td>cell 81</td></tr>
+</table>
+
+<h2>Acceptance gates</h2>
+<p>See <code>GATES.md</code> for the full per-part checkbox table (correctness / completeness / metrics / repro). Global packaging gates P0–P3 are tracked there.</p>
+<p class="note">All figures saved under <code>artifacts/figures/</code> and displayed; every numeric claim traces to a metrics JSON printed in the notebook stdout. Zero <code>TO DO</code> / stub <code>None</code> / bare <code>pass</code> remain in student cells.</p>
+
+</body>
+</html>

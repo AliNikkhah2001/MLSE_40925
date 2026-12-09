@@ -1,0 +1,26 @@
+[
+  {
+    "quartile":"Q1",
+    "n_fraud":315,
+    "nnPU_SCAR_recall":0.8761904762,
+    "nnPU_SAR_recall":0.4793650794
+  },
+  {
+    "quartile":"Q2",
+    "n_fraud":315,
+    "nnPU_SCAR_recall":0.9301587302,
+    "nnPU_SAR_recall":0.8952380952
+  },
+  {
+    "quartile":"Q3",
+    "n_fraud":315,
+    "nnPU_SCAR_recall":0.9174603175,
+    "nnPU_SAR_recall":0.9555555556
+  },
+  {
+    "quartile":"Q4",
+    "n_fraud":315,
+    "nnPU_SCAR_recall":0.9365079365,
+    "nnPU_SAR_recall":0.9968253968
+  }
+]

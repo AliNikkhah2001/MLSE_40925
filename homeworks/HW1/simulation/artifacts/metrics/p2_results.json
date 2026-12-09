@@ -1,0 +1,812 @@
+[
+  {
+    "method":"Standard Training",
+    "budget":50,
+    "seed":0,
+    "updates":50,
+    "scoring_units":0,
+    "overall":70.1960784314,
+    "hard":55.905511811
+  },
+  {
+    "method":"Standard Training",
+    "budget":100,
+    "seed":0,
+    "updates":100,
+    "scoring_units":0,
+    "overall":78.6928104575,
+    "hard":62.5984251969
+  },
+  {
+    "method":"Standard Training",
+    "budget":300,
+    "seed":0,
+    "updates":300,
+    "scoring_units":0,
+    "overall":80.9150326797,
+    "hard":65.3543307087
+  },
+  {
+    "method":"Easy-to-Hard (Fixed)",
+    "budget":50,
+    "seed":0,
+    "updates":50,
+    "scoring_units":0,
+    "overall":70.7189542484,
+    "hard":50.3937007874
+  },
+  {
+    "method":"Easy-to-Hard (Fixed)",
+    "budget":100,
+    "seed":0,
+    "updates":100,
+    "scoring_units":0,
+    "overall":79.7385620915,
+    "hard":62.2047244094
+  },
+  {
+    "method":"Easy-to-Hard (Fixed)",
+    "budget":300,
+    "seed":0,
+    "updates":300,
+    "scoring_units":0,
+    "overall":81.1764705882,
+    "hard":64.1732283465
+  },
+  {
+    "method":"Easy-to-Hard (Budget-Aware)",
+    "budget":50,
+    "seed":0,
+    "updates":50,
+    "scoring_units":0,
+    "overall":71.6339869281,
+    "hard":57.4803149606
+  },
+  {
+    "method":"Easy-to-Hard (Budget-Aware)",
+    "budget":100,
+    "seed":0,
+    "updates":100,
+    "scoring_units":0,
+    "overall":78.5620915033,
+    "hard":62.5984251969
+  },
+  {
+    "method":"Easy-to-Hard (Budget-Aware)",
+    "budget":300,
+    "seed":0,
+    "updates":300,
+    "scoring_units":0,
+    "overall":81.1764705882,
+    "hard":64.1732283465
+  },
+  {
+    "method":"Hard-to-Easy (Budget-Aware)",
+    "budget":50,
+    "seed":0,
+    "updates":50,
+    "scoring_units":0,
+    "overall":70.3267973856,
+    "hard":55.905511811
+  },
+  {
+    "method":"Hard-to-Easy (Budget-Aware)",
+    "budget":100,
+    "seed":0,
+    "updates":100,
+    "scoring_units":0,
+    "overall":78.8235294118,
+    "hard":63.7795275591
+  },
+  {
+    "method":"Hard-to-Easy (Budget-Aware)",
+    "budget":300,
+    "seed":0,
+    "updates":300,
+    "scoring_units":0,
+    "overall":81.6993464052,
+    "hard":65.7480314961
+  },
+  {
+    "method":"Random Curriculum (Budget-Aware)",
+    "budget":50,
+    "seed":0,
+    "updates":50,
+    "scoring_units":0,
+    "overall":71.8954248366,
+    "hard":58.2677165354
+  },
+  {
+    "method":"Random Curriculum (Budget-Aware)",
+    "budget":100,
+    "seed":0,
+    "updates":100,
+    "scoring_units":0,
+    "overall":79.0849673203,
+    "hard":64.5669291339
+  },
+  {
+    "method":"Random Curriculum (Budget-Aware)",
+    "budget":300,
+    "seed":0,
+    "updates":300,
+    "scoring_units":0,
+    "overall":80.6535947712,
+    "hard":64.9606299213
+  },
+  {
+    "method":"Loss-Based Easy-to-Hard (Budget-Aware)",
+    "budget":50,
+    "seed":0,
+    "updates":38,
+    "scoring_units":12,
+    "overall":70.9803921569,
+    "hard":52.7559055118
+  },
+  {
+    "method":"Loss-Based Easy-to-Hard (Budget-Aware)",
+    "budget":100,
+    "seed":0,
+    "updates":88,
+    "scoring_units":12,
+    "overall":77.6470588235,
+    "hard":61.811023622
+  },
+  {
+    "method":"Loss-Based Easy-to-Hard (Budget-Aware)",
+    "budget":300,
+    "seed":0,
+    "updates":288,
+    "scoring_units":12,
+    "overall":78.954248366,
+    "hard":61.811023622
+  },
+  {
+    "method":"Standard Training",
+    "budget":50,
+    "seed":1,
+    "updates":50,
+    "scoring_units":0,
+    "overall":72.8104575163,
+    "hard":57.874015748
+  },
+  {
+    "method":"Standard Training",
+    "budget":100,
+    "seed":1,
+    "updates":100,
+    "scoring_units":0,
+    "overall":79.3464052288,
+    "hard":61.4173228346
+  },
+  {
+    "method":"Standard Training",
+    "budget":300,
+    "seed":1,
+    "updates":300,
+    "scoring_units":0,
+    "overall":81.6993464052,
+    "hard":64.9606299213
+  },
+  {
+    "method":"Easy-to-Hard (Fixed)",
+    "budget":50,
+    "seed":1,
+    "updates":50,
+    "scoring_units":0,
+    "overall":72.4183006536,
+    "hard":48.031496063
+  },
+  {
+    "method":"Easy-to-Hard (Fixed)",
+    "budget":100,
+    "seed":1,
+    "updates":100,
+    "scoring_units":0,
+    "overall":79.8692810458,
+    "hard":62.5984251969
+  },
+  {
+    "method":"Easy-to-Hard (Fixed)",
+    "budget":300,
+    "seed":1,
+    "updates":300,
+    "scoring_units":0,
+    "overall":80.7843137255,
+    "hard":62.2047244094
+  },
+  {
+    "method":"Easy-to-Hard (Budget-Aware)",
+    "budget":50,
+    "seed":1,
+    "updates":50,
+    "scoring_units":0,
+    "overall":71.8954248366,
+    "hard":55.905511811
+  },
+  {
+    "method":"Easy-to-Hard (Budget-Aware)",
+    "budget":100,
+    "seed":1,
+    "updates":100,
+    "scoring_units":0,
+    "overall":79.477124183,
+    "hard":61.0236220472
+  },
+  {
+    "method":"Easy-to-Hard (Budget-Aware)",
+    "budget":300,
+    "seed":1,
+    "updates":300,
+    "scoring_units":0,
+    "overall":80.7843137255,
+    "hard":62.2047244094
+  },
+  {
+    "method":"Hard-to-Easy (Budget-Aware)",
+    "budget":50,
+    "seed":1,
+    "updates":50,
+    "scoring_units":0,
+    "overall":71.7647058824,
+    "hard":57.4803149606
+  },
+  {
+    "method":"Hard-to-Easy (Budget-Aware)",
+    "budget":100,
+    "seed":1,
+    "updates":100,
+    "scoring_units":0,
+    "overall":78.8235294118,
+    "hard":59.4488188976
+  },
+  {
+    "method":"Hard-to-Easy (Budget-Aware)",
+    "budget":300,
+    "seed":1,
+    "updates":300,
+    "scoring_units":0,
+    "overall":81.1764705882,
+    "hard":64.1732283465
+  },
+  {
+    "method":"Random Curriculum (Budget-Aware)",
+    "budget":50,
+    "seed":1,
+    "updates":50,
+    "scoring_units":0,
+    "overall":73.4640522876,
+    "hard":56.2992125984
+  },
+  {
+    "method":"Random Curriculum (Budget-Aware)",
+    "budget":100,
+    "seed":1,
+    "updates":100,
+    "scoring_units":0,
+    "overall":79.6078431373,
+    "hard":61.811023622
+  },
+  {
+    "method":"Random Curriculum (Budget-Aware)",
+    "budget":300,
+    "seed":1,
+    "updates":300,
+    "scoring_units":0,
+    "overall":80.9150326797,
+    "hard":62.9921259843
+  },
+  {
+    "method":"Loss-Based Easy-to-Hard (Budget-Aware)",
+    "budget":50,
+    "seed":1,
+    "updates":38,
+    "scoring_units":12,
+    "overall":69.2810457516,
+    "hard":54.3307086614
+  },
+  {
+    "method":"Loss-Based Easy-to-Hard (Budget-Aware)",
+    "budget":100,
+    "seed":1,
+    "updates":88,
+    "scoring_units":12,
+    "overall":78.5620915033,
+    "hard":61.811023622
+  },
+  {
+    "method":"Loss-Based Easy-to-Hard (Budget-Aware)",
+    "budget":300,
+    "seed":1,
+    "updates":288,
+    "scoring_units":12,
+    "overall":80.1307189542,
+    "hard":63.7795275591
+  },
+  {
+    "method":"Standard Training",
+    "budget":50,
+    "seed":2,
+    "updates":50,
+    "scoring_units":0,
+    "overall":72.1568627451,
+    "hard":51.5748031496
+  },
+  {
+    "method":"Standard Training",
+    "budget":100,
+    "seed":2,
+    "updates":100,
+    "scoring_units":0,
+    "overall":78.1699346405,
+    "hard":60.6299212598
+  },
+  {
+    "method":"Standard Training",
+    "budget":300,
+    "seed":2,
+    "updates":300,
+    "scoring_units":0,
+    "overall":80.2614379085,
+    "hard":64.1732283465
+  },
+  {
+    "method":"Easy-to-Hard (Fixed)",
+    "budget":50,
+    "seed":2,
+    "updates":50,
+    "scoring_units":0,
+    "overall":70.7189542484,
+    "hard":48.031496063
+  },
+  {
+    "method":"Easy-to-Hard (Fixed)",
+    "budget":100,
+    "seed":2,
+    "updates":100,
+    "scoring_units":0,
+    "overall":78.1699346405,
+    "hard":59.4488188976
+  },
+  {
+    "method":"Easy-to-Hard (Fixed)",
+    "budget":300,
+    "seed":2,
+    "updates":300,
+    "scoring_units":0,
+    "overall":80.6535947712,
+    "hard":63.7795275591
+  },
+  {
+    "method":"Easy-to-Hard (Budget-Aware)",
+    "budget":50,
+    "seed":2,
+    "updates":50,
+    "scoring_units":0,
+    "overall":70.5882352941,
+    "hard":48.8188976378
+  },
+  {
+    "method":"Easy-to-Hard (Budget-Aware)",
+    "budget":100,
+    "seed":2,
+    "updates":100,
+    "scoring_units":0,
+    "overall":77.5163398693,
+    "hard":58.6614173228
+  },
+  {
+    "method":"Easy-to-Hard (Budget-Aware)",
+    "budget":300,
+    "seed":2,
+    "updates":300,
+    "scoring_units":0,
+    "overall":80.6535947712,
+    "hard":63.7795275591
+  },
+  {
+    "method":"Hard-to-Easy (Budget-Aware)",
+    "budget":50,
+    "seed":2,
+    "updates":50,
+    "scoring_units":0,
+    "overall":70.9803921569,
+    "hard":50.3937007874
+  },
+  {
+    "method":"Hard-to-Easy (Budget-Aware)",
+    "budget":100,
+    "seed":2,
+    "updates":100,
+    "scoring_units":0,
+    "overall":77.7777777778,
+    "hard":60.2362204724
+  },
+  {
+    "method":"Hard-to-Easy (Budget-Aware)",
+    "budget":300,
+    "seed":2,
+    "updates":300,
+    "scoring_units":0,
+    "overall":80.522875817,
+    "hard":64.1732283465
+  },
+  {
+    "method":"Random Curriculum (Budget-Aware)",
+    "budget":50,
+    "seed":2,
+    "updates":50,
+    "scoring_units":0,
+    "overall":72.4183006536,
+    "hard":52.3622047244
+  },
+  {
+    "method":"Random Curriculum (Budget-Aware)",
+    "budget":100,
+    "seed":2,
+    "updates":100,
+    "scoring_units":0,
+    "overall":78.3006535948,
+    "hard":61.4173228346
+  },
+  {
+    "method":"Random Curriculum (Budget-Aware)",
+    "budget":300,
+    "seed":2,
+    "updates":300,
+    "scoring_units":0,
+    "overall":80.522875817,
+    "hard":63.7795275591
+  },
+  {
+    "method":"Loss-Based Easy-to-Hard (Budget-Aware)",
+    "budget":50,
+    "seed":2,
+    "updates":38,
+    "scoring_units":12,
+    "overall":62.614379085,
+    "hard":51.5748031496
+  },
+  {
+    "method":"Loss-Based Easy-to-Hard (Budget-Aware)",
+    "budget":100,
+    "seed":2,
+    "updates":88,
+    "scoring_units":12,
+    "overall":77.2549019608,
+    "hard":61.0236220472
+  },
+  {
+    "method":"Loss-Based Easy-to-Hard (Budget-Aware)",
+    "budget":300,
+    "seed":2,
+    "updates":288,
+    "scoring_units":12,
+    "overall":81.1764705882,
+    "hard":64.1732283465
+  },
+  {
+    "method":"Standard Training",
+    "budget":50,
+    "seed":3,
+    "updates":50,
+    "scoring_units":0,
+    "overall":72.8104575163,
+    "hard":57.0866141732
+  },
+  {
+    "method":"Standard Training",
+    "budget":100,
+    "seed":3,
+    "updates":100,
+    "scoring_units":0,
+    "overall":78.431372549,
+    "hard":60.2362204724
+  },
+  {
+    "method":"Standard Training",
+    "budget":300,
+    "seed":3,
+    "updates":300,
+    "scoring_units":0,
+    "overall":80.6535947712,
+    "hard":64.1732283465
+  },
+  {
+    "method":"Easy-to-Hard (Fixed)",
+    "budget":50,
+    "seed":3,
+    "updates":50,
+    "scoring_units":0,
+    "overall":72.4183006536,
+    "hard":51.968503937
+  },
+  {
+    "method":"Easy-to-Hard (Fixed)",
+    "budget":100,
+    "seed":3,
+    "updates":100,
+    "scoring_units":0,
+    "overall":78.6928104575,
+    "hard":60.2362204724
+  },
+  {
+    "method":"Easy-to-Hard (Fixed)",
+    "budget":300,
+    "seed":3,
+    "updates":300,
+    "scoring_units":0,
+    "overall":80.522875817,
+    "hard":62.9921259843
+  },
+  {
+    "method":"Easy-to-Hard (Budget-Aware)",
+    "budget":50,
+    "seed":3,
+    "updates":50,
+    "scoring_units":0,
+    "overall":73.8562091503,
+    "hard":56.6929133858
+  },
+  {
+    "method":"Easy-to-Hard (Budget-Aware)",
+    "budget":100,
+    "seed":3,
+    "updates":100,
+    "scoring_units":0,
+    "overall":78.8235294118,
+    "hard":59.842519685
+  },
+  {
+    "method":"Easy-to-Hard (Budget-Aware)",
+    "budget":300,
+    "seed":3,
+    "updates":300,
+    "scoring_units":0,
+    "overall":80.522875817,
+    "hard":62.9921259843
+  },
+  {
+    "method":"Hard-to-Easy (Budget-Aware)",
+    "budget":50,
+    "seed":3,
+    "updates":50,
+    "scoring_units":0,
+    "overall":73.0718954248,
+    "hard":56.6929133858
+  },
+  {
+    "method":"Hard-to-Easy (Budget-Aware)",
+    "budget":100,
+    "seed":3,
+    "updates":100,
+    "scoring_units":0,
+    "overall":77.6470588235,
+    "hard":58.6614173228
+  },
+  {
+    "method":"Hard-to-Easy (Budget-Aware)",
+    "budget":300,
+    "seed":3,
+    "updates":300,
+    "scoring_units":0,
+    "overall":81.1764705882,
+    "hard":66.1417322835
+  },
+  {
+    "method":"Random Curriculum (Budget-Aware)",
+    "budget":50,
+    "seed":3,
+    "updates":50,
+    "scoring_units":0,
+    "overall":73.4640522876,
+    "hard":58.2677165354
+  },
+  {
+    "method":"Random Curriculum (Budget-Aware)",
+    "budget":100,
+    "seed":3,
+    "updates":100,
+    "scoring_units":0,
+    "overall":77.908496732,
+    "hard":59.842519685
+  },
+  {
+    "method":"Random Curriculum (Budget-Aware)",
+    "budget":300,
+    "seed":3,
+    "updates":300,
+    "scoring_units":0,
+    "overall":80.9150326797,
+    "hard":64.5669291339
+  },
+  {
+    "method":"Loss-Based Easy-to-Hard (Budget-Aware)",
+    "budget":50,
+    "seed":3,
+    "updates":38,
+    "scoring_units":12,
+    "overall":62.3529411765,
+    "hard":46.8503937008
+  },
+  {
+    "method":"Loss-Based Easy-to-Hard (Budget-Aware)",
+    "budget":100,
+    "seed":3,
+    "updates":88,
+    "scoring_units":12,
+    "overall":75.4248366013,
+    "hard":61.0236220472
+  },
+  {
+    "method":"Loss-Based Easy-to-Hard (Budget-Aware)",
+    "budget":300,
+    "seed":3,
+    "updates":288,
+    "scoring_units":12,
+    "overall":81.1764705882,
+    "hard":63.7795275591
+  },
+  {
+    "method":"Standard Training",
+    "budget":50,
+    "seed":4,
+    "updates":50,
+    "scoring_units":0,
+    "overall":71.8954248366,
+    "hard":55.5118110236
+  },
+  {
+    "method":"Standard Training",
+    "budget":100,
+    "seed":4,
+    "updates":100,
+    "scoring_units":0,
+    "overall":77.6470588235,
+    "hard":61.4173228346
+  },
+  {
+    "method":"Standard Training",
+    "budget":300,
+    "seed":4,
+    "updates":300,
+    "scoring_units":0,
+    "overall":80.9150326797,
+    "hard":62.9921259843
+  },
+  {
+    "method":"Easy-to-Hard (Fixed)",
+    "budget":50,
+    "seed":4,
+    "updates":50,
+    "scoring_units":0,
+    "overall":70.4575163399,
+    "hard":46.4566929134
+  },
+  {
+    "method":"Easy-to-Hard (Fixed)",
+    "budget":100,
+    "seed":4,
+    "updates":100,
+    "scoring_units":0,
+    "overall":76.2091503268,
+    "hard":56.6929133858
+  },
+  {
+    "method":"Easy-to-Hard (Fixed)",
+    "budget":300,
+    "seed":4,
+    "updates":300,
+    "scoring_units":0,
+    "overall":80.9150326797,
+    "hard":62.5984251969
+  },
+  {
+    "method":"Easy-to-Hard (Budget-Aware)",
+    "budget":50,
+    "seed":4,
+    "updates":50,
+    "scoring_units":0,
+    "overall":71.7647058824,
+    "hard":54.3307086614
+  },
+  {
+    "method":"Easy-to-Hard (Budget-Aware)",
+    "budget":100,
+    "seed":4,
+    "updates":100,
+    "scoring_units":0,
+    "overall":76.7320261438,
+    "hard":60.6299212598
+  },
+  {
+    "method":"Easy-to-Hard (Budget-Aware)",
+    "budget":300,
+    "seed":4,
+    "updates":300,
+    "scoring_units":0,
+    "overall":80.9150326797,
+    "hard":62.5984251969
+  },
+  {
+    "method":"Hard-to-Easy (Budget-Aware)",
+    "budget":50,
+    "seed":4,
+    "updates":50,
+    "scoring_units":0,
+    "overall":72.0261437908,
+    "hard":54.3307086614
+  },
+  {
+    "method":"Hard-to-Easy (Budget-Aware)",
+    "budget":100,
+    "seed":4,
+    "updates":100,
+    "scoring_units":0,
+    "overall":77.7777777778,
+    "hard":62.2047244094
+  },
+  {
+    "method":"Hard-to-Easy (Budget-Aware)",
+    "budget":300,
+    "seed":4,
+    "updates":300,
+    "scoring_units":0,
+    "overall":80.3921568627,
+    "hard":62.5984251969
+  },
+  {
+    "method":"Random Curriculum (Budget-Aware)",
+    "budget":50,
+    "seed":4,
+    "updates":50,
+    "scoring_units":0,
+    "overall":70.9803921569,
+    "hard":53.1496062992
+  },
+  {
+    "method":"Random Curriculum (Budget-Aware)",
+    "budget":100,
+    "seed":4,
+    "updates":100,
+    "scoring_units":0,
+    "overall":77.385620915,
+    "hard":61.0236220472
+  },
+  {
+    "method":"Random Curriculum (Budget-Aware)",
+    "budget":300,
+    "seed":4,
+    "updates":300,
+    "scoring_units":0,
+    "overall":80.6535947712,
+    "hard":62.2047244094
+  },
+  {
+    "method":"Loss-Based Easy-to-Hard (Budget-Aware)",
+    "budget":50,
+    "seed":4,
+    "updates":38,
+    "scoring_units":12,
+    "overall":62.4836601307,
+    "hard":47.2440944882
+  },
+  {
+    "method":"Loss-Based Easy-to-Hard (Budget-Aware)",
+    "budget":100,
+    "seed":4,
+    "updates":88,
+    "scoring_units":12,
+    "overall":76.4705882353,
+    "hard":59.842519685
+  },
+  {
+    "method":"Loss-Based Easy-to-Hard (Budget-Aware)",
+    "budget":300,
+    "seed":4,
+    "updates":288,
+    "scoring_units":12,
+    "overall":81.045751634,
+    "hard":62.5984251969
+  }
+]
