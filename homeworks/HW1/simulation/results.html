@@ -8,24 +8,25 @@ th,td{border:1px solid #ccc;padding:6px 10px;text-align:left;font-size:13px} th{
 </style></head><body>
 <p><b>Student:</b> Ali Nikkhah · <b>ID:</b> 405207341 · real KolektorSDD2</p>
 <h1>MLSE 40925 — HW1 Simulation Results</h1>
-<p class="note">All numbers below are copied from <code>artifacts/metrics/*.json</code> written by the executed notebooks. Re-executed 2026-12-11 on a Mac, <b>CPU only</b>, python 3.11.4, torch 2.11.0, numpy 2.4.6 (earlier GATES text about an RTX 4050 / torch 2.14 was not reproducible and was removed).</p>
-<p class="bad"><b>Data disclosure.</b> P1_AL ran on <code>synthetic_kolektor/</code> (a generated stand-in; <code>USING_SYNTHETIC=True</code> in the notebook). It is <b>not</b> the real KolektorSDD2 release; P1 numbers describe the synthetic stand-in only and must be re-run with <code>MLSE_KOLEKTOR_ROOT</code> pointing at the real data before being quoted for the factory. P2 uses real UCI optdigits; P3 uses a seeded <code>make_classification</code> simulator (as required by the handout).</p>
-<p class="warn">STUDENT_NAME / STUDENT_ID set to Ali Nikkhah / 405207341. Identity Ali Nikkhah / 405207341; P1–P3 cold re-exec on real KolektorSDD2 complete.</p>
+<p class="note">All numbers below are copied from <code>artifacts/metrics/*.json</code> written by the executed notebooks. Re-executed 2026-12-11 on a Mac, <b>CPU only</b>, python 3.11.4, torch 2.11.0, numpy 2.4.6 (earlier GATES text about an RTX 4050 / torch 2.14 was not reproducible and was removed). Cold re-exec: P2 ≈8.7 s, P3 ≈44.6 s.</p>
+<p class="note"><b>Data disclosure.</b> P1_AL ran on real KolektorSDD2 (<code>using_synthetic=False</code> in <code>p1_metrics.json</code>; notebook print <code>DATA_ROOT=.../KolektorSDD2</code>). P2 uses real UCI optdigits; P3 uses a seeded <code>make_classification</code> simulator (as required by the handout).</p>
+<p class="warn">STUDENT_NAME / STUDENT_ID = Ali Nikkhah / 405207341. P1.2 / P1.3 visual answers and the P7.2 manager memo prose still need a human pass (see <code>GATES.md</code>).</p>
 
-<h2>P1_AL — Active Learning (synthetic stand-in, CPU, 20 paired seeds)</h2>
-<p>Case: fn_cost 8, label_cost 20.0, budget 300, batch 20, init_pos 3. Pool 2800, validation 500 (50 defects), test 500.</p>
+<h2>P1_AL — Active Learning (real KolektorSDD2, CPU, 20 paired seeds)</h2>
+<p>Case: seed_base 70299, fn_cost 8, label_cost 20.0, budget 200, batch 10, init_pos 5, area_pcts [50, 70, 90], inspect_seed 5, inspect_round 5. Pool 1831, validation 500 (53 defects), test 1004.</p>
 <table><tr><th>quantity</th><th>value</th></tr>
-<tr><td>full-pool reference AP / cost per part</td><td>0.895 / 0.1500</td></tr>
-<tr><td>random @ 350 labels AP / cost</td><td>0.825 / 0.2186</td></tr>
-<tr><td>uncertainty sampling @ 350 labels AP / cost</td><td>0.881 / 0.1628</td></tr>
-<tr><td>EFFECT_ALC (mine − random), 95% CI</td><td>+0.0677 [+0.0589, +0.0767]</td></tr>
-<tr><td>EFFECT_STRESS (noise 0.10)</td><td>+0.1746 [+0.1295, +0.2268]</td></tr>
-<tr><td>audit: test-tuned threshold / best-round / P(chance ≥30%)</td><td>+14.6% / +9.7% / 3.7%</td></tr>
-<tr><td>BEST total cost: random / mine / label-all</td><td>n=50: 7280 / n=90: 6044 / n=2800: 59000</td></tr>
-<tr><td>SAVING (random − mine), 95% CI</td><td>1188 [722, 1686]</td></tr>
-<tr><td>REDUNDANCY mine / random mean ± std</td><td>0.047 / 0.003 ± 0.011</td></tr>
+<tr><td>full-pool reference AP / cost per part</td><td>0.764 / 0.3068</td></tr>
+<tr><td>random @ final budget AP / cost</td><td>0.690 / 0.3778</td></tr>
+<tr><td>uncertainty sampling @ final budget AP / cost</td><td>0.786 / 0.2876</td></tr>
+<tr><td>EFFECT_ALC (mine − random), 95% CI</td><td>+0.0883 [+0.0748, +0.1027]</td></tr>
+<tr><td>EFFECT_STRESS (noise 0.10)</td><td>+0.1114 [+0.0768, +0.1452]</td></tr>
+<tr><td>audit: test-tuned threshold / best-round / P(chance ≥30%)</td><td>+5.5% / +8.1% / 0.0%</td></tr>
+<tr><td>BEST total cost: random / mine / label-all</td><td>n=90: 9648.6 / n=90: 8643.6 / n=1831: 42755.5</td></tr>
+<tr><td>SAVING (random − mine), 95% CI</td><td>977.9 [618.7, 1360.4]</td></tr>
+<tr><td>REDUNDANCY mine / random mean ± std</td><td>0.164 / 0.016 ± 0.034</td></tr>
+<tr><td>bonus diversity ALC, 95% CI</td><td>+0.0798 [+0.0642, +0.0976]</td></tr>
 </table>
-<p>Figures: <code>artifacts/figures/p1_baseline_curves.png</code>, <code>p1_learning_curves.png</code>. Metrics: <code>artifacts/metrics/p1_metrics.json</code>. The three pre-run forecasts (query_pos_rate, final_ap, final_cost) and the stress forecast all missed their intervals; this is reported, not edited.</p>
+<p>Figures: <code>artifacts/figures/p1_baseline_curves.png</code>, <code>p1_learning_curves.png</code>. Metrics: <code>artifacts/metrics/p1_metrics.json</code>. The three pre-run forecasts (query_pos_rate, final_ap, final_cost) all missed their intervals on this real-data run (0/3); reported, not edited.</p>
 
 <h2>P2_CL — Curriculum Learning (UCI optdigits, 90 runs, CPU)</h2>
 <p>ρ(warm-up loss, noise group): mean 0.191, std 0.028 (5 seeds). 90 checkpoints in <code>artifacts/checkpoints/p2_*.pt</code> (one per method × budget × seed; the earlier name collision that left only 60 files is fixed). Selection at min_hard=55: budget 50 → Standard Training, 100 → Easy-to-Hard (Fixed), 300 → Hard-to-Easy (Budget-Aware). Test check reloaded from checkpoints (hard accuracy 53.09 / 56.24 / 56.95).</p>

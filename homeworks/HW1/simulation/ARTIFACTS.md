@@ -7,7 +7,7 @@ Every claim in `P1_AL.ipynb`, `P2_CL.ipynb`, `P3_PU.ipynb` and `results.html` ma
 | `artifacts/figures/p1_baseline_curves.png`, `p1_learning_curves.png` | random baseline vs full-pool; paired learning curves with bootstrap bands | P1_AL |
 | `artifacts/figures/p2_accuracy_vs_budget.png` | mean ± std overall / hard accuracy vs budget | P2_CL |
 | `artifacts/figures/p3_naive_scores.png`, `p3_pu_curves.png`, `p3_prior_sensitivity.png` | naive score histogram; uPU/nnPU risk and audit error; prior sensitivity | P3_PU |
-| `artifacts/metrics/p1_metrics.json`, `p1_df_random.csv`, `p1_df_mine.csv` | P1 numbers and per-round runs (synthetic stand-in data) | P1_AL |
+| `artifacts/metrics/p1_metrics.json`, `p1_df_random.csv`, `p1_df_mine.csv` | P1 numbers and per-round runs (real KolektorSDD2; `using_synthetic: false`) | P1_AL |
 | `artifacts/metrics/p2_results.json`, `p2_correlations.json` | 90 run rows; per-seed rho | P2_CL |
 | `artifacts/metrics/p3_metrics.json`, `p3_prior_grid.json`, `p3_recall_by_amount.json` | PU metrics, cost per 1k txns, prior grid, recall by amount quartile | P3_PU |
 | `artifacts/checkpoints/p2_<full_method_name>_<budget>_<seed>.pt` | 90 models (6 methods × 3 budgets × 5 seeds), reload-checked in the test cell | P2_CL |
@@ -16,7 +16,7 @@ Every claim in `P1_AL.ipynb`, `P2_CL.ipynb`, `P3_PU.ipynb` and `results.html` ma
 
 ## Data sources
 
-- P1_AL: **synthetic stand-in** `synthetic_kolektor/` (generated; not KolektorSDD2). `DATA_ROOT` auto-selects `$MLSE_KOLEKTOR_ROOT`, `kolektorSDD2/`, `KolektorSDD2/`, else the synthetic folder and prints `USING_SYNTHETIC`. Real data must be downloaded from the ViCoS Lab page and the notebook re-run.
+- P1_AL: **real KolektorSDD2** (`using_synthetic=False` in `p1_metrics.json`; notebook used `Downloads/KolektorSDD2`). `DATA_ROOT` still auto-selects `$MLSE_KOLEKTOR_ROOT`, `kolektorSDD2/`, `KolektorSDD2/`, else `synthetic_kolektor/` and prints `USING_SYNTHETIC`.
 - P2_CL: UCI optdigits (cached in `optdigits_cache/`).
 - P3_PU: seeded `make_classification` simulator.
 
