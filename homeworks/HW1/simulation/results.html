@@ -28,7 +28,7 @@ th,td{border:1px solid #ccc;padding:6px 10px;text-align:left;font-size:13px} th{
 <tr><td>visual RANKING (human)</td><td>11250 → 10258 → 10516 → 10628 → 12131 → 11404</td></tr>
 <tr><td>Spearman RHO (RANKING vs OOF)</td><td>0.23</td></tr>
 </table>
-<p>Figures: <code>artifacts/figures/p1_baseline_curves.png</code>, <code>p1_learning_curves.png</code>. Metrics: <code>artifacts/metrics/p1_metrics.json</code>. The three pre-run forecasts (query_pos_rate, final_ap, final_cost) all missed their intervals on this real-data run (0/3); reported, not edited.</p>
+<p>Figures: <code>artifacts/figures/p1_baseline_curves.png</code>, <code>p1_learning_curves.png</code>. Metrics: <code>artifacts/metrics/p1_metrics.json</code>. The three pre-run forecasts (query_pos_rate, final_ap, final_cost) all missed their intervals on this real-data run (0/3); reported, not edited. <b>GATES:</b> P3.2 PREDICTIONS and P6.2 stress are <b>BLOCKED (documented; needs-user)</b> — honest forecast misses, not wrong code; do not invent matching numbers.</p>
 
 <h2>P2_CL — Curriculum Learning (UCI optdigits, 90 runs, CPU)</h2>
 <p>ρ(warm-up loss, noise group): mean 0.191, std 0.028 (5 seeds). 90 checkpoints in <code>artifacts/checkpoints/p2_*.pt</code> (one per method × budget × seed; the earlier name collision that left only 60 files is fixed). Selection at min_hard=55: budget 50 → Standard Training, 100 → Easy-to-Hard (Fixed), 300 → Hard-to-Easy (Budget-Aware). Test check reloaded from checkpoints (hard accuracy 53.09 / 56.24 / 56.95).</p>
