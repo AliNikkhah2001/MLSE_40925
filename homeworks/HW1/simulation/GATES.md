@@ -8,13 +8,13 @@ Notebooks: `P1_AL.ipynb` (Active Learning), `P2_CL.ipynb` (Curriculum Learning),
 | ID | Part | Verdict | Evidence |
 |----|------|---------|----------|
 | H0 | Admin: name / ID | PASS | Ali Nikkhah / 405207341 in P1/P2/P3. CASE from ID: `{'seed_base': 70299, 'fn_cost': 8, 'label_cost': 20.0, 'budget': 200, 'batch': 10, 'init_pos': 5, 'area_pcts': [50, 70, 90], 'inspect_seed': 5, 'inspect_round': 5}` (matches `p1_metrics.json`). |
-| H1 | No stubs / TODOs / blank answers | CORRECT | `rg TODO|except Exception|pass` clean; no `> …` answer placeholders left in any notebook (P1.2/1.3 visual answers are explicitly marked for the student). |
+| H1 | No stubs / TODOs / blank answers | CORRECT | `rg TODO|except Exception|pass` clean; no `> …` answer placeholders left in any notebook (P1.2/1.3 visual answers + human RANKING filled; RHO recomputed). |
 | H2 | Environment printed | CORRECT | Each notebook prints python/torch/numpy/device (was absent). |
 | P1.1 | dataset_summary | CORRECT | Real Kolektor: n_pool 1831 / val 500 (53 defects) / test 1004; P(≤1)=0.025, P(init_case)=0.186 (`p1_metrics.json` summary). |
-| P1.2 | pick_case_images + 1.2a–c | WEAK | Code correct; the three image-observation answers are left for the student (not auto-generated). Needs human. |
-| P1.3 | Visual ranking `RANKING` | BLOCKED | `RANKING` is still the unedited percentile order; printed Spearman/RHO=1.00 does not measure a human prediction. Needs human. |
+| P1.2 | pick_case_images + 1.2a–c | PASS | Code correct; 1.2a–c filled from live panels (`10309`/`12071`/`10235`) + normals (`12248`/`10370` scuff lookalikes). |
+| P1.3 | Visual ranking `RANKING` | PASS | Human order `12071` → `10309` → `10235` (bright streak → dark void → faint patch), not default DEFECT_ROWS. Recomputed Spearman `RHO=0.50` vs OOF (was 1.00 only for default order). |
 | P2.1 | extract_features + 2.1 answer | CORRECT | ResNet-18 on CPU, features (3800, 512); weights fetched from download.pytorch.org. |
-| P2.2 | df_random, full-pool, OOF, baseline plots | CORRECT | `p1_baseline_curves.png`; random AP 0.690 / cost 0.378 vs full-pool 0.764 / 0.307 (`p1_metrics.json`). |
+| P2.2 | df_random, full-pool, OOF, baseline plots | CORRECT | `p1_baseline_curves.png`; random AP 0.690 / cost 0.378 vs full-pool 0.764 / 0.307; 2.2c FP IDs `11186`/`11728`/`11442` + `RHO=0.50`. |
 | P2.3 | Audit quantities | CORRECT | OPT_THRESHOLD +5.5%, OPT_BESTROUND +8.1%, P_CHANCE_WIN 0.0% (notebook stdout; JSON audit fields 0.055 / 0.081 / 0.0). |
 | P3.1 | my_strategy + toy test (3.1/4.1) | CORRECT | k distinct positions asserted by `_check_pick`; toy probs ≈0.5. |
 | P3.2 | PREDICTIONS | WEAK | Pre-set forecasts all missed again on real data (query_pos_rate, final_ap, final_cost; 0/3 in_interval); kept and reported honestly. |
@@ -24,7 +24,7 @@ Notebooks: `P1_AL.ipynb` (Active Learning), `P2_CL.ipynb` (Curriculum Learning),
 | P5.3 | audit_predictions + distinguishing check | CORRECT | 0/3 intervals hit; directions right on the three claims. |
 | P6.2 | Stress run | WEAK | EFFECT_STRESS +0.111 [+0.077,+0.145]; forecast still missed relative to the pre-run interval; mechanism not measured by a dedicated cell. |
 | P7.1 | BEST, SAVING | CORRECT (fixed) | Was WRONG: "total cost" ignored `label_cost*n` and `VOLUME`. Now random n=90 / 9648.6, mine n=90 / 8643.6, label-all 1831 / 42755.5; saving 977.9 [618.7, 1360.4]. |
-| P7.2 | Manager memo | WEAK | Memo cell still quotes the synthetic-era totals / “synthetic-data run” disclaimer; code + JSON are real-data, but the written memo was not refreshed. Needs human edit. |
+| P7.2 | Manager memo | PASS | Memo refreshed from `p1_metrics.json` real-data BEST/SAVING/AP (ID 405207341). |
 | P8 | Bonus second strategy | CORRECT (fixed) | Was WRONG: farthest-first used `min` similarity; now `max`. Diversity ALC +0.080 [+0.064,+0.098] with fn_cost×2, budget/2. |
 | Q2.1 | P2: loss_scores, rank_groups | CORRECT (fixed) | `seed` now breaks ties (was unused). |
 | Q2.2 | P2: build_pools, stage_at, loss_budget | CORRECT (fixed) | Random pools are now nested (were independent draws); self-checks pass. loss_budget: 12 scoring units, 28 curriculum updates at budget 50. |
@@ -53,5 +53,5 @@ Notebooks: `P1_AL.ipynb` (Active Learning), `P2_CL.ipynb` (Curriculum Learning),
 - [x] Seeds + environment printed
 - [x] Real name / ID entered (Ali Nikkhah / 405207341)
 - [x] P1 re-run on real KolektorSDD2 (`using_synthetic=False`)
-- [ ] P1.2 / P1.3 visual answers (human)
-- [ ] P1 manager memo refreshed to real-data totals (human)
+- [x] P1.2 / P1.3 visual answers (human ranking set)
+- [x] P1 manager memo refreshed to real-data totals

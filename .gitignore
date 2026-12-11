@@ -5,3 +5,7 @@ __pycache__/
 node_modules/
 **/node_modules/
 package-lock.json
+
+# P1 feature/OOF caches (recomputable)
+homeworks/HW1/simulation/artifacts/checkpoints/p1_feats_resnet18.npy
+homeworks/HW1/simulation/artifacts/checkpoints/p1_oof.npy
