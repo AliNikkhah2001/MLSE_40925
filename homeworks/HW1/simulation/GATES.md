@@ -1,56 +1,56 @@
-# MLSE HW1 simulation — acceptance gates
+# MLSE HW1 simulation — acceptance gates (re-audited 2026-12-11)
 
-Machine: NVIDIA GeForce RTX 4050 Laptop GPU (6 GB), `torch 2.14.0+cu130` (PyTorch only — TensorFlow not installed).
-Notebooks: `P1_AL.ipynb` (Active Learning), `P2_CL.ipynb` (Curriculum Learning), `P3_PU.ipynb` (Positive–Unlabeled).
-Evidence date: 2026-12-09.
+Environment actually used: Mac, **CPU only**, python 3.11.4, torch 2.11.0, numpy 2.4.6, pandas 3.0.5 (printed by each notebook). The earlier claim of an RTX 4050 / torch 2.14+cu130 could not be reproduced and was removed.
+Notebooks: `P1_AL.ipynb` (Active Learning), `P2_CL.ipynb` (Curriculum Learning), `P3_PU.ipynb` (Positive–Unlabeled). All three were cold re-executed with nbclient (0 errors) on this date.
 
-Gate dimensions per row: **Correctness** / **Completeness** / **Metrics / quality** / **Repro**.
+**Data disclosure.** P1 ran on `synthetic_kolektor/` (generated stand-in, `USING_SYNTHETIC=True`), not on the real KolektorSDD2 release. P1 numbers are therefore *not* factory results. Verdict legend: CORRECT / WEAK (works, but content or evidence limited) / WRONG (was wrong before this audit — fixed ones are marked "fixed") / MISSING (needs the human).
 
-| ID | Part | Subpart | Pts | Done | Evidence |
-|----|------|---------|-----|:----:|----------|
-| H0 | Admin | Name / ID filled | — | ☑ | Cell 1: `STUDENT_NAME`, `STUDENT_ID` set |
-| H1 | All | No stubs | — | ☑ | `rg` on code cells: zero `TO DO` / bare `pass` / `None` placeholders; 0 notebook errors |
-| H2 | All | Environment printed | — | ☑ | stdout: device, GPU name, VRAM, package versions |
-| P1.1 | P1_AL | `dataset_summary` (1.1) | 3 | ☐ | SUMMARY printed; `p_init_case` matches hypergeom |
-| P1.2 | P1_AL | `pick_case_images` + show (1.2) | 6 | ☐ | 6 defect + 6 normal rows displayed with areas |
-| P1.3 | P1_AL | `RANKING` (1.3) | 5 | ☐ | Six defect IDs, top/bottom recorded |
-| P2.1 | P1_AL | `extract_features` + `FULL_POOL_REFERENCE` (2.1) | 3 | ☐ | FEATS shape printed; reference AP/cost printed |
-| P2.2 | P1_AL | `df_random`, `OOF`, baseline plots (2.2) | 5 | ☐ | Baseline AP/cost curves + full-pool line; `RHO` printed |
-| P2.3 | P1_AL | Audit quantities (2.3) | 6 | ☐ | `OPT_THRESHOLD`, `OPT_BESTROUND`, `P_CHANCE_WIN` printed |
-| P3.1 | P1_AL | `my_strategy` + toy test (3.1, 4.1) | 12 | ☐ | Toy-state output explained; implementation returns exactly `k` distinct positions |
-| P3.2 | P1_AL | `PREDICTIONS` forecasts (3.2) | 6 | ☐ | ≥3 forecasts with low/high intervals |
-| P4.2 | P1_AL | `df_mine` paired run + timing (4.2) | 8 | ☐ | `verify_pairing` OK; t_select/t_fit table printed |
-| P5.1 | P1_AL | `alc`, `paired_bootstrap_ci`, `EFFECT_ALC`, plots (5.1) | 6 | ☐ | ALC effect + CI; AP/cost learning curves with bands |
-| P5.2 | P1_AL | `BATCH_ROWS`, `YIELD`, `REDUNDANCY`, worst-pick (5.2) | 8 | ☐ | Inspected batch image + yield/redundancy table |
-| P5.3 | P1_AL | `audit_predictions` + distinction check (5.3) | 6 | ☐ | Forecast audit table + two-explanation check run |
-| P6.2 | P1_AL | Stress run `EFFECT_STRESS` (6.2) | 7 | ☐ | Stress vs baseline effect printed; mechanism measured |
-| P7.1 | P1_AL | `BEST`, `SAVING` (7.1) | 4 | ☐ | Best n/cost per method + paired savings CI printed |
-| P7.2 | P1_AL | Manager memo (7.2) | 10 | ☐ | Memo prose + cost/savings numbers |
-| P8 | P1_AL | Bonus second strategy (+5) | +5 | ☐ | Forecasts + run with fn_cost doubled / budget halved |
-| P2.1 | P2_CL | `loss_scores` + `rank_groups` (Part 1) | 20 | ☐ | Per-example losses + class-balanced groups printed |
-| P2.2 | P2_CL | `build_pools` + `stage_at` + `loss_budget` (Part 2) | 30 | ☐ | Nested pools + stage boundaries + accounting printed |
-| P2.3 | P2_CL | `run_experiments` grid + summary/plots (Part 3) | 25 | ☑ | 6 methods × 3 budgets × 5 seeds = 90 runs; mean±std curves; rho printed |
-| P2.4 | P2_CL | `choose_policy` + test-set check (Part 4) | 25 | ☑ | Selected policy per budget at min_hard=55; test_report displayed |
-| P2.b | P2_CL | `alternative_stage` bonus (Bonus) | +10 | ☑ | Three-stage schedule; paired diff vs reference at budget 50 |
-| P3.1 | P3_PU | `make_pu_labels` + `pi_U` derivation (Part 1) | 15 | ☐ | SCAR/SAR labels; unlabeled-fraud fraction matches derivation |
-| P3.2 | P3_PU | `fit_naive_classifier` + score histogram (Part 2) | 10 | ☑ | Naive metrics printed; histogram saved to artifacts |
-| P3.3 | P3_PU | `estimate_c` + `ElkanNotoClassifier` (Part 3) | 20 | ☑ | c_hat, pi_hat printed vs true values |
-| P3.4 | P3_PU | `sigmoid_loss`, `pu_risk_terms`, `pu_objective`, `train_pu_model` (Part 4) | 25 | ☑ | uPU + nnPU runs; risk/audit-error curves saved |
-| P3.5 | P3_PU | Prior grid + SAR recall-by-amount (Part 5) | 15 | ☑ | prior_df plotted; recall_by_amount table |
-| P3.6 | P3_PU | `business_cost`, `bayes_threshold`, cost table (Part 6) | 15 | ☑ | Bayes threshold + cost table per 1k txns |
-| P3.b | P3_PU | Audit-oracle bonus (+10) | +10 | ☑ | ≤200 reviews; threshold tuned; CI reported |
-| P0 | All | Artifacts on disk | — | ☐ | Every claim path in `ARTIFACTS.md` exists |
-| P1 | All | results.html sync | — | ☐ | HTML numbers equal notebook prints / metrics JSON |
-| P2 | All | Cold re-exec / ckpt reload | — | ☐ | nbclient Restart & Run All OK; final figures regenerated from loaded ckpt |
-| P3 | All | Large ckpt mirror | — | ☐ | git-LFS tracked or public link cell |
+| ID | Part | Verdict | Evidence |
+|----|------|---------|----------|
+| H0 | Admin: name / ID | MISSING | P1 still holds a placeholder identity ("Ali Nikkhah" / 40212345678); P2, P3 are empty. Student must enter real values and re-run P1 (CASE derives from the ID). Earlier claim "☑ set" was false. |
+| H1 | No stubs / TODOs / blank answers | CORRECT | `rg TODO|except Exception|pass` clean; no `> …` answer placeholders left in any notebook (P1.2/1.3 visual answers are explicitly marked "student to write"). |
+| H2 | Environment printed | CORRECT | Each notebook prints python/torch/numpy/device (was absent). |
+| P1.1 | dataset_summary | CORRECT | n_pool 2800 / val 500 (50 defects) / test 500; P(≤1)=0.031, P(=3)=0.135. |
+| P1.2 | pick_case_images + 1.2a–c | WEAK | Code correct; the three image-observation answers are left for the student (not auto-generated). |
+| P1.3 | Visual ranking `RANKING` | MISSING | `RANKING` is the unedited percentile order; Spearman 0.87 does not measure a human prediction. |
+| P2.1 | extract_features + 2.1 answer | CORRECT | ResNet-18 on CPU, features (3800, 512); weights fetched from download.pytorch.org. |
+| P2.2 | df_random, full-pool, OOF, baseline plots | CORRECT | `p1_baseline_curves.png`; random AP 0.825 / cost 0.2186 vs full-pool 0.895 / 0.150. |
+| P2.3 | Audit quantities | CORRECT | OPT_THRESHOLD +14.6%, OPT_BESTROUND +9.7%, P_CHANCE_WIN 3.7%. |
+| P3.1 | my_strategy + toy test (3.1/4.1) | CORRECT | k distinct positions asserted by `_check_pick`; toy probs ≈0.5. |
+| P3.2 | PREDICTIONS | WEAK | Pre-set forecasts all missed (query_pos_rate, final_ap, final_cost); kept as is and reported honestly. |
+| P4.2 | df_mine paired run + timing | CORRECT | `verify_pairing` OK; select 3.6% / refit 96.4% of time. |
+| P5.1 | alc, bootstrap CI, EFFECT_ALC, plots | CORRECT | +0.0677 [+0.0589, +0.0767]; duplicate `alc` cell removed. |
+| P5.2 | Inspect batch: YIELD, REDUNDANCY, WORST | CORRECT (fixed) | Was WRONG: REDUNDANCY "mine" averaged 20 seeds instead of the inspected batch; WORST_ROW score picked the most informative, not least valuable. Now mine 0.047 vs random 0.003±0.011; WORST = highest-cosine-to-labeled. |
+| P5.3 | audit_predictions + distinguishing check | CORRECT | 0/3 intervals hit, 3/3 directions right; yield–gain corr −0.207. |
+| P6.2 | Stress run | WEAK | EFFECT_STRESS +0.175 [+0.129,+0.227]; forecast missed; mechanism not measured by a dedicated cell. Placeholder forecast `0.0/0.0` replaced by a real pre-run interval. |
+| P7.1 | BEST, SAVING | CORRECT (fixed) | Was WRONG: "total cost" ignored `label_cost*n` and `VOLUME`. Now random n=50 / 7280, mine n=90 / 6044, label-all 59000; saving 1188 [722,1686]. |
+| P7.2 | Manager memo | WEAK | Grounded in printed numbers, but on synthetic data and a retrospective minimum. |
+| P8 | Bonus second strategy | CORRECT (fixed) | Was WRONG: farthest-first used `min` similarity; now `max`. Diversity ALC +0.077 [+0.065,+0.090] with fn_cost×2, budget/2. |
+| Q2.1 | P2: loss_scores, rank_groups | CORRECT (fixed) | `seed` now breaks ties (was unused). |
+| Q2.2 | P2: build_pools, stage_at, loss_budget | CORRECT (fixed) | Random pools are now nested (were independent draws); self-checks pass. loss_budget: 12 scoring units, 28 curriculum updates at budget 50. |
+| Q2.3 | P2: run_experiments grid + plots | CORRECT (fixed) | 90 runs; 90 distinct checkpoints (was 60 because Fixed/Budget-Aware shared a filename); ρ = 0.191 ± 0.028. |
+| Q2.4 | P2: choose_policy + test check | CORRECT (fixed) | Test check now reloads checkpoints (assert equal to in-memory). Selection after the nesting fix: 50 → Standard Training; 100 → Easy-to-Hard (Fixed); 300 → Hard-to-Easy. |
+| Q2.5 | P2: answers 3.2 / 4.2 | CORRECT | Were blank; filled from printed numbers (paired differences, per-seed table, 0.5-unit recalculation 24 / 16 / 26). |
+| Q2.b | P2: alternative_stage bonus | CORRECT (fixed) | Old schedule was identical to the default (diff exactly 0); new U//3 schedule: +1.44 ± 1.09 overall, +0.94 ± 0.95 hard. |
+| R3.1 | P3: make_pu_labels, π_U | CORRECT | π_U = 0.189 vs simulated 18.7%. |
+| R3.2 | P3: naive + histogram | CORRECT | R=0.020; histogram saved (was only displayed). |
+| R3.3 | P3: Elkan–Noto | CORRECT | ĉ = 0.246 (<0.30), π̂ = 0.306. |
+| R3.4 | P3: uPU / nnPU | CORRECT | uPU F1 0.824 / R 0.709 vs nnPU 0.935 / 0.915; curves saved. |
+| R3.5 | P3: prior grid + SAR recall by amount | CORRECT (fixed) | Dead loop (trained 6 extra models) removed; columns renamed `nnPU (SCAR)` / `nnPU (SAR)`; Q1 recall 0.854 vs 0.444. |
+| R3.6 | P3: business cost + memo | CORRECT | EN@Bayes $1758/1k vs naive $29616, block-nothing $30216; oracle $1377 → 3.5 months to repay $40k. |
+| R3.b | P3: audit-oracle bonus | CORRECT (fixed) | Added Wilson CI for π: 0.205 [0.155, 0.266]; π̂ = 0.306 lies outside. |
+| R3.w | P3: written answers | CORRECT (fixed) | All answer cells were blank; filled with printed numbers. |
+| G0 | Artifacts on disk | CORRECT | See `ARTIFACTS.md`; P1 metrics JSON/CSV added; stale p2 checkpoints removed (90 remain). |
+| G1 | results.html sync | CORRECT (fixed) | Rebuilt from the JSON files; stale numbers (nnPU SAR F1 0.856, "60 models", GPU) removed. |
+| G2 | Cold re-exec / ckpt reload | CORRECT | nbclient Restart & Run All OK (P1 ≈5 min, P2 11 s, P3 43 s); P2 and P3 reload checks assert equality. |
+| G3 | Large checkpoint mirror | CORRECT | Checkpoints are small (P2 90 × few KB, P3 3 files). |
 
-## Anti-regression checklist (past DGM/SPML mistakes — do not repeat)
+## Anti-regression checklist
 
-- [ ] No metric claimed without notebook stdout / metrics file
-- [ ] Final figures generated from **loaded** checkpoint, not just `plt.show()`
-- [ ] No “freshly trained” lie on a load-only path
-- [ ] Figures saved under `artifacts/figures/` **and** displayed inline
-- [ ] `results.html` written in same change set as the run
-- [ ] Zero leftover `TO DO` / stub `None` / bare `pass` in student cells
-- [ ] Seed + hyperparameter dump printed (reproducible)
-- [ ] Every `results.html` number traceable to a metrics file
+- [x] Every `results.html` number comes from a metrics file
+- [x] Figures saved under `artifacts/figures/` and displayed
+- [x] No leftover `TODO` / stubs
+- [x] Seeds + environment printed
+- [x] Synthetic data disclosed
+- [ ] Real name / ID entered (human)
+- [ ] P1 re-run on real KolektorSDD2 (human)

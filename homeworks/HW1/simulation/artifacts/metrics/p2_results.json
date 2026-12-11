@@ -104,8 +104,8 @@
     "seed":0,
     "updates":300,
     "scoring_units":0,
-    "overall":81.6993464052,
-    "hard":65.7480314961
+    "overall":81.3071895425,
+    "hard":65.3543307087
   },
   {
     "method":"Random Curriculum (Budget-Aware)",
@@ -114,7 +114,7 @@
     "updates":50,
     "scoring_units":0,
     "overall":71.8954248366,
-    "hard":58.2677165354
+    "hard":59.842519685
   },
   {
     "method":"Random Curriculum (Budget-Aware)",
@@ -122,8 +122,8 @@
     "seed":0,
     "updates":100,
     "scoring_units":0,
-    "overall":79.0849673203,
-    "hard":64.5669291339
+    "overall":78.0392156863,
+    "hard":61.811023622
   },
   {
     "method":"Random Curriculum (Budget-Aware)",
@@ -131,8 +131,8 @@
     "seed":0,
     "updates":300,
     "scoring_units":0,
-    "overall":80.6535947712,
-    "hard":64.9606299213
+    "overall":80.7843137255,
+    "hard":65.3543307087
   },
   {
     "method":"Loss-Based Easy-to-Hard (Budget-Aware)",
@@ -276,7 +276,7 @@
     "updates":50,
     "scoring_units":0,
     "overall":73.4640522876,
-    "hard":56.2992125984
+    "hard":57.4803149606
   },
   {
     "method":"Random Curriculum (Budget-Aware)",
@@ -284,8 +284,8 @@
     "seed":1,
     "updates":100,
     "scoring_units":0,
-    "overall":79.6078431373,
-    "hard":61.811023622
+    "overall":79.8692810458,
+    "hard":63.3858267717
   },
   {
     "method":"Random Curriculum (Budget-Aware)",
@@ -293,7 +293,7 @@
     "seed":1,
     "updates":300,
     "scoring_units":0,
-    "overall":80.9150326797,
+    "overall":80.7843137255,
     "hard":62.9921259843
   },
   {
@@ -437,8 +437,8 @@
     "seed":2,
     "updates":50,
     "scoring_units":0,
-    "overall":72.4183006536,
-    "hard":52.3622047244
+    "overall":70.8496732026,
+    "hard":51.1811023622
   },
   {
     "method":"Random Curriculum (Budget-Aware)",
@@ -446,8 +446,8 @@
     "seed":2,
     "updates":100,
     "scoring_units":0,
-    "overall":78.3006535948,
-    "hard":61.4173228346
+    "overall":76.862745098,
+    "hard":59.4488188976
   },
   {
     "method":"Random Curriculum (Budget-Aware)",
@@ -455,8 +455,8 @@
     "seed":2,
     "updates":300,
     "scoring_units":0,
-    "overall":80.522875817,
-    "hard":63.7795275591
+    "overall":80.2614379085,
+    "hard":63.3858267717
   },
   {
     "method":"Loss-Based Easy-to-Hard (Budget-Aware)",
@@ -600,7 +600,7 @@
     "updates":50,
     "scoring_units":0,
     "overall":73.4640522876,
-    "hard":58.2677165354
+    "hard":57.874015748
   },
   {
     "method":"Random Curriculum (Budget-Aware)",
@@ -608,8 +608,8 @@
     "seed":3,
     "updates":100,
     "scoring_units":0,
-    "overall":77.908496732,
-    "hard":59.842519685
+    "overall":78.431372549,
+    "hard":59.4488188976
   },
   {
     "method":"Random Curriculum (Budget-Aware)",
@@ -617,8 +617,8 @@
     "seed":3,
     "updates":300,
     "scoring_units":0,
-    "overall":80.9150326797,
-    "hard":64.5669291339
+    "overall":81.1764705882,
+    "hard":63.7795275591
   },
   {
     "method":"Loss-Based Easy-to-Hard (Budget-Aware)",
@@ -761,8 +761,8 @@
     "seed":4,
     "updates":50,
     "scoring_units":0,
-    "overall":70.9803921569,
-    "hard":53.1496062992
+    "overall":70.0653594771,
+    "hard":53.5433070866
   },
   {
     "method":"Random Curriculum (Budget-Aware)",
@@ -770,8 +770,8 @@
     "seed":4,
     "updates":100,
     "scoring_units":0,
-    "overall":77.385620915,
-    "hard":61.0236220472
+    "overall":77.2549019608,
+    "hard":60.6299212598
   },
   {
     "method":"Random Curriculum (Budget-Aware)",
@@ -779,8 +779,8 @@
     "seed":4,
     "updates":300,
     "scoring_units":0,
-    "overall":80.6535947712,
-    "hard":62.2047244094
+    "overall":80.2614379085,
+    "hard":61.4173228346
   },
   {
     "method":"Loss-Based Easy-to-Hard (Budget-Aware)",

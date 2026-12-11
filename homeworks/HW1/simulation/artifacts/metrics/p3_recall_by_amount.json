@@ -2,25 +2,25 @@
   {
     "quartile":"Q1",
     "n_fraud":315,
-    "nnPU_SCAR_recall":0.8761904762,
-    "nnPU_SAR_recall":0.4793650794
+    "nnPU (SCAR)":0.853968254,
+    "nnPU (SAR)":0.4444444444
   },
   {
     "quartile":"Q2",
     "n_fraud":315,
-    "nnPU_SCAR_recall":0.9301587302,
-    "nnPU_SAR_recall":0.8952380952
+    "nnPU (SCAR)":0.9333333333,
+    "nnPU (SAR)":0.8698412698
   },
   {
     "quartile":"Q3",
     "n_fraud":315,
-    "nnPU_SCAR_recall":0.9174603175,
-    "nnPU_SAR_recall":0.9555555556
+    "nnPU (SCAR)":0.9111111111,
+    "nnPU (SAR)":0.9492063492
   },
   {
     "quartile":"Q4",
     "n_fraud":315,
-    "nnPU_SCAR_recall":0.9365079365,
-    "nnPU_SAR_recall":0.9968253968
+    "nnPU (SCAR)":0.9619047619,
+    "nnPU (SAR)":0.9904761905
   }
 ]

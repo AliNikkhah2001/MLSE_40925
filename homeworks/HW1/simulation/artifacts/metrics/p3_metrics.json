@@ -6,6 +6,12 @@
   "bayes_threshold": 0.1111111111111111,
   "en_sar_c_hat": 0.3900291240013044,
   "en_sar_pi_hat": 0.1934470924272508,
+  "audit_pi_reviewed": 0.205,
+  "audit_best_threshold": 0.32,
+  "audit_pi_wilson95": [
+    0.15486094831106376,
+    0.26625819518074556
+  ],
   "results": {
     "oracle (fully labeled)": {
       "precision": 0.9780844155844156,
@@ -29,18 +35,18 @@
       "flag_rate": 0.2184
     },
     "uPU (true prior)": {
-      "precision": 0.9785177228786252,
-      "recall": 0.7235901509134234,
-      "f1": 0.8319634703196347,
-      "auc": 0.9828670089655469,
-      "flag_rate": 0.1862
+      "precision": 0.9834801762114538,
+      "recall": 0.7092930897537728,
+      "f1": 0.8241808952468851,
+      "auc": 0.9823693358633131,
+      "flag_rate": 0.1816
     },
     "nnPU (true prior)": {
-      "precision": 0.9656328583403185,
+      "precision": 0.9552238805970149,
       "recall": 0.9150119142176331,
-      "f1": 0.9396411092985318,
-      "auc": 0.9935164490089957,
-      "flag_rate": 0.2386
+      "f1": 0.9346855983772819,
+      "auc": 0.9934389529841171,
+      "flag_rate": 0.2412
     },
     "Elkan-Noto (SAR)": {
       "precision": 0.9618768328445748,
@@ -50,11 +56,11 @@
       "flag_rate": 0.1364
     },
     "nnPU (SAR)": {
-      "precision": 0.8820556023588879,
-      "recall": 0.8316123907863384,
-      "f1": 0.8560915780866721,
-      "auc": 0.9719109819086059,
-      "flag_rate": 0.2374
+      "precision": 0.8774635818337618,
+      "recall": 0.8133439237490071,
+      "f1": 0.8441879637262985,
+      "auc": 0.9686062541627575,
+      "flag_rate": 0.2334
     },
     "Elkan-Noto @ Bayes threshold": {
       "precision": 0.7307466196355086,
@@ -62,6 +68,40 @@
       "f1": 0.8398648648648649,
       "auc": 0.9890855872468295,
       "flag_rate": 0.3402
+    },
+    "block nothing": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "auc": NaN,
+      "flag_rate": 0.0
+    },
+    "block everything": {
+      "precision": 0.2518,
+      "recall": 1.0,
+      "f1": 0.4023006870107046,
+      "auc": NaN,
+      "flag_rate": 1.0
+    },
+    "Elkan-Noto @ audit-tuned threshold": {
+      "precision": 0.9103174603174603,
+      "recall": 0.9110405083399523,
+      "f1": 0.9106788408098452,
+      "auc": 0.9890855872468295,
+      "flag_rate": 0.252
     }
+  },
+  "cost_per_1k": {
+    "oracle (fully labeled)": 1377.0,
+    "naive (U = negative)": 29616.0,
+    "Elkan-Noto": 5412.0,
+    "uPU (true prior)": 8829.0,
+    "nnPU (true prior)": 2730.0,
+    "Elkan-Noto (SAR)": 14550.0,
+    "nnPU (SAR)": 6069.0,
+    "Elkan-Noto @ Bayes threshold": 1758.0,
+    "block nothing": 30216.0,
+    "block everything": 11223.0,
+    "Elkan-Noto @ audit-tuned threshold": 3027.0
   }
 }
