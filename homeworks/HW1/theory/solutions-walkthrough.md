@@ -2,1189 +2,1239 @@
 
 *Fall 1405 (2026)*
 
-This walkthrough is for the MLSE theory homework on **opportunity review** (Part I) and **analysis** (Part II). I write like I'm slightly behind in the course: restate each question, do a tiny numeric warm-up, then derive the answer with *why* notes, corner cases, and a boxed takeaway. Open the official PDF side by side: every assumption below is the one the problem lets us make.
+This walkthrough covers the eleven theory problems of MLSE Homework 1 (online experiments, data validation, selection bias, scaling laws, label quality, display bias, data leakage, versioning, data-warehouse reporting, availability and OLAP). I write like I'm slightly behind in the course: restate each question, do a tiny numeric warm-up, then derive the answer with *why* notes, corner cases, and a boxed takeaway. Open the official PDF side by side: every number below is recomputed from the handout's tables.
 
 
 ---
 
-## Problem 1. New ranking model rollout (17)
+## Problem 1. Launching a new ranking model (17)
 
-A travel site tested a new hotel-ranking model. Offline replay on held-out data (not used in training) raised ROC AUC from $0.80$ to $0.84$. In an online experiment, each of $200{,}000$ visitors is randomized to group $A$, $B$, or $C$ ($100{,}000$ / $100{,}000$ / $100{,}000$). Everyone sees the same prices and hotel availability; only ranking latency and model differ. Group $A$ uses the production model with normal latency. Group $B$ keeps the production model but adds the same extra latency applied to $C$. Group $C$ runs the new model with that extra latency. North-star online metric: booking conversion = (guests who completed a booking in their arm) / (guests in that arm).
+A booking site tests a new hotel-ranking model to raise completed reservations. On past visits not used for training, ROC AUC for click prediction went from $0.80$ to $0.84$: the new model ranks clicked hotels above unclicked ones better. In the online experiment each visitor is randomly assigned to one group and can complete at most one reservation. Prices, hotel availability and page layout are identical and users do not affect each other. The new model answers more slowly, so the site added delay to group $B$ to make the waiting time per request type equal in $B$ and $C$. Completion rate = share of the group's visitors who completed a reservation. Group $A$: current model, normal delay, $100{,}000$ visitors, $5{,}000$ reservations. Group $B$: current model with the same delay as $C$, $100{,}000$ visitors, $4{,}800$ reservations. Group $C$: new model, same delay as $B$, $100{,}000$ visitors, $4{,}950$ reservations.
 
 
-### (a) Booking rates and paired differences
+### (a) Completion rates and what each gap measures
 
 
-**Question.** Compute the booking rate in each arm. Write $B-A$, $C-B$, and $C-A$ in percentage points (pp). Say which arm change each difference measures. With the active delay in place, decide whether to roll out the new model and discuss experimental ambiguity and product impact.
+**Question.** Compute each group's completion rate. Write $B-A$, $C-B$ and $C-A$ in percentage points and say what each difference measures. Decide about a general release of the new model with its current delay; explain qualitatively how the experiment's uncertainty and the largest drop the product can tolerate enter your decision. (5.5 pts)
 
 
-*What is being asked.* I am not being asked for offline AUC again — I need the three online booking rates from completed bookings divided by arm size, then compare arms in pp and tie each gap to what actually changed between those arms.
+*What is being asked.* I need three rates, three differences, a label saying which single factor each difference isolates, and then a launch decision that is honest about noise. The numbers are tiny differences between big counts, so I must check how big sampling noise is before trusting any sign.
 
-**Notation hint.** $A,B,C$ experiment arms; $\widehat r_g$ booking rate; “pp” = percentage points (absolute percent differences).
+**Notation hint.** $A,B,C$ experiment groups; $\widehat p_g$ completion rate; $\mathrm{SE}$ standard error; pp = percentage points.
 
-*Watch the notation.* Do not confuse offline ROC AUC with booking rate. $C-B$ is model at matched delay; $B-A$ is delay only.
+*Watch the notation.* $B-A$ is delay only, $C-B$ is the model at equal delay, $C-A$ mixes both. Offline AUC is not a completion rate.
 
-**In words.** In words: turn booking counts into three percents, subtract in pp, and decide rollout based on online business impact with delay still on.
+**In words.** In words: three rates, three differences with their meaning, intervals to see which gaps are real, and a decision made at the current delay.
 
-**Warm-up.** Warm-up: if $5{,}000$ bookings out of $100{,}000$ visitors, the rate is $5{,}000/100{,}000=5\%$. Percentage points subtract percents: $5.0\%-4.8\%=0.2$ pp, not a $4\%$ relative change.
+**Warm-up.** Warm-up: $5{,}000$ completions out of $100{,}000$ visitors is $5.00\%$. If another group has $4{,}800$, the gap is $0.20$ percentage points (pp), which is a $4\%$ *relative* drop. Percentage points subtract rates; relative change divides by the base.
 
-**Step 1.** Booking rate in arm $g$ is $\widehat r_g=\dfrac{\#\text{bookings in }g}{\#\text{visitors in }g}$. Here $\widehat r_A=5{,}000/100{,}000=5.0\%$, $\widehat r_B=4{,}800/100{,}000=4.8\%$, $\widehat r_C=4{,}950/100{,}000=4.95\%$.
+**Step 1.** Rate of group $g$ is $\widehat r_g=\text{completions}_g/\text{visitors}_g$. So $\widehat r_A=5{,}000/100{,}000=5.00\%$, $\widehat r_B=4{,}800/100{,}000=4.80\%$, $\widehat r_C=4{,}950/100{,}000=4.95\%$.
 
 
-*The table counts bookings and visitors in each arm — rate is a proportion, not the offline ranking score.*
+*Randomisation gives equal-size groups, so the raw proportion is an unbiased estimate of each group's true rate.*
 
-**Step 2.** Paired differences in pp: $B-A=4.8-5.0=-0.2$ pp (production vs.\ production plus latency); $C-B=4.95-4.8=+0.15$ pp (new model vs.\ latency-matched production); $C-A=4.95-5.0=-0.05$ pp (new model with latency vs.\ baseline production).
+**Step 2.** Differences: $B-A=-0.20$ pp. Both use the *current* model; only the delay differs, so this is the pure cost of waiting (a $-4.0\%$ relative drop). $C-B=+0.15$ pp. Both have the *same* delay; only the model differs, so this is the pure effect of the new ranking at slow speed ($+3.1\%$ relative). $C-A=-0.05$ pp. $C$ is the new model *with* its delay and $A$ is today's product, so this is the net outcome of shipping as is.
 
 
-*Each difference isolates one change: $B-A$ is delay only on the old model; $C-B$ is model swap at equal latency; $C-A$ stacks model gain and delay hurt.*
+*Check the bookkeeping: $(C-B)+(B-A)=0.15-0.20=-0.05=C-A$. Group $B$ exists precisely so that $C-A$ can be split into a model part and a delay part.*
 
-**Step 3.** With current extra latency on $C$ and $B$, I would not full-roll the new model yet: $C$ still trails $A$ by $0.05$ pp overall, and $C-B=+0.15$ pp shows ranking helped but latency tax is material. Offline AUC $\uparrow$ does not license launch without an online win on the business metric.
+**Step 3.** Noise. For one group $\mathrm{SE}=\sqrt{p(1-p)/n}=\sqrt{0.05\cdot0.95/10^5}\approx0.069$ pp; for a difference of two independent groups $\mathrm{SE}\approx0.097$ pp, so a $95\%$ interval is about $\pm0.19$ pp. Then $B-A=-0.20$ has interval $[-0.39,-0.01]$ ($z\approx-2.07$), $C-B=+0.15$ has $[-0.04,+0.34]$ ($z\approx1.56$), and $C-A=-0.05$ has $[-0.24,+0.14]$ ($z\approx-0.51$).
 
 
-*Holding delay fixed is necessary to read $C-B$ as model quality; ignoring delay would confound ranking with UX friction.*
+*A gap of $0.05$--$0.2$ pp is the same size as the noise here, so none of these signs is firmly established except that delay probably hurts. The mistake would be to read $-0.05$ as a loss or $+0.15$ as a win.*
 
-**Step 4.** Ambiguity: one split gives a point estimate, not a confidence interval — a few pp moves are routine noise at $10^5$ users unless tested. Multiple comparisons across three arms inflate false-discovery risk. Product owners may weigh revenue per booking, tail latency, and segment lift beyond this aggregate table.
+**Step 4.** Decision. Suppose the product can tolerate a drop of at most $\delta$ in completion rate (say $0.10$ pp). The interval for $C-A$ reaches $-0.24$ pp, so the data cannot rule out a loss bigger than $\delta$, and it cannot show a gain either. I would not release the new model at its current delay. The cheapest route to a win is to cut its latency, because delay costs about $0.20$ pp and the ranking is worth about $0.15$ pp. Otherwise run longer: detecting $0.15$ pp with $80\%$ power needs about $3.3\times10^5$ visitors per group, i.e. roughly three times this test.
 
 
-*A cautious rollout still needs guardrail stats, not just directional arrows on a single week.*
+*Uncertainty says how far the real effect could be from the estimate; the tolerable drop says how much of that range I can accept. A decision needs both: a small point estimate with a wide interval is not a green light.*
 
-**Corner case.** If $B$ and $C$ had identical latency but $C$ still lost to $A$, I could blame model harm directly; here latency is deliberately woven in, so “launch” is not free even when offline AUC rose.
+**Corner case.** If $B$ and $C$ had equal delay *and* equal model we would expect $0$ pp, so the spread among three groups of $10^5$ shows what noise alone looks like (about $\pm0.2$ pp). Also the additive reading assumes delay and ranking act independently; if they interact, $C-B$ describes the effect only at this slow speed.
 
-**Putting it together.** Rates: $A=5.0\%$, $B=4.8\%$, $C=4.95\%$; gaps $B-A=-0.2$ pp, $C-B=+0.15$ pp, $C-A=-0.05$ pp. Recommendation with active delay: cautious — optimize latency or re-run at matched speed before full rollout.
+**Putting it together.** Rates $5.00\%$, $4.80\%$, $4.95\%$. $B-A=-0.20$ pp (delay only), $C-B=+0.15$ pp (new ranking at equal delay), $C-A=-0.05$ pp (ship-as-is). $95\%$ intervals: $[-0.39,-0.01]$, $[-0.04,+0.34]$, $[-0.24,+0.14]$. Do not release at the current delay; reduce latency or extend the test.
 
 
-### (b) Latency vs conversion and what to log
+### (b) Is it latency, or does AUC just not translate?
 
 
-**Question.** A teammate blames conversion for waiting time. Which table comparison isolates delay? What events should be logged end-to-end and which arms compared? How much does offline AUC help choose the online experiment?
+**Question.** One team member blames the drop in completion rate on waiting time. Another says better click prediction does not necessarily raise completions proportionally. Which comparison in the table examines the role of delay? To examine the second explanation, which events do you record along the path from click to completed reservation, and which groups do you compare? What does AUC on past data contribute to choosing the model for the experiment on real users? (6 pts)
 
 
-*What is being asked.* I need to separate “slow UI hurts bookings” from “better ranking helps bookings,” then design logging so I can rebuild funnels and compare apples-to-apples arms.
+*What is being asked.* Two explanations for the same table, and each needs the comparison that changes only one thing. Then I must say what to log so I can see *where* in the funnel an effect appears, and what offline AUC can and cannot say.
 
-**Notation hint.** $B$ vs $A$ latency contrast; $C$ vs $B$ model contrast.
+**Notation hint.** AUC (offline click ranking) versus completion (online business outcome).
 
-*Watch the notation.* Logging must timestamp exposure before outcomes.
+*Watch the notation.* A higher AUC does not mean more reservations; the delay and the funnel steps are separate mechanisms.
 
-**In words.** In words: split delay harm from ranking lift and record funnels so causal reads are possible.
+**In words.** In words: separate delay from model with $B$ versus $A$ and $C$ versus $B$, and log the funnel to see where the AUC gain disappears.
 
-**Warm-up.** Warm-up: if every arm were equally fast, only model weights differ; here $B$ is artificially slowed production, so $B$ vs $A$ is a pure latency experiment on the same ranker.
+**Warm-up.** Warm-up: a model may rank clicked hotels higher (AUC up) simply because it moves attractive-looking hotels to the top. People click more, but click-to-booking conversion can stay the same if the extra clicks are curiosity, not intent. Completions per visitor then barely move.
 
-**Step 1.** Latency isolation uses $B$ vs $A$: same production model, added delay on $B$. Model isolation at matched delay uses $C$ vs $B$.
+**Step 1.** Delay: compare $B$ with $A$. Same model, same page; only waiting time differs. $B-A=-0.20$ pp. Comparing $C$ with $A$ would mix delay and ranking.
 
 
-*$C$ vs $A$ mixes both effects — fine as a net product read, wrong for blaming only the ranker.*
+*Only a contrast that changes one factor can be blamed on that factor.*
 
-**Step 2.** Better overall ranking prediction does not automatically lift booking rate once users wait — $B-A=-0.2$ pp shows delay alone can move the north star. So blaming “conversion” without fixing latency stacks two levers.
+**Step 2.** Second explanation (AUC gain does not become completions): compare $C$ with $B$, equal delay, different model. Log per visitor with group id and timestamps: list impression (hotels shown with positions) $\to$ click $\to$ hotel-page view and dwell time $\to$ date/room selection $\to$ checkout start $\to$ payment attempt $\to$ completion or abandonment. From these compute per group clicks per visitor, click-through rate, click-to-completion conversion, completions per visitor, and the rank position of the hotel that was finally booked.
 
 
-*Offline AUC measures ranking quality on fixed impressions; online conversion includes search abandonment driven by delay.*
+*If $C$ beats $B$ on clicks but not on click-to-completion, the AUC gain moved clicks without moving bookings. If the funnel is flat early on in $B$ versus $A$ (more drop before the first click), delay is hurting earlier than the checkout stage.*
 
-**Step 3.** Log per visitor (or session): arm id, experiment exposure timestamp, rank request start/end, server and client latency percentiles, impression list, click/hold/booking funnel events, and completion within the arm’s cookie window. Compare $B$ vs $A$ on time-to-first-action and booking; compare $C$ vs $B$ on ranking-driven clicks holding delay distribution similar.
+**Step 3.** Offline AUC on past data is a cheap, risk-free filter: it says which candidate models deserve a slot in an online test. It cannot sign off a launch because (i) it is measured on clicks of hotels the *old* ranker chose to show (selection and position bias), (ii) the target is a click, not a completed reservation, (iii) AUC averages over all pairs, not the top of the list users actually see, and (iv) it knows nothing about latency.
 
 
-*Without timestamps aligned to exposure, I cannot attribute a booking to the ranking path that produced the impression.*
+*The four reasons are exactly the gaps between the offline metric and the online business metric; each one is a way a $+0.04$ AUC can turn into $+0.15$ pp or less.*
 
-**Step 4.** Offline AUC on historical logs is a screen for which model enters the online test — it is weak alone because of position bias, support shift, and missing latency. Use it to shortlist, not to sign off launch.
+**Corner case.** The two explanations are not exclusive: $B-A<0$ and $C-B$ small can both hold. Also a funnel with a long cookie window can double-count a returning visitor; use a fixed attribution window per group.
 
+**Putting it together.** Latency $\Rightarrow$ $B$ vs $A$. AUC-versus-completion $\Rightarrow$ $C$ vs $B$, with the full click-to-completion funnel logged per group. Offline AUC only shortlists candidates; it does not decide launch.
 
-*The problem statement already moved from $0.80\to0.84$ offline; the online table is where the business signs off.*
 
-**Corner case.** If $C$ matched $A$ latency in production, I would rerun this analysis — the homework forces extra delay on $B$ and $C$, so logging must capture queue depth, not just model scores.
+### (c) What if the new model were as fast as group $A$?
 
-**Putting it together.** Use $B-A$ for latency; $C-B$ for model at matched delay. Log full funnel plus latency. Treat offline AUC as pre-filter only.
 
+**Question.** Suppose the team brings the new model's response time down to that of group $A$ without changing the hotel order. To decide about releasing this version, specify the visitor experience in each group of a fresh experiment. Which difference in the table says something about the fresh experiment's result? Why might the size of the ranking effect change with less delay? (5.5 pts)
 
-### (c) Counterfactual: new model as fast as group $A$
 
+*What is being asked.* A new experiment where latency is no longer a confound. I have to define the groups and then ask which old number predicts the new one, and why that prediction could be off.
 
-**Question.** Suppose engineering speeds the new model to group-$A$ latency without changing result order. Redesign the experiment (arms and sizes). Which headline difference becomes meaningful? Why is ranking uplift harder to measure with less latency change?
+**Notation hint.** $A'$ current model, normal delay; $C'$ new model with the same normal delay.
 
+*Watch the notation.* Fresh randomisation, not reuse of $A,B,C$; the gain may differ without the delay.
 
-*What is being asked.* I am imagining a clean A/B: fast production vs fast new model, so the estimand is model effect without the engineered delay confounder.
+**In words.** In words: compare current and new model at the same normal speed, using $C-B$ only as a planning guess.
 
-**Notation hint.** $C'$ fast new model arm.
+**Warm-up.** Warm-up: if both groups of the new experiment have the same normal speed, any gap in completions must come from the ranking alone; that is what $C-B$ already tried to isolate, but at slow speed.
 
-*Watch the notation.* Power drops when effect size shrinks.
+**Step 1.** Fresh groups: $A'$ = current model with normal delay; $C'$ = new model with the same normal delay (random assignment, same prices and availability). The extra slow group $B$ is not needed any more because nobody is delayed.
 
-**In words.** In words: redesign removes the slow-production arm if only ship decision matters.
 
-**Warm-up.** Warm-up: shrink latency on $C$ toward $A$ and drop the artificial slow arm $B$ if the product question is only “ship new ranker?”
+*The decision is about the version we would ship: new model at normal speed versus today's product.*
 
-**Step 1.** New design: randomize visitors $50/50$ between $A$ (production, current latency) and $C'$ (new model, latency engineered to match $A$). Optionally keep a small $B$ holdout only if latency SLAs are still in doubt.
+**Step 2.** The table difference that speaks to this is $C-B=+0.15$ pp, because it is also "new ranking versus old ranking at equal delay". If effects add up, the fresh result $C'-A'$ should be close to $+0.15$ pp. The differences $B-A$ (delay) and $C-A$ (delay plus model) no longer apply, since the delay is gone.
 
 
-*Removing the slow-production arm simplifies the story if leadership only needs ship/no-ship.*
+*$C-B$ held latency fixed; the fresh experiment also holds it fixed (at a better value).*
 
-**Step 2.** The headline contrast becomes $C'-A$: new vs old at matched speed — analogous to the old $C-B$ piece but without paying the $B$ latency tax in the same run.
+**Step 3.** Why the effect may differ: (i) interaction. At high delay many visitors leave before they see the ranked list, so ranking quality can only help the patient ones; with normal delay more visitors reach the list, and the ranking effect may grow. (ii) The base rate differs ($4.80\%$ in $B$ versus $5.00\%$ in $A$), so the same relative lift is a different number of pp. (iii) The estimate $+0.15\pm0.19$ pp itself is noisy, so the fresh result may differ by chance.
 
 
-*Under the homework’s hypothetic, $C-A$ would shrink toward the true ranking lift if delay on $C$ were removed.*
+*Assuming additivity is a simplification; user impatience changes who is exposed to the ranker.*
 
-**Step 3.** With little latency spread across arms, booking-rate differences shrink toward statistical noise; detecting a $0.1$–$0.2$ pp lift needs more users or longer run than when delay creates a large negative lever on $B$.
+**Corner case.** If the ranking effect only exists for patient users, the fresh effect could be larger than $0.15$ pp; if it relies on slow users who linger on result pages, it could be smaller. The sign of the change cannot be decided from the table; only the fresh experiment can.
 
-
-*Smaller effect size $\Rightarrow$ larger sample for power — ranking-only uplifts are often subtle compared with multi-second slowdowns.*
-
-**Corner case.** If order is truly unchanged while latency drops, conversion should move along the latency gradient ($C$ toward $A$), not reveal a new ranking story — that’s why the thought experiment matters.
-
-**Putting it together.** Two-arm fast test: primary estimand $C'-A$. Less latency contrast $\Rightarrow$ need bigger $N$ or richer metrics to see ranking wins.
+**Putting it together.** Fresh experiment: $A'$ current model and $C'$ new model, both at normal delay. Use $C-B=+0.15$ pp as the prior estimate of the effect; it may shift because delay and ranking can interact and the estimate is noisy.
 
 
 ---
 
-## Problem 2. Post-deployment quality (parcel processing) (17)
+## Problem 2. Checking quality after deploying a model (17)
 
-A parcel system may flag shipments delayed more than one day. One model input is processing time at the sort center, interpreted in hours. After a deploy at one center, stored processing times jump from $\approx0.5$–$3.0$ to $0.5$–$30$, and the flag share at that center rises from $4\%$ to $18\%$; other centers look stable. Labels arrive about a week later. Engineers wonder whether the center started reporting minutes as hours, or congestion truly increased. Same-day independent samples of parcel entry/exit times exist, keyed to model inputs. A fallback model uses three tested features and ignores processing duration.
+A postal system flags parcels that may arrive more than one day late. One model input is the processing time of the parcel at the distribution centre, which the model reads as hours. Right after an update of the sender system at one centre, the median of the numbers that centre sends goes from $0.5$ to $30$. The share of flagged parcels at that centre also rises from $4\%$ to $18\%$; other centres show no change. Seven days later it becomes known whether each parcel really arrived more than a day late. Engineers consider two hypotheses: the centre now sends minutes instead of hours (unit change), or real congestion (processing really took long). Entry and exit times of a sample of parcels before and after the update can be obtained the same day from independent records. A fallback system, tested independently and joined to the model input by parcel ID, raises alerts without using processing time.
 
 
-### (a) CRISP-ML(Q) test for the unit hypothesis
+### (a) Same-day test of the model input
 
 
-**Question.** In CRISP-ML(Q), design a same-day independent test comparing raw model input to ground-truth duration. How big is the gap between the two measurement stories? What would reject “unit change” vs “real congestion”? What do rising false alarms imply, and what labels are needed to score alerts fairly?
+**Question.** In the CRISP-ML(Q) framework, design a test with independent data that can check the model input the same day. How large a difference between the two measurements is acceptable? What result favours a unit change and what result favours congestion? What do you conclude from the rise in the alert share, and what data do you need to evaluate the alerts correctly? (6 pts)
 
 
-*What is being asked.* I need a check that does not wait a week for labels — compare two independent ways to measure the same elapsed time on the same parcels.
+*What is being asked.* I cannot wait seven days for labels, so I need a check of the *input* against an independent measurement of the same quantity. I must say how close counts as matching and what pattern separates minutes-as-hours from real delay.
 
-**Notation hint.** $x$ model input duration; $T$ ground truth; ratio $r=x/T$.
+**Notation hint.** $x$ model input duration; $T$ measured truth for the same scan; ratio $r=x/T$.
 
-*Watch the notation.* Unit bugs often look like ~$\times60$ scale.
+*Watch the notation.* Tolerance comes from healthy data. A ratio near $60$ is a unit change, not congestion.
 
-**In words.** In words: same-day join test decides measurement vs operations.
+**In words.** In words: join the model input to an independent measurement of the same scan and look at the ratio.
 
-**Warm-up.** Warm-up: if $40$ minutes is stored as $40$ “hours,” the ratio to truth is $\approx60\times$; if congestion doubled, I might see $2\times$, not $10\times$.
+**Warm-up.** Warm-up: a parcel that truly spent $30$ minutes should give $x=0.5$ hours. If the sender writes the raw minutes, the model receives $x=30$, exactly $60$ times too big. Real congestion would instead give a parcel that truly spent $30$ hours, and $x=30$ would be right.
 
-**Step 1.** Business understanding / data understanding: define duration $T$ as wall-clock processing from inbound scan to outbound scan. Model field $x$ is whatever the center feeds the model.
+**Step 1.** Data understanding / validation stage of CRISP-ML(Q): take a random sample of parcels from this centre before and after the update (and a control sample from an unchanged centre). From the independent entry and exit scans compute $T_{\mathrm{ref}}=t_{\text{exit}}-t_{\text{entry}}$ in hours. Join to the model input $x$ by parcel ID and compute $r=x/T_{\mathrm{ref}}$ (or $\log x-\log T_{\mathrm{ref}}$).
 
 
-*CRISP-ML(Q) wants the metric tied to a decision — here whether $x$ is trustworthy.*
+*Same quantity, two measurement paths; any disagreement is a data problem, not a model problem.*
 
-**Step 2.** Same day, join parcels on id. Compute $r=x/T$ (or $\log x-\log T$). Unit bug $\Rightarrow$ $r$ clusters near $60$ (minutes$\to$hours) or $1/60$ (hours$\to$minutes); congestion $\Rightarrow$ $T$ shifts modestly, $r\approx1$ with higher $T$ variance, not a fixed scale factor.
+**Step 2.** Acceptable difference: take it from the pre-update sample (and the control centre) where $x$ is known to be fine. If $95\%$ of those ratios fall in about $[0.8,1.25]$, treat $|\log r|\lesssim0.2$ as agreement. A single post-update median far outside that band, for example $\operatorname{median}(r)=60$, is not noise.
 
 
-*A multiplicative scale error is the signature of unit swap; operational slowdown spreads $T$ without constant ratio.*
+*The tolerance has to be learned from the same pipeline when it was healthy; scanners have clock error and rounding.*
 
-**Step 3.** Reject unit change if $r$ is tight around $60$ on flagged records; reject pure congestion if $T$ itself is normal while $x$ spikes. Both can coexist but the homework steers us to test unit first because of the magnitude band jump to $30$.
+**Step 3.** Unit change: $T_{\mathrm{ref}}$ stays near its old values (median about $0.5$ h $=30$ min), but $x$ is about $60\,T_{\mathrm{ref}}$ for essentially every parcel. This matches the data exactly: $30/0.5=60$. Congestion: $x$ tracks $T_{\mathrm{ref}}$ ($r\approx1$) and $T_{\mathrm{ref}}$ itself has moved up to a median around $30$ h. A mixture (some scanners converted) shows two clusters of $r$, near $1$ and near $60$.
 
 
-*$30$ “hours” in the feature with sane physical exits would be absurd for one-day SLA context.*
+*A constant factor of exactly $60$ is the fingerprint of minutes versus hours; a $60\times$ jump in true processing time overnight would be physically extreme.*
 
-**Step 4.** Rising false alarms without more true delays means precision collapsed — track alert precision/recall once week-old labels land, stratified by center and feature version. Need ground-truth delay label per parcel and whether the alert fired.
+**Step 4.** Alert share ($4\%\to18\%$): it cannot distinguish the hypotheses. With inflated $x$ the model sees "very slow centre" and flags many parcels that are fine (false alarms); under real congestion more parcels truly are late. To score alerts I need the true outcome (more than one day late or not) for *all* parcels of this centre, flagged and unflagged, before and after the update, plus the fallback's alerts, so that precision, recall and false-alarm rate can be computed once the seven days are over.
 
 
-*You cannot tune thresholds on unlabeled alarms during the incident week.*
+*Looking only at flagged parcels would give precision but never recall, and it would depend on the very input we distrust.*
 
-**Corner case.** If only a subset of scanners changed units, $r$ might be bimodal — still fits “unit” more than uniform congestion.
+**Corner case.** Median can hide a mixture; also check the per-parcel $r$ distribution. If the independent scans sit in a different time zone or have a systematic offset, compare durations, not timestamps. If $T_{\mathrm{ref}}$ were also $\approx30$ h and $x\approx30$, congestion (or a different problem) is real and no input fix is warranted.
 
-**Putting it together.** Same-day ratio test on joined parcels; constant $\sim60\times$ favors unit bug; label precision after 7 days audits alerts.
+**Putting it together.** Independent-scan test on the same parcels: $r=x/T_{\mathrm{ref}}$, tolerance learned from healthy data. $r\approx60$ (tight) $\Rightarrow$ unit change; $r\approx1$ with larger $T_{\mathrm{ref}}$ $\Rightarrow$ congestion. The $4\%\to18\%$ flag share is ambiguous; evaluating alerts needs labels for all parcels of the centre.
 
 
-### (b) Mitigations before labels arrive
+### (b) What to do until the outcome is known
 
 
-**Question.** Under “unit change” and under “real congestion,” what do you do until labels exist? If you patch input, how do you know the patch worked? What evidence might force retraining anyway?
+**Question.** In each of the two cases, "unit change" and "real congestion", what do you do with the model input and the alert system until the real outcome is known? If you correct the input, how do you measure the success of the correction? In each case, what evidence could justify retraining? (5.5 pts)
 
 
-*What is being asked.* Two different root causes share symptoms (more flags) but need different playbooks — I should list actions and validation for each.
+*What is being asked.* Two playbooks for the same symptom. For each I should say what happens to the input, to the alerts, how I know the fix worked, and when I would retrain.
 
-**Notation hint.** Fallback ignores duration feature.
+**Notation hint.** Playbook = rule set for what to do while the outcome is unknown.
 
-*Watch the notation.* Do not retrain on dirty units first.
+*Watch the notation.* Do not retrain on suspect inputs; decide success and retrain conditions in advance.
 
-**In words.** In words: patch measurement before burning a training cycle.
+**In words.** In words: two safe actions while we wait, each with a success criterion and a trigger for retraining.
 
-**Warm-up.** Warm-up: if I divide $x$ by $60$ and flags drop to baseline instantly, unit hypothesis wins without waiting.
+**Warm-up.** Warm-up: if dividing $x$ by $60$ brings the median back to $0.5$ and the flag share back to about $4\%$, the input was the problem. If dividing makes $x$ look absurdly small compared with the independent timing, the input was right.
 
-**Step 1.** Unit path: freeze model version if safe, hotfix feature transform ($x/60$ if minutes were coded as hours), backfill bad rows, compare flag rate to pre-deploy baseline same hour-of-week.
+**Step 1.** Unit change. Input: convert at the boundary ($x\leftarrow x/60$ for that sender, versioned and logged), reprocess the affected window and re-score. Alerts: mark alerts generated from the corrupted input as unreliable, re-issue alerts for parcels still in transit, and let the fallback system carry this centre meanwhile; other centres unchanged.
 
 
-*Feature fix is faster than retraining when weights still make sense on correct units.*
+*The model is not wrong, its input is; fix the cause, not the symptom, and use the independent system while the main one is blind.*
 
-**Step 2.** Congestion path: keep model, add ops playbooks (staffing), raise alert threshold temporarily, cap duplicate alerts per truck; validate via ground-truth $T$ from independent samples trending up.
+**Step 2.** Real congestion. Input: leave it alone, because it is valid. Alerts: keep them on (they are probably right), make sure the centre can handle the alert volume, and run the fallback in shadow mode to compare. Do not "fix" a correct input.
 
 
-*Real delay shows up in both $T$ and eventually labels, not only in miscoded $x$.*
+*Rewriting valid data would hide the very signal the alerts exist to catch.*
 
-**Step 3.** Patch success: same-day $r\approx1$, flag rate at center returns toward $4\%$, shadow fallback agrees with corrected primary on sample.
+**Step 3.** Success of the input correction: (i) the same-day check gives $\operatorname{median}(r)$ back inside the healthy tolerance; (ii) the centre's input median returns near $0.5$ and its flag share returns to about $4\%$ (within the normal day-of-week band) and matches other centres and the fallback; (iii) after seven days, precision and recall at this centre are back to their pre-update level.
 
 
-*Use fallback triage on a holdout stream while watching disagreement rate.*
+*Check the data first (fast), then the behaviour (flag share), then the real outcomes (slow).*
 
-**Step 4.** Retrain justification: if after unit fix the score calibration at fixed threshold still drifts, or fallback consistently beats primary on shadow precision — implies model surface changed, not only units.
+**Step 4.** Retraining is justified only if, with a verified-valid input, performance on labelled outcomes is still worse than baseline: calibration drift, a new regime of processing times outside the training range, or a changed relationship between processing time and lateness (new routing). For a pure unit bug retraining is not needed: weights are fine once the unit is right.
 
 
-*Do not retrain blindly on contaminated $x$ — fix measurement first.*
+*Retraining on contaminated inputs would teach the model that $30$ "hours" is normal.*
 
-**Corner case.** If patch fixes flags but misses night-shift rows still in minutes, a partial fix shows lingering high-$x$ tail — keep monitoring per scanner.
+**Corner case.** If only some scanners changed unit, a global $/60$ would break the good ones; apply the correction by source and verify with $r$ per source.
 
-**Putting it together.** Unit: transform + backfill; congestion: ops + threshold; validate with $r$ and flag rate; retrain only if needed after clean data.
+**Putting it together.** Unit change: convert and backfill, suppress corrupted alerts, use fallback meanwhile. Congestion: keep input and alerts, add capacity, shadow the fallback. Success: $r$ in tolerance, input median about $0.5$, flag share about $4\%$, labelled precision/recall at baseline. Retrain only if a valid input still shows degraded labelled performance or a new data regime.
 
 
-### (c) Fallback vs primary after labels
+### (c) Primary system versus fallback after the true outcomes
 
 
-**Question.** Once labels exist, compare primary (corrected input) vs support fallback on the same center shipments. Which metrics? How do you account for alert handling capacity?
+**Question.** After the real outcomes are known, on which criterion do you compare the main system with valid input and the fallback system on the same parcels of this centre? How do you account for the centre's capacity to handle alerts? (5.5 pts)
 
 
-*What is being asked.* I need paired comparison on the same parcels with delay labels, not just alert counts.
+*What is being asked.* A fair head-to-head on the same parcels, where the number of alerts matters because people have to act on them.
 
-**Notation hint.** Precision/recall on week-old labels.
+**Notation hint.** $K$ alert capacity; precision@$K$, recall@$K$.
 
-*Watch the notation.* Alert rate is an ops metric.
+*Watch the notation.* Compare systems at the same number of alerts, not at different thresholds.
 
-**In words.** In words: compare models on same labeled parcels after fix.
+**In words.** In words: once true outcomes arrive, rank both systems at an equal alert budget and test the difference.
 
-**Warm-up.** Warm-up: on $100$ parcels with $10$ truly late, a model firing $50$ alerts has high workload even if recall is good.
+**Warm-up.** Warm-up: if one system raises $200$ alerts and the other $50$, comparing recalls rewards the noisy one. Fix both at $K=50$ alerts and compare how many truly late parcels each catches.
 
-**Step 1.** Metrics: precision, recall, F1, PR-AUC at operational threshold; calibration of predicted delay risk; alert rate per 1{,}000 parcels; time-to-detect for true delays.
+**Step 1.** Same parcels, same labels (late by more than a day within seven days). Compute for each system precision, recall, false-alarm rate and PR-AUC on the centre's parcels, with bootstrap intervals over parcels because the two systems score the same parcels (paired).
 
 
-*Capacity enters through alert rate and expected human reviews, not only accuracy.*
+*Pairing removes parcel-to-parcel variation, so even small differences can be judged.*
 
-**Step 2.** Score capacity by max reviews/day at the center — if fallback fires half the alerts at same recall, it saves operator hours.
+**Step 2.** Capacity: let $K$ be the number of alerts the centre can actually handle per day. Rank each system's parcels by score, flag the top $K$ and report precision@$K$ and recall@$K$ (equivalently choose each threshold so both systems raise the same number of alerts). Also report the overlap: caught by both, only by the main system, only by the fallback.
 
 
-*A better model that doubles alerts can be worse operationally.*
+*An alert that nobody has time to act on is worth nothing, so the budget $K$ must be equal across systems.*
 
-**Step 3.** Compare models on identical post-correction feature pipeline so differences are model scores, not lingering unit bugs.
+**Step 3.** If costs are known, add the cost view $C_{\text{late}}\cdot\text{missed}+C_{\text{alert}}\cdot\text{false alarms}$ at the same $K$. Compare before and after the update and against the other centres, to separate a model problem from a lingering input problem.
 
 
-*Fair comparison conditions on the same labeled cohort.*
+*The decision is about money and workload, not about a metric in isolation.*
 
-**Corner case.** If operators ignore alerts when volume spikes, realized precision drops — include human compliance in postmortem.
+**Corner case.** If the fallback uses fewer features it may catch a different kind of late parcel; the overlap table shows whether the two are complementary rather than competing.
 
-**Putting it together.** Use precision/recall and alert rate vs capacity; paired labeled comparison after input correction.
+**Putting it together.** Compare on the same labelled parcels at equal alert budget $K$ (precision@$K$, recall@$K$, paired bootstrap), plus overlap and cost at that $K$; report each system's raw alert count.
 
 
 ---
 
-## Problem 3. Feedback loop and observed labels (16)
+## Problem 3. Feedback loop and observed data (16)
 
-A classifieds site can review $100$ of $1{,}000$ live ads per day. Moderators only log expiry labels for reviewed ads. Production ranks $100$ ads/day for review; alternate model ranks all $1{,}000$ and proposes the top-$100$ by predicted expiry. Today: production queue found $30$ expired among $100$ reviewed; $900$ ads were never reviewed. Alternate list differs — those ads were not reviewed, so production has no labels for them.
-
-
-### (a) Is the manager's $30\%$ claim right?
+A classifieds site can review $100$ ads per day out of $1{,}000$ ads currently displayed. Reviewers only record whether an ad that was reviewed is expired. The current model each day lists $100$ ads for review *before* review, and this choice determines which results enter next week's training data and so closes the feedback loop. Today reviewers found $30$ expired ads in the current list; the other $900$ ads were not examined. For comparison the team ran another model on the same $1{,}000$ ads; its replacement list of the $100$ ads with highest expiry probability shares no member with the current list, and its ads were not reviewed.
 
 
-**Question.** The manager says “$30\%$ of site ads expired today.” Compute that $30\%$, give min/max plausible expired share among all $1{,}000$ ads, and describe unreviewed ads in each extremal case.
+### (a) The manager's "$30\%$ of ads are expired" 
 
 
-*What is being asked.* The $30\%$ might be a numerator/denominator mismatch — I must separate “among reviewed” from “among all listings.”
-
-**Notation hint.** $30/100$ reviewed vs $30/1000$ inventory.
-
-*Watch the notation.* Manager quote mixes denominators.
-
-**In words.** In words: bound unknown ads with best/worst cases.
-
-**Warm-up.** Warm-up: $30/100=30\%$ reviewed; $30/1000=3\%$ of inventory if nothing else expired elsewhere.
-
-**Step 1.** Manager’s $30\%$ likely means $30$ expired among $100$ reviewed $\Rightarrow 30\%$ reviewed-only rate, not site-wide unless all ads were reviewed.
+**Question.** A manager says "today $30\%$ of the site's ads were expired". Identify the denominator of the $30\%$. For all $1{,}000$ ads compute the smallest and largest share consistent with the data and describe the status of the unreviewed ads in each case. (7.5 pts)
 
 
-*Selection bias: the $100$ were production’s choice, not a random sample of $1{,}000$.*
+*What is being asked.* Find what the number 30 is divided by, then bracket the unknown by taking the worst and best case for ads nobody looked at.
 
-**Step 2.** Among all $1{,}000$ ads: minimum expired share $30/1000=3\%$ if the other $900$ are all non-expired; maximum $(30+900)/1000=93\%$ if every unreviewed ad is also expired.
+**Notation hint.** $L$ labelled sample; the denominator for "expired" fractions.
 
+*Watch the notation.* Labels exist only for reviewed ads; the review set is not a random sample of all ads.
 
-*Bounds come from assigning all unknown labels to best/worst case — no data breaks ties.*
+**In words.** In words: put the reported count over the right denominator and show what range of true values the data allow.
 
-**Step 3.** Min case: $900$ active ads sit outside review; max case: production caught the only $70$ survivors and missed $900$ expired ads in the tail.
+**Warm-up.** Warm-up: I taste $10$ cookies out of a jar of $1{,}000$ and $3$ are stale: "$30\%$ stale" is about those $10$, and the other $990$ can be anything.
 
-
-*Heavy-tailed expiry risk makes the upper bound scary — motivates better review policy.*
-
-**Corner case.** If production prioritizes likely-expired ads, $30/100$ overstates true site prevalence vs random sample — bounds remain valid but realistic truth is below $93\%$.
-
-**Putting it together.** $30\%$ is reviewed-only; site-wide expired share $\in[3\%,93\%]$ under extreme labeling of the $900$ unknowns.
+**Step 1.** The manager's $30\%$ is $30/100$: expired ads over the $100$ *reviewed* ads in the current list, not over the $1{,}000$ ads on the site.
 
 
-### (b) Extra 100 reviews and two retrain paths
+*The only ads with a recorded status are the reviewed ones.*
+
+**Step 2.** Smallest share: none of the $900$ unreviewed ads is expired, so $30/1000=3\%$. Largest share: all $900$ unreviewed ads are expired too, so $(30+900)/1000=93\%$.
 
 
-**Question.** You may review another $100$ ads once, logging production and alternate queues the same day. Train two models: labels only from production top-$100$ vs only from alternate top-$100$. Can you tell which ranks expired off-list better? What selection bias does each queue inject, and what data is needed for a fair compare?
+*Unobserved status is a free variable, so only the two extreme fillings give guaranteed bounds.*
+
+**Step 3.** Moreover the reviewed list is not a random sample: it contains the ads the current model considers most likely expired. So $30\%$ is more likely above than below the site-wide rate, but even that direction depends on the model being good; random sampling would be needed to estimate the site share.
 
 
-*What is being asked.* Two training sets see different implied prevalences and different negative examples — I need to say what is identifiable.
+*A selected list estimates the quality of the selection, not the rate in the population.*
 
-**Notation hint.** Two training queues; held-out reviewed set.
+**Corner case.** If instead the $100$ were drawn uniformly at random, $30/100$ would be an unbiased estimate with a binomial interval of about $\pm9$ pp (so $[21\%,39\%]$); the extreme bounds above hold with no such assumption.
 
-*Watch the notation.* Training lists are not random samples.
-
-**In words.** In words: need common evaluation with full labels.
-
-**Warm-up.** Warm-up: if alternate queue is random among high-risk, its $30/100$ might differ from production’s — that’s the signal.
-
-**Step 1.** Procedure: snapshot both ranked lists; review production $100$ plus alternate $100$ (overlap allowed — log it); train model $M_p$ on production labels only, $M_a$ on alternate labels only; evaluate on a held-out uniform sample or time-shifted slice with full review.
+**Putting it together.** Denominator $100$ reviewed ads. Site-wide share is between $30/1000=3\%$ (all $900$ unreviewed ads not expired) and $(30+900)/1000=93\%$ (all $900$ expired).
 
 
-*Without a common evaluation set with full labels, offline compare on training lists recycles bias.*
-
-**Step 2.** Production labels overweight whatever rule the legacy ranker liked — reinforces feedback loop $4$. Alternate labels tilt toward its risk scores — may better cover high-risk unreviewed mass if scores generalize.
+### (b) Can the two lists teach us which model is better?
 
 
-*Neither training set is a census of $1{,}000$ ads.*
-
-**Step 3.** Fair compare needs double-blind review of a random $100$ (or all $1{,}000$ in staging) with expiry adjudication independent of either ranker, then compare precision@100 for each model’s ranking on that set.
+**Question.** Suppose for a one-shot comparison you have $100$ extra reviews and record the status of the alternative list's ads on the same day. You retrain two versions of one model separately: one only with labels of the current list and the other only with labels of the alternative list. Can you tell from these data which version better identifies expired ads outside both lists? Explain how the way each list is selected affects the answer and what data you need for the comparison. (8.5 pts)
 
 
-*Also log which list placed each reviewed ad so you can measure overlap and conflict cases.*
+*What is being asked.* Two models trained on differently selected labels. I need to see whether any label I will have lets me judge them on ads outside both lists.
 
-**Corner case.** If the extra $100$ only retrains on easier ads, both models look better without fixing tail risk on the $900$.
+**Notation hint.** Selection bias, feedback loop, inverse-propensity weighting (IPW).
 
-**Putting it together.** Train separate on each queue; judge on held-out fully reviewed sample; report overlap and selection bias explicitly.
+*Watch the notation.* Both lists only contain items one model chose to show.
+
+**In words.** In words: no, without a random or known-propensity sample the two lists cannot rank the models.
+
+**Warm-up.** Warm-up: if both lists contain only the $100$ ads each model finds most suspicious, every labelled example is "suspicious-looking". A model trained there never sees a clear-cut fresh ad.
+
+**Step 1.** Labels exist only for ads in the current list (reviewed today) and the alternative list (the extra reviews): $200$ ads. For the other $800$ ads, including the ones outside both lists that we care about, there is no ground truth. So no evaluation on "ads outside both lists" is possible with these data.
+
+
+*You cannot score a prediction against a label you do not have.*
+
+**Step 2.** Evaluating each version on the list it was not trained on is also biased: both lists are non-random top-$100$ picks from different rankers, concentrated in the high-risk region (selection bias, covariate shift). A model trained on its own list will look good on that list and neither model is tested where ads look unremarkable.
+
+
+*The training set of each version is a different sample of the space, so differences in results mix model quality with sampling differences.*
+
+**Step 3.** Needed: a random sample of ads from outside both lists, reviewed and labelled (or a randomized exploration slice of the daily $100$ with known selection probabilities so that inverse-probability weights can correct the bias). Use it as a common test set for both versions, compare e.g. precision@$100$ or the expired share among each model's top-ranked ads, and record the original selection probabilities.
+
+
+*With a random, labelled test set the comparison is clean; with known inclusion probabilities one can reweight non-random labels.*
+
+**Corner case.** Even with the random test, a model trained on a narrow list may extrapolate poorly: keep a small random slice in the daily review permanently so that the loop never starves of unbiased labels.
+
+**Putting it together.** No. Only $200$ ads are labelled and each list is a non-random selection by a different model; ads outside both lists have no labels. Add a random (or known-probability) reviewed sample outside both lists and compare both versions on it.
 
 
 ---
 
-## Problem 4. Training cost and language-model loss (8)
+## Problem 4. Training cost and loss of a language model (8)
 
-Kaplan et al.\ scaling-law plot: test loss vs compute with equal log-spaced budgets. Three runs share data source and token draw; equal compute per run; shared val/test. Rows: Base ($50$M params, $100$M train tokens, $200$M processed, test loss $3.50$); MoreData ($100$M / $200$M / $400$M, $3.45$); Bigger ($200$M / $200$M / $400$M, $3.20$). Assume compute $\propto$ processed tokens with fixed architecture recipe.
+Figure 1 of Kaplan et al. (2020), *Scaling Laws for Neural Language Models*: the vertical axis is next-token test loss. In the left plot the orange line is the envelope of the lowest test loss at each compute budget, $L=(C_{\min}/2.3\cdot10^{8})^{-0.050}$. In the hypothetical experiment of the table all three runs have the same compute and use the same validation and test sets. All data come from one source with one selection method; "dataset size" is the number of tokens before repetition, "processed tokens" counts every time a token is read in training. For fixed model and recipe, compute is roughly proportional to processed tokens. Table (parameters, dataset tokens, processed tokens in millions; test loss): Base $50/100/200$, $3.50$; More data $50/200/200$, $3.20$; Bigger model $100/100/100$, $3.45$.
 
 
-### (a) Equal log-spacing and budget meaning
+### (a) Equal steps on the compute axis
 
 
-**Question.** On the left plot, equal horizontal spacing is what change in compute? How does test loss move on the orange dashed line? With fixed cost per FLOP, what does this mean for training budget? Explain using the paper’s trend.
+**Question.** In the left plot, what change in the amount of computation do equal distances on the horizontal axis represent? How does the test loss on the orange line change over such distances? With a fixed price per compute unit, what does this trend mean for the training budget? Explain from the figure. (2 pts)
 
 
-*What is being asked.* I am reading a log-scale axis — equal steps multiply compute, not add it.
+*What is being asked.* Read a log-scale axis correctly, turn the slope into a number, and then say what money buys.
 
-**Notation hint.** Compute on log scale; processed tokens.
+**Notation hint.** $L$ loss, $C$ compute, $N$ parameters, $S$ steps; power law $L\propto C^{-\alpha}$.
 
-*Watch the notation.* Equal spacing $\neq$ equal tokens.
+*Watch the notation.* Equal steps on the compute axis are equal ratios, so use a log axis.
 
-**In words.** In words: budgets multiply across ticks.
+**In words.** In words: each factor-ten in compute multiplies the loss by the same constant.
 
-**Warm-up.** Warm-up: if compute doubles each tick, $200$M $\to$ $400$M processed tokens is one tick when params fixed.
+**Warm-up.** Warm-up: on a log axis the gap from $10^{-3}$ to $10^{-2}$ looks the same as from $10^{-1}$ to $10^{0}$: each is a $\times10$ step.
 
-**Step 1.** Equal spacing on a log-compute axis means multiplicative compute steps (e.g.\ $\times2$ per tick), not equal token increments.
+**Step 1.** The compute axis is logarithmic, so equal horizontal distances are equal *multiplicative* changes of compute (for example $\times10$ per decade), not equal additions.
 
 
-*Log axes turn exponential spending into linear distance.*
+*Ticks at $10^{-6},10^{-5},\dots$ differ by a factor of ten each.*
 
-**Step 2.** Along the envelope, each step buys a predictable loss drop — here MoreData and Bigger both sit below Base with $\approx2\times$ compute each vs Base’s $200$M processed tokens.
+**Step 2.** The orange line is straight on log--log axes: $L\propto C^{-0.050}$. Each $\times10$ in compute multiplies the loss by $10^{-0.050}\approx0.891$ (about $11\%$ lower), and each doubling by $2^{-0.050}\approx0.966$ (about $3.4\%$ lower).
 
 
-*Orange curve is best achievable loss at that compute — a Pareto frontier.*
+*A power law is a straight line in log--log; the slope $-0.050$ is the exponent.*
 
-**Step 3.** Fixed \$/FLOP $\Rightarrow$ moving right is spending more money; diminishing returns show as shrinking vertical drops for the same horizontal step — budget buys sqrt-like loss improvements per Kaplan trend.
+**Step 3.** Fixed price per compute unit means cost is proportional to $C$. So each fixed percentage improvement of loss costs a fixed *multiple* of the budget: returns diminish. To cut the loss by half would need $2^{1/0.05}=2^{20}\approx10^{6}$ times the compute. Budgets should be planned in multiplicative steps and compared with the value of a small loss gain.
 
 
-*Paper argues large models + data can be compute-optimal — table rows are anchor points.*
+*Slope $-0.05$ is shallow: a lot of money buys a modest loss drop.*
 
-**Corner case.** If you misread linear spacing, you underestimate how expensive the last bit of loss reduction is.
+**Corner case.** The line is the envelope over model sizes (each blue curve is a different model); a single too-large or too-small model will lie above it. The trend is also an empirical fit over a finite range.
 
-**Putting it together.** Log spacing = multiplicative compute; loss drops along scaling law; budget trades \$/FLOP for incremental test-loss gains with diminishing returns.
+**Putting it together.** Equal horizontal steps $=$ same multiplicative factor of compute. Loss falls by a constant factor per step ($\times0.891$ per $\times10$, $\times0.966$ per $\times2$); with a fixed price per unit, each equal relative loss gain needs a constant multiple of budget, i.e. diminishing returns.
 
 
-### (b) Double the Base compute budget
+### (b) Is more training on the same data worth it?
 
 
-**Question.** With at most $2\times$ Base compute, anchor on MoreData and design experiments on whether extra epochs on the same tokens beat wider data draws. Is this budget enough for “many extra tokens”? What must stay fixed and why pick longer training?
+**Question.** For the next run you have at most twice the budget of the base run. Take the "more data" run as the basis of comparison and design an experiment to test whether processing more tokens from the same dataset is worth the extra cost. Roughly how many processed tokens does this budget buy? What do you hold fixed, and on what basis do you choose longer training? (3 pts)
 
 
-*What is being asked.* Base processed $200$M tokens; double budget $\approx400$M processed — already what MoreData used.
+*What is being asked.* Base processed $200$M tokens; twice that is $400$M. The "more data" run has $200$M unique tokens read once. The question: spend the extra $200$M processed tokens on *repeating* those same $200$M tokens, and is it worth it?
 
-**Notation hint.** Base vs MoreData compute anchor.
+**Notation hint.** Processed tokens versus unique tokens; one pass versus repeated data.
 
-*Watch the notation.* Fix data recipe when comparing epochs.
+*Watch the notation.* A second epoch is not new information; compare at equal processed tokens.
 
-**In words.** In words: $2\times$ budget is one hop, not huge data.
+**In words.** In words: run the same budget one-pass and with repetition and check which loss is lower.
 
-**Warm-up.** Warm-up: MoreData doubles dataset draw ($100\to200$M unique) and doubles epochs ($200\to400$M processed).
+**Warm-up.** Warm-up: the table already hints at the answer's shape. Base re-reads $100$M tokens twice ($3.50$); More data reads $200$M fresh tokens once ($3.20$) at the same cost. Fresh tokens beat repeated ones by $0.30$; a second pass over the *same* data will gain less than fresh data would.
 
-**Step 1.** Hold architecture recipe, tokenizer, val/test split, and data mixture fixed; vary only epochs vs unique tokens under $400$M processed cap.
+**Step 1.** Budget: cost is proportional to processed tokens at fixed model, so twice the Base budget is about $2\times200\text{M}=400$M processed tokens (the 50M-parameter model).
 
 
-*Otherwise you cannot attribute loss change to training duration.*
+*The model size stays at $50$M, so compute scales with processed tokens only.*
 
-**Step 2.** Compare: (i) MoreData-style — $200$M unique, $2$ passes; (ii) repeat Base data — $100$M unique, $4$ passes; (iii) smaller model with more passes if compute allows — to see if loss follows tokens-seen vs unique tokens.
+**Step 2.** Experiment: starting from the More-data setup ($200$M unique tokens, loss $3.20$ after one pass), train a second run for $400$M processed tokens, i.e. two passes over the same $200$M tokens. Compare held-out loss, and read a checkpoint at $300$M too. If fresh tokens can be obtained, a run on $400$M *unique* tokens is the best-case reference for how much repetition costs.
 
 
-*Anchoring on MoreData isolates data scaling holding param size at $100$M.*
+*The only thing that changes between the two runs is how many times the same tokens are read, so any loss difference is due to repetition.*
 
-**Step 3.** $2\times$ Base compute is exactly one MoreData point — enough for a modest loss tick ($3.50\to3.45$), not for exploring very long training; “many extra tokens” in the billion-token sense needs far larger budgets per scaling laws.
+**Step 3.** Fixed: model size and architecture, tokenizer, data source and selection, optimizer, batch size, learning-rate *shape* (retuned to the new length: cosine decay to the end of each run, not a truncated schedule), validation and test sets, random seeds (several seeds to see noise).
 
 
-*Paper emphasizes simultaneous data+model growth for large gains — $2\times$ is a lab step.*
+*A learning-rate schedule that does not decay at the end of the long run would unfairly penalize it.*
 
-**Corner case.** If regularization or early-stop hooks differ across runs, apparent epoch gains might be checkpoint selection, not compute.
+**Step 4.** Criterion: choose the longer run if the validation loss gain $\Delta L=L_{200\mathrm M}-L_{400\mathrm M}$ is larger than the seed noise and worth the doubled cost compared with the best alternative use of that compute (for instance the $0.05$ gain of the bigger model at the same cost in the table), and if the train--validation gap is not widening (no sign of overfitting to repeated tokens).
 
-**Putting it together.** Fix splits/recipe; sweep passes vs unique tokens at $400$M processed; $2\times$ budget is small — tests one scaling hop, not huge token piles.
 
+*A useful rule compares marginal loss per extra unit of compute across options, not loss alone.*
 
-### (c) Deployment metrics beyond test loss
+**Corner case.** If the second pass gives almost no gain or validation loss rises, the budget is better spent on new data or a larger model. With only $200$M unique tokens, $400$M processed is two epochs, which is usually still mild repetition.
 
+**Putting it together.** Budget $\approx400$M processed tokens ($2\times$ Base). Train $400$M processed on the same $200$M unique tokens versus the $200$M one-pass run; hold model, data source, tokenizer, optimizer, LR-shape, evaluation sets and seeds fixed; extend if $\Delta L$ exceeds noise, beats alternatives per unit compute, and the validation gap does not grow.
 
-**Question.** Propose one quality and one operational metric for production. Why isn’t lower test loss enough? If training scales 10$\times$, what limits extrapolating loss from these curves?
 
+### (c) Metrics for the internet assistant and extrapolation
 
-*What is being asked.* Serving cares about latency, safety, and task KPIs — perplexity is proxy.
 
-**Notation hint.** Serving latency + task KPI.
+**Question.** The team wants to deploy one of the table's models as an internet assistant. Propose one answer-quality metric and one system-performance metric and explain why a lower test loss is not sufficient to predict these two metrics. If the team wants to train the model at a much larger scale, what is the limitation of an estimate of the loss from the figure's trends? (3 pts)
 
-*Watch the notation.* Loss $\neq$ product quality.
 
-**In words.** In words: deployment needs ops metrics too.
+*What is being asked.* Name two product-facing metrics and explain what test loss misses. Then the limits of extrapolating a power law.
 
-**Warm-up.** Warm-up: a model $0.05$ nats better on test can still hallucinate more on long prompts.
+**Notation hint.** p95 latency; extrapolation range.
 
-**Step 1.** Quality: task-specific success (human rating on product prompts, exact match on internal benchmarks). Operations: p95 latency tokens/s, memory footprint, \$ inference per 1M tokens.
+*Watch the notation.* Extrapolating far beyond the measured compute range is a guess, not a result.
 
+**In words.** In words: quality and latency metrics for an assistant, and the limits of trusting the fit.
 
-*Loss improvements must map to user-visible wins and fit hardware.*
+**Warm-up.** Warm-up: two models with the same loss $3.2$ can differ a lot in how often an answer is correct or in how fast it comes back.
 
-**Step 2.** Test loss misses toxicity, tool-use reliability, and domain shift; ops miss if the bigger checkpoint cannot meet SLA.
+**Step 1.** Quality metric: fraction of answers rated correct and helpful by human raters (or exact-match accuracy on a held-out set of real assistant tasks). System metric: $95$th-percentile response latency (and tokens per second), or serving cost per request.
 
 
-*Deployment gate needs both sides.*
+*Users experience correctness and speed, not next-token loss.*
 
-**Step 3.** Extrapolation limits: small-$N$ runs fit power laws with error; data runs out or repeats; architecture changes break constants; inference costs superlinear in width.
+**Step 2.** Test loss averages next-token cross-entropy over a text distribution. It does not measure factuality, instruction following, refusal or safety behaviour, or distribution shift from the test text to real queries. And it ignores serving: a bigger model that lowers loss also raises latency, memory and cost per request, which training compute does not capture.
 
 
-*Ten$\times$ compute outside the fitted band is hypothesis, not guaranteed $3.2\to3.0$.*
+*Loss is a proxy for modelling the text, not for solving the user's task or for meeting a latency target.*
 
-**Corner case.** If eval set is narrow, loss can overfit benchmark while failing open-ended queries.
+**Step 3.** Extrapolation to a much larger scale: the fit is a power law estimated over a limited range of compute; the exponent has an error that is multiplied over many orders of magnitude, the curve can bend or flatten at an irreducible-loss floor, more compute at fixed data causes repetition, hyperparameters and architecture may need to change, and the figure itself gives only test loss, not downstream quality.
 
-**Putting it together.** Pair task metric + latency/cost; loss alone insufficient; large-scale extrapolation needs fresh runs, not blind curve stretch.
+
+*A line fitted over six decades says nothing guaranteed about a seventh.*
+
+**Corner case.** Even a perfect loss forecast would not fix the product: a model can have lower loss but worse tail latency or worse behaviour on safety prompts.
+
+**Putting it together.** Quality: human-rated correct/helpful rate. System: p95 latency (or cost/request). Loss is only a proxy and ignores task success and serving. Extrapolation is limited by exponent error, finite fit range, data repetition, and floors.
 
 
 ---
 
-## Problem 5. Audit sampling with model scores (4)
+## Problem 5. Re-reviewing labels with the model's predictions (4)
 
-Support model flags $100$ of $600$ tickets for audit; $70$ of $100$ flagged tickets carry rare label $A$ (low-sample); $30$ of $500$ unflagged also have $A$. Recorded label $A$ overlaps but does not equal the “low-sample” definition. Budget $30$ reviews. Ranking uses $p_{\text{model}}(A\mid\cdot)$; prioritization favors tickets where model thinks $A$ is likely but recorded label differs. Self-confidence scores out-of-sample rarity.
-
-
-### (a) Which single ticket to audit
+A model classifies support requests. It marks $100$ requests for re-review, and $70$ of them carry the label of a minority class. Among the $500$ requests it did not mark, $50$ carry this same label. This class's definition overlaps with another class for some requests. The review budget is $30$ requests. To prioritise, the team takes the probability that the model's output gives to the class recorded as the request's label (self-confidence score) and reviews lower probabilities first. Each request is scored by a model that did not see it in training (out-of-sample prediction).
 
 
-**Question.** Two tickets with label $A$: probs $(0.35,0.40,0.25)$ vs $(0.34,0.33,0.33)$. If only one audit, which policy wins? If only tickets where top class $\neq$ recorded label, which ticket is chosen?
+### (a) Which of two requests is reviewed first?
 
 
-*What is being asked.* I compare confidence in the recorded label vs alternatives under each policy.
-
-**Notation hint.** $p_{\text{model}}(A)$; recorded label $A$.
-
-*Watch the notation.* Policies differ: low confidence vs mismatch.
-
-**In words.** In words: pick ticket 1 under mismatch rule.
-
-**Warm-up.** Warm-up: for ticket 1, $p(A)=0.35$ beats $B,C$ — model agrees with label; ticket 2 is nearly uniform — disagreement weaker.
-
-**Step 1.** Policy “audit low $p(\text{recorded})$”: ticket 1 has $p(A)=0.35$, ticket 2 has $0.34$ — essentially tie; tie-break toward ticket 2 slightly lower agreement.
+**Question.** For two requests whose recorded label is $A$ the model reports probabilities of classes $(A,B,C)$: first request $(0.35,0.40,0.25)$, second request $(0.34,0.33,0.33)$. If only one request can be reviewed, which does the above method prioritise? If only requests whose most probable class differs from the recorded label may be flagged, which request is chosen? (2 pts)
 
 
-*Lower probability on the logged label means reviewer time more likely to find mislabel.*
+*What is being asked.* Apply two flagging rules to two toy probability vectors.
 
-**Step 2.** Policy “top $\neq$ recorded”: ticket 1’s top is $B$ ($0.40\neq A$) — eligible; ticket 2 top is $A$ — skip. Pick ticket 1.
+**Notation hint.** Self-confidence $=p(\text{recorded label}\mid x)$; $\arg\max$ class.
 
+*Watch the notation.* Self-confidence ranks by doubt; argmax-mismatch only flags the class winner.
 
-*Second policy targets inconsistency, not raw low confidence on $A$.*
+**In words.** In words: the almost-uniform request is the least confident, but only the other one disagrees by argmax.
 
-**Corner case.** If recorded label were $B$ on ticket 1, policies could swap — always state which label is logged.
+**Warm-up.** Warm-up: the recorded label is $A$, so the self-confidence is just the model's probability on $A$: first $0.35$, second $0.34$.
 
-**Putting it together.** Low-$p(\text{recorded})$: slight favor ticket 2; mismatch policy: audit ticket 1 only.
-
-
-### (b) Flag rates and four-way audit strata
+**Step 1.** Self-confidence (lowest $p(\text{recorded label})$ first): first $=0.35$, second $=0.34$. The second is lower, so the method prioritises the **second** request.
 
 
-**Question.** Compare flagged vs unflagged $A$-rate. What does that say about the model? Design $30$ audits in four strata from label$\times$flag; how to label tickets that are rare under both definitions?
+*Lower self-confidence means the model agrees less with the recorded label.*
+
+**Step 2.** Argmax-disagreement rule: first request has argmax $B$ ($0.40$) which differs from $A$, so it is flagged; second request has argmax $A$ ($0.34$), which equals the recorded label, so it is not flagged. Chosen: the **first** request.
 
 
-*What is being asked.* I need two conditional rates and a stratified sample plan.
+*This rule only looks at the winner of the class vote, so a nearly uniform vector counts as agreement.*
 
-**Notation hint.** Flag enrichment $70/100$ vs $30/500$.
+**Corner case.** The second request is almost uniform ($0.34,0.33,0.33$): the model has no idea, which is a different situation from the first, where the model confidently prefers another class (margin $0.05$ over $A$ only, though). The two rules answer different questions: "the model doubts the label" versus "the model prefers another label".
 
-*Watch the notation.* Strata need adjudication for dual definitions.
-
-**In words.** In words: stratify audits, don't trust supervisor without data.
-
-**Warm-up.** Warm-up: $70/100=70\%$ flagged rare vs $30/500=6\%$ unflagged rare — huge enrichment.
-
-**Step 1.** $\widehat P(A\mid\text{flag})=70/100=0.70$; $\widehat P(A\mid\text{unflag})=30/500=0.06$. Flagging enriches rare label — model scores align with hidden structure beyond volume.
+**Putting it together.** Self-confidence ranks the second request first ($0.34<0.35$); the argmax-mismatch rule picks the first request (argmax $B\neq A$).
 
 
-*Does not prove label errors — could be definitional overlap.*
-
-**Step 2.** Four strata: (1) flagged & recorded $A$; (2) flagged & not $A$; (3) unflagged & $A$; (4) unflagged & not $A$. Allocate $30$ proportional or square-root-$n$ across strata to test supervisor’s “more label error in rare bucket.”
+### (b) Is label error really higher in the minority class?
 
 
-*Strata isolate whether errors concentrate where model disagrees with taxonomy.*
-
-**Step 3.** Tickets rare under both definitions: assign audit label for ground-truth low-sample status via expert rubric; compare to recorded $A$ and model top class.
+**Question.** The supervisor sees $70$ of $100$ flagged requests have the minority label and concludes "label error is higher in this class". Compute the share flagged separately among all requests with the minority label and among all requests with other labels. What do these ratios say about model behaviour? To check the claim, how do you split the $30$ reviews among the four groups from label type and flag status? How do you label requests consistent with both class definitions? (2 pts)
 
 
-*Dual definition requires adjudication sheet, not automatic field.*
+*What is being asked.* Compute flag rates by class, see that the supervisor's number is the wrong denominator, and design a stratified audit.
 
-**Corner case.** If flag rule is precision-optimized, stratum (2) may be mostly false positives — still worth auditing.
+**Notation hint.** Four cells: (minority or other) $\times$ (flagged or not).
 
-**Putting it together.** Flag enriches $A$; audit $30$ across four flag$\times$label cells; expert-resolve dual-definition rare tickets.
+*Watch the notation.* $70/100$ is a class mix of the flags, not a rate of flagging.
+
+**In words.** In words: divide by the class size, then audit all four cells and weight by size.
+
+**Warm-up.** Warm-up: $70$ of $100$ flagged requests is the share of the *flag* that is minority; it says nothing about what fraction of minority requests got flagged.
+
+**Step 1.** Totals: minority-label requests $=70+50=120$, other labels $=30+450=480$, all $=600$. Flag share among minority: $70/120=58.3\%$. Among others: $30/480=6.25\%$. The model flags minority-label requests about $9.3\times$ more often.
+
+
+*Conditional flag rates (flagged given class) are the right comparison; $70/100$ is the class mix within the flags.*
+
+**Step 2.** Meaning: the model disagrees with the recorded label far more often in this class. That is consistent with more label noise there, but also with class overlap (ambiguous definition), a model that is weaker on a small class, or calibration differences. So the claim is a hypothesis, not a result.
+
+
+*A flag is the model's opinion, not a verified error.*
+
+**Step 3.** Audit with the $30$ reviews, stratified into four groups: (minority, flagged) $N=70$, (minority, unflagged) $N=50$, (other, flagged) $N=30$, (other, unflagged) $N=450$. For example sample $8/7/8/7$ at random inside each group. Estimate the true label-error rate in each cell, then weight by population size to get class-level error: $\widehat e_{\text{min}}=(70\,\widehat e_1+50\,\widehat e_2)/120$ and similarly for others. The unflagged cells are essential: without them we cannot say whether the flags catch errors or just rank-and-miss.
+
+
+*Weighting by cell size gives an unbiased class-level estimate; sampling only flagged items would measure precision, not the error rate of the class.*
+
+**Step 4.** Requests that fit both definitions: do not count them as label errors; mark them as ambiguous (multi-label or both classes accepted, or an explicit "ambiguous" tag), settle by a written guideline or two reviewers, and report their share separately.
+
+
+*Forcing one label would manufacture errors from a definitional overlap.*
+
+**Corner case.** With only $30$ reviews, per-cell error rates have very wide intervals (a cell of $8$ pins an error rate to about $\pm0.3$), so the audit can reject only large differences; that is a limit of the budget, not of the design.
+
+**Putting it together.** Flag share: minority $70/120=58.3\%$, other $30/480=6.25\%$. The model disagrees much more with this class, which is evidence about model-vs-label disagreement, not proof of label error. Audit all four cells (e.g. $8/7/8/7$), weight by cell size; ambiguous requests get a separate tag.
 
 
 ---
 
-## Problem 6. Display bias and exploration (6)
+## Problem 6. Display bias and evaluation of a recommender (6)
 
-Food delivery shows predicted order probability; only actual displays with clicks are logged. Model retrains weekly on logs. Overall click calibration improved, but eligible new restaurants get fewer impressions than established ones. Team may change display policy on at most $5\%$ of requests.
-
-
-### (a) Synthetic positives for unseen restaurants
+In a food-ordering app, for every open restaurant within the user's delivery range the model estimates the click probability if displayed. The app records whether the user clicked only for real impressions. The model is retrained weekly on the same data. Prediction quality on recorded impressions has improved. Among eligible restaurants, new ones are shown less than established ones. The team may change the display policy in at most $5\%$ of requests.
 
 
-**Question.** Proposal: add training rows with label “positive” for eligible restaurants that were never shown. Effect on predicted scores and future share of impressions for new places? Why is better calibration on logged displays insufficient to judge this?
+### (a) Synthetic positives for restaurants never shown
 
 
-*What is being asked.* Synthetic rows fight selection bias — but may distort probabilities if done naively.
-
-**Notation hint.** Eligible-but-unshown restaurants.
-
-*Watch the notation.* Synthetic labels can over-correct.
-
-**In words.** In words: logs omit counterfactual displays.
-
-**Warm-up.** Warm-up: if a restaurant never appears, empirical CTR is undefined; imputing positive labels pushes mass onto hidden items.
-
-**Step 1.** Injecting positives for unseen eligible restaurants inflates their estimated CTR/calibration, raising scores and exploration pressure — may increase their impression share after retrain if the ranker uses those scores.
+**Question.** A team member proposes adding, for eligible restaurants that were not displayed, a sample with a synthetic positive (click) label to the training data. What effect can this have on the estimated click probability for new restaurants and on their share of next week's impressions? Why is better performance on recorded impressions not enough to examine this effect? (2 pts)
 
 
-*This is inverse-propensity-style optimism — can help cold start or over-correct.*
+*What is being asked.* Think about what the labels say when there is no real evidence, and about which restaurants appear in the evaluation data at all.
 
-**Step 2.** Logged-display metrics ignore counterfactual “what if we had shown them”; improvement on shown restaurants can coexist with unfair suppression of new ones.
+**Notation hint.** CTR click-through rate; calibration; impression.
 
+*Watch the notation.* Synthetic labels are assumptions; evaluation logs miss unshown restaurants.
 
-*Need off-policy eval or experiments touching the $5\%$ exploration bucket.*
+**In words.** In words: fake positives inflate new restaurants' scores and their exposure, and the usual metric cannot show it.
 
-**Corner case.** If synthetic weight is too high, model may over-promote low-quality new venues — monitor post-click outcomes.
+**Warm-up.** Warm-up: a new restaurant has $0$ impressions and $0$ clicks. Adding one fake click gives it a nonzero, inflated click rate that no real user produced.
 
-**Putting it together.** Synthetic positives lift hidden-eligible scores and future share; logged metrics alone miss unseen-arm bias.
-
-
-### (b) $5\%$ exploration experiment
+**Step 1.** Fake positives are not observed behaviour. They push the model's estimated click probability for new restaurants *up*, so they become miscalibrated (overestimated) relative to the true click rate.
 
 
-**Question.** Design a $\le5\%$ display policy change to estimate effect of training with synthetic labels on new-restaurant scores vs overall calibration. How pick request/restaurant/slot, what to log, compare two models to real CTR, and what product metric for launch with geographic reporting?
+*The model learns "unseen $\Rightarrow$ clicked", which is an assumption, not data.*
+
+**Step 2.** Because the ranker shows what it scores highly, new restaurants would likely be shown more next week, so their impression share rises. If the true click rate is lower, users are shown many weak options: wasted impressions and a hit to the product metric. The loop can also lock in whatever the fake labels say.
 
 
-*What is being asked.* I need randomization unit, logging for off-policy evaluation, and guardrails.
+*Scores drive exposure, exposure drives data, data drives scores.*
 
-**Notation hint.** $5\%$ randomized exploration bucket.
-
-*Watch the notation.* Log propensities for unbiased CTR.
-
-**In words.** In words: experiment supplies labels missing from logs.
-
-**Warm-up.** Warm-up: epsilon-greedy on $5\%$ traffic showing a random eligible restaurant measures true CTR unbiasedly at cost.
-
-**Step 1.** Randomize $5\%$ of sessions to exploration slots: sample restaurant from eligible pool (stratified by new vs old), force display, log propensity, position, features, click. Rest $95\%$ production ranking.
+**Step 3.** Quality on recorded impressions cannot judge this: those logs contain only restaurants that were shown, chosen by the old policy, so new restaurants are rare and unrepresentative there; the effect we care about (what would have happened if they had been shown) never appears in that evaluation. Better metrics on shown restaurants can coexist with a worse estimate for unseen ones.
 
 
-*Exploration must be randomized, not deterministic bias toward synthetic-labeled model only.*
+*Selection bias in what gets recorded: the test is missing the cases of interest.*
 
-**Step 2.** Train $M_0$ on vanilla logs, $M_1$ with synthetic positives; score same held-out exploration impressions; compare predicted $p$ vs empirical CTR and Brier on exploration slice for new restaurants.
+**Corner case.** One could instead add pseudo-observations as a small *prior* with an honest uncertainty (e.g. a Beta prior), but that is still an assumption to be tested against real exposure.
 
-
-*Exploration slice supplies unbiased labels for hidden arms.*
-
-**Step 3.** Product metric: incremental orders per 1k users with LTV guardrails; report by city/region on exploration traffic. Launch if new-restaurant calibration and order rate improve without harming incumbents beyond tolerance.
+**Putting it together.** Synthetic positives inflate predicted click probability for new restaurants and raise their next-week impression share; recorded-impression metrics cannot see this because unseen restaurants are mostly missing there. Real exposure data are needed.
 
 
-*Geo slices catch localized supply effects.*
+### (b) A $\le5\%$ experiment
 
-**Corner case.** If exploration slots are bottom-of-list, CTR underestimates true appeal — fix position in design.
 
-**Putting it together.** $5\%$ randomized displays; log propensities; compare models on exploration; launch on orders/LTV with geo breakdown.
+**Question.** With a display-policy change in at most $5\%$ of requests, design an experiment to see what effect a model trained with synthetic labels has on the click-probability estimate for new restaurants, and whose estimates are closer to the real click rate. Explain how you choose the request, restaurant and display position. What data do you record, and how do you compare the two models' predictions with the real click rate? Propose one product metric for the display decision and say to which geographic breakdown you report results. (4 pts)
+
+
+*What is being asked.* A small randomised exploration to get unbiased click data for new restaurants, then a calibration comparison of the two models on that data.
+
+**Notation hint.** Propensity = probability of the chosen display; Brier score.
+
+*Watch the notation.* Randomise request, restaurant and position, and log the propensity.
+
+**In words.** In words: a small random exploration slice gives unbiased clicks to check which model is calibrated.
+
+**Warm-up.** Warm-up: in $1{,}000$ exploration requests a new restaurant is shown in position $3$; $20$ users click, real rate $2\%$. Model $M_0$ said $1.5\%$, model $M_1$ (synthetic labels) said $6\%$; $M_0$ is closer.
+
+**Step 1.** Choose requests: randomly select $\le5\%$ of requests (by user or session, uniformly, stratified by city). In them insert one eligible *new* restaurant, chosen uniformly at random from the eligible new restaurants, into a randomly chosen slot among the top positions, with the usual page otherwise. The other $95\%$ run the production policy.
+
+
+*Random choice of request, restaurant and position breaks the link between exposure and score, so click rates can be compared without selection bias.*
+
+**Step 2.** Record per exposure: request id, user and time, restaurant, position, the selection probability (propensity) of this restaurant and slot, both models' predicted click probabilities *at display time* ($M_0$ trained on normal logs, $M_1$ with synthetic labels), and whether the user clicked (and ordered).
+
+
+*Logging propensities allows reweighting later and logging both predictions allows a paired comparison on the same exposures.*
+
+**Step 3.** Compare predictions with the real click rate on these exposures: for each model, calibration curve and mean predicted versus observed CTR (overall, by position, by city and by restaurant age), plus Brier score or log-loss. The model with lower calibration error and Brier score on the exploration data is closer to the real click rate; give intervals by bootstrap over requests.
+
+
+*Calibration is the right target here: we ask whether the number matches reality, not only whether the ranking is good.*
+
+**Step 4.** Product metric: orders per $1{,}000$ sessions (or revenue per session), with guardrails (delivery time, cancellations, effect on established restaurants). Report by city or delivery zone (geographic breakdown), because supply density and demand differ.
+
+
+*A display decision is judged by what customers order, and effects differ by market.*
+
+**Corner case.** Position effects are strong, so also report CTR per position or randomise the position; with too few new restaurants in a small city the intervals will be wide: pool across cities and stratify.
+
+**Putting it together.** Randomise $5\%$ of requests, pick a new restaurant and slot at random, log propensity, positions and both models' predictions, compare calibration (mean predicted vs observed CTR, Brier) on those exposures. Product metric: orders per $1{,}000$ sessions, reported per city/zone.
 
 
 ---
 
 ## Problem 7. Data quality before training (6)
 
-Shipment table (calendar dates as 1–10 within a month). Train at end of day $6$; test orders registered after day $6$. Late flag if actual delivery day $>$ promised day. Label file available at registration; promised delivery day known at delivery.
+A shipping team wants to predict, when an order is registered, whether it will arrive more than one day after its promised date. The day numbers are in one month. Table (order, registration day, promised date, actual delivery, shipping cost, file label): O101: $1,3,3,40$, label $0$. O102: $2,4,6,50$, label Yes (appears twice). O103: $3,4,5,-20$, label $0$. O104: $4,6,8,30$, label $1$. O105: $7,8,10,45$, label $1$. O106: $8,9,10,60$, label $0$.
 
 
-### (a) Row-level fixes
+### (a) Which rows need review or repair
 
 
-**Question.** List rows needing review/fix with actions and assumptions.
+**Question.** Using order IDs, say which rows need review or repair and what you do with each case. Write your assumptions. (2 pts)
 
 
-*What is being asked.* I scan each order id for timeline, cost, and label sanity.
+*What is being asked.* Check each row against the definition of the label and against basic validity.
 
-**Notation hint.** Order ids $O101$–$O106$; calendar days.
+**Notation hint.** Label rule: late $=1$ iff delivery $-$ promised $>1$ day.
 
-*Watch the notation.* Duplicates and negative cost are red flags.
+*Watch the notation.* O102 duplicate and "Yes"; O103 negative cost.
 
-**In words.** In words: clean rows before any split.
+**In words.** In words: check each row against the label rule and basic validity, and state assumptions.
 
-**Warm-up.** Warm-up: promised day $3$, actual $3$ $\Rightarrow$ not late.
+**Warm-up.** Warm-up: assume label $=1$ iff (actual delivery $-$ promised date) $>1$ day. O101: $0$ days late $\to0$.
 
-**Step 1.** $O101$: file flag $0$ — verify encoding; if means “unknown,” impute or drop from supervised set with reason.
-
-
-*Do not silently coerce unknown to negative.*
-
-**Step 2.** $O102$ duplicate rows (days $2$ and $6$ actual) — dedupe to one registration; pick earliest registration or latest correction per business rule; one row leaked if both kept.
+**Step 1.** Lateness $=$ actual $-$ promised: O101 $0$, O102 $2$, O103 $1$, O104 $2$, O105 $2$, O106 $1$. With "more than one day" the labels should be $0,1,0,1,1,0$. The file agrees (O102 as Yes $=1$), so the labelling rule is consistent; O103 and O106 are exactly one day late and correctly $0$.
 
 
-*Duplicates inflate weight and can straddle train/test.*
+*Boundary cases ($=1$ day) are where a strict-versus-nonstrict mistake would show up, and here they are fine.*
 
-**Step 3.** $O103$: negative cost $-20$ — data entry sign error; flip sign or null and audit carrier credit notes.
-
-
-*Negative shipping breaks cost-sensitive models.*
-
-**Step 4.** $O105,O106$: register after day $6$ — fine for test; ensure training snapshot on day $6$ excludes them.
+**Step 2.** O102 is duplicated: keep one row (assume the rows are identical copies, same time stamps) and drop the other; otherwise it is double-weighted and, in a random split, can sit in both train and test. Its label is written as Yes: normalise to $1$.
 
 
-*Temporal cutoff is part of feature/label contract.*
+*Duplicates and inconsistent encodings are classic silent bugs.*
 
-**Corner case.** If month wraps year boundary, calendar ints need month context — state assumption “same month.”
-
-**Putting it together.** Fix $O102$ dup, $O103$ cost sign, clarify $O101$ flag; hold out post-day-$6$ registrations for test.
+**Step 3.** O103 has shipping cost $-20$: invalid for a cost. Assume a sign error or a refund: check the source; if unresolved set the cost to missing and impute, or keep the row only with the cost flagged. Do not train on a negative cost silently.
 
 
-### (b) Leak paths from table columns
+*I cannot know which one it is without the source system, so I state the assumption and the fallback.*
+
+**Step 4.** Also check the columns: actual delivery and the label are known only *after* delivery, so they must not be used as features for a prediction made at registration.
 
 
-**Question.** How can table columns leak the late label or inflate test scores? Tie to prediction time and available columns.
+*This is the leakage point discussed in (b).*
+
+**Corner case.** If the real definition were "late by at least one day", O103 and O106 would flip to $1$; the stated assumption matters.
+
+**Putting it together.** Fix O102 (drop the duplicate, Yes$\to1$), review O103 (cost $-20$ invalid), check the label rule (all other rows consistent), and keep actual delivery out of the features.
 
 
-*What is being asked.* Leakage uses information not known at the decision time you claim to simulate.
-
-**Notation hint.** Prediction time vs delivery time columns.
-
-*Watch the notation.* Actual delivery leaks late label.
-
-**In words.** In words: freeze as-of registration features.
-
-**Warm-up.** Warm-up: actual delivery day after registration is unknown at cart time — cannot be a feature for early prediction.
-
-**Step 1.** Using actual delivery day as input at registration time leaks the target (late $\Leftrightarrow$ actual$>$promised).
+### (b) How could information leak?
 
 
-*Target-derived fields are direct leakage.*
-
-**Step 2.** Promised day at delivery is OK for post-hoc audit but not for “at registration” prediction unless promised day is fixed at registration — here promised column may update at delivery ($O104$ actual $8$, promised $6$).
+**Question.** How can information leak in this dataset and what effect can it have on the validity of the test result? Answer with attention to the time of prediction and the table's columns. (2 pts)
 
 
-*If promise moves after registration, training on final promise mismatches deployment.*
+*What is being asked.* Leakage means the model sees at training or test time something it would not have at prediction time or something that duplicates the test.
 
-**Step 3.** File flag “Yes” on $O102$ might be entered after outcome — if training includes post-outcome edits, AUC inflates.
+**Notation hint.** Target leakage, duplicate leakage, temporal leakage.
 
+*Watch the notation.* Prediction time is registration day.
 
-*Version features by as-of registration timestamp.*
+**In words.** In words: anything known only after delivery, duplicates and future rows can inflate the test score.
 
-**Corner case.** Random train/test row split without time would put $O105$ in train and leak future ops patterns.
+**Warm-up.** Warm-up: a column "actual delivery $-$ promised" gives the label exactly; a model using it scores $100\%$ in testing and is useless at order time.
 
-**Putting it together.** Ban post-outcome fields; freeze promised-day policy at prediction time; time-based split.
-
-
-### (c) Train day $6$, test after; groups
+**Step 1.** Target leakage: *actual delivery* (and anything derived, such as lateness) is determined after the prediction moment, and the label is a function of it. Used as a feature, test accuracy is inflated while the real system, which does not know the delivery date yet, cannot supply it.
 
 
-**Question.** Train through end of day $6$ on orders registered $\le6$; test on later registrations. Flag fixed at delivery available; $O103$ recovered. Which ids train vs test vs neither? Risk of shuffled file split?
+*Prediction time is registration day; only information at or before it is allowed.*
+
+**Step 2.** Duplicate leakage: O102 appears twice; a random split can put one copy in train and the other in test, so the model is tested on a row it has memorised.
 
 
-*What is being asked.* Registration day defines eligibility; label uses delivery-time knowledge appropriately scoped.
+*The test set is no longer unseen.*
 
-**Notation hint.** Train register $\le6$; test $>6$.
-
-*Watch the notation.* Random row split is unsafe.
-
-**In words.** In words: time split mirrors deployment.
-
-**Warm-up.** Warm-up: register day $7$ $\Rightarrow$ test only.
-
-**Step 1.** Train: $O101$–$O104$ (register $\le6$). Test: $O105,O106$. Neither if duplicate $O102$ row discarded or $O103$ quarantined until fixed.
+**Step 3.** Temporal leakage: a random split mixes later orders into training and tests on earlier ones, using future information (and a label such as O104's that is only known at day $8$) to predict the past; the real use is forward-looking.
 
 
-*$O102$ duplicate must not land in both splits.*
+*Test results then overstate performance for live orders.*
 
-**Step 2.** Shuffled row split could put high-register-day orders in train and leak future seasonality; also duplicates cross-split.
+**Corner case.** Shipping cost and promised date are known at registration, so they are allowed, provided the cost was not edited after delivery (check the cost column's time stamp).
+
+**Putting it together.** Leaks: actual delivery (target leakage), duplicate O102 across train/test, and a random time-blind split. All inflate test accuracy and break validity of the test result for live orders.
 
 
-*Temporal split mimics deployment after day $6$.*
+### (c) Train at the end of day 6, test afterwards
 
-**Corner case.** If training uses label file available only at delivery, fit only on orders delivered before snapshot end — else soft leakage.
 
-**Putting it together.** Train $\{O101,O104\}$ plus one cleaned $O102$; test $\{O105,O106\}$; avoid random row split.
+**Question.** You train the model at the end of day $6$ and test it on orders registered afterwards. Assume each order's label is available on its delivery day and that, by the end of day $6$, the valid cost at registration time of order O103 has been recovered. Write the IDs of each set and say which order falls in neither set. What risk does a random split of the raw file's rows pose for the test? (2 pts)
+
+
+*What is being asked.* Split in time, respecting when labels become known.
+
+**Notation hint.** Train set, test set, "neither".
+
+*Watch the notation.* A label exists only from the delivery day.
+
+**In words.** In words: train on orders registered and delivered by day $6$, test on those registered later; O104 has to wait.
+
+**Warm-up.** Warm-up: at the end of day $6$ an order is a usable training example only if it was registered by then *and* already delivered, so that its label is known.
+
+**Step 1.** Train: registered $\le6$ and delivered $\le6$: O101 (delivered day $3$), O102 (day $6$, counted once) and O103 (day $5$, with its valid cost). Test: registered after day $6$: O105 (day $7$) and O106 (day $8$).
+
+
+*Delivery day is the day the label appears.*
+
+**Step 2.** O104 is registered on day $4$ (so not a test order) but delivered on day $8$, so its label is unknown at the end of day $6$ (so not a training example either): it falls in **neither** set.
+
+
+*This is the delayed-label gap that a naive "registered $\le6$ goes to train" would miss, and would silently use a label from the future.*
+
+**Step 3.** A random split of the raw rows can put the duplicate O102 in both sets, mixes future orders into training, and can use labels that were not yet available (O104). The test then no longer imitates deployment.
+
+
+*A temporal split plus de-duplication makes the test a rehearsal of real use.*
+
+**Corner case.** If the label of O102 only appeared on day $6$ after the training snapshot, it would also drop out; the snapshot time matters.
+
+**Putting it together.** Train $=\{$O101, O102, O103$\}$; test $=\{$O105, O106$\}$; O104 is in neither (registered day $4$, label only on day $8$). Random row splits risk duplicate and future leakage and inflate the test score.
 
 
 ---
 
-## Problem 8. Reproducibility and release forensics (6)
+## Problem 8. Rebuilding and evaluating a released version (6)
 
-A new speech model shipped alongside changed input preprocessing. Week two: share of cancelled orders without alert rises. Data unversioned; cannot reconstruct exact training/eval sets. Both model weight files exist; training config and matching preprocessing unknown.
-
-
-### (a) Why forensics fail and what to log
+A store released a new version of its order-cancellation prediction model; simultaneously it changed the input preparation method. In week two the team sees that the share of cancelled orders without a warning has gone up. The data were not versioned and the exact dataset of each run cannot be recovered. The code version and the weight files of both models are available, but the training settings and the input-preparation version belonging to each weight file are unknown.
 
 
-**Question.** Why is root-cause hard with current artifacts? For future runs, what to record per experiment and how to link to the served version?
+### (a) Why diagnosis is hard, and what to record
 
 
-*What is being asked.* Without lineage, “which data + which code built this checkpoint?” is unanswerable.
-
-**Notation hint.** Lineage: code, data hash, preprocess version.
-
-*Watch the notation.* Weights alone omit tokenizer/preprocess.
-
-**In words.** In words: registry must point to build graph.
-
-**Warm-up.** Warm-up: same weights with different tokenizer $\Rightarrow$ different live behavior.
-
-**Step 1.** Hard because: unversioned data, unknown preprocessor tied to each checkpoint, missing random seeds and data snapshot hashes, no join key from serving traffic to build id.
+**Question.** Why is it difficult to diagnose the cause of the drop with the existing records? For future releases, what information do you record for each run and how do you link it to the version being served? (3 pts)
 
 
-*Ops metric moved but experiment graph is disconnected.*
+*What is being asked.* Two changes happened together and the evidence for each is gone. I must say what I would store so that this never happens again.
 
-**Step 2.** Log per training run: git SHA, dependency lockfile, data manifest (paths, hashes, row counts), feature/preprocess graph version, hyperparameters, eval set id, metrics, artifact URI, promotion decision.
+**Notation hint.** Experiment tracker, model registry, `model_version`.
 
+*Watch the notation.* Two simultaneous changes cannot be separated after the fact.
 
-*Manifests must be immutable objects, not mutable folders.*
+**In words.** In words: confounded changes and lost versions, so record everything needed to rerun and link it to what is served.
 
-**Step 3.** Serving link: model registry id, canary percentage timeline, request-level `model_version` + `preprocess_version` in logs for shadow replay.
+**Warm-up.** Warm-up: if a recipe changed both the flour and the oven and the old recipe is lost, you cannot tell which change spoiled the cake.
 
-
-*Enables diffing week-two traffic against known builds.*
-
-**Corner case.** If only weights are saved, you can offline-score a small replay set but cannot prove training parity.
-
-**Putting it together.** Log code+data+preprocess hashes and bind registry ids to traffic for every release.
+**Step 1.** Confounding: model and preprocessing changed at the same time, so the effect of either cannot be separated; no way to rerun the old model on the old inputs because the data snapshot, the preprocessing version and the training settings (hyperparameters, seed) are missing; and the cancelled-without-warning rate may also have changed because of the real world (season, promotions), which a clean A/B or holdout would have separated.
 
 
-### (b) Pre-deploy gate and per-prediction audit
+*With no control group and no reproducible runs there is nothing to compare against.*
+
+**Step 2.** Record per run: code commit, data snapshot id and hash (queries, time range, row counts), preprocessing version/config, training hyperparameters and seed, environment and library versions, evaluation set id and metrics, and the weight file's hash, all in an experiment tracker / model registry.
 
 
-**Question.** Define shared holdout, quality metric, acceptance rule for CI, and per-prediction fields to score each version after orders finalize.
+*These make the run reproducible and the result traceable.*
+
+**Step 3.** Link to serving: the registry gives each model a version id; the deployment records which model version and preprocessing version are live; every prediction log carries `model_version` and `preprocess_version` (and a request id), so each served prediction maps back to its run; release one change at a time or behind a canary.
 
 
-*What is being asked.* Gate stops bad releases; post-hoc fields attribute outcomes to builds.
+*Without version ids in the prediction log, a drop cannot be attributed to a release.*
 
-**Notation hint.** Frozen holdout + delayed outcome join keys.
+**Corner case.** Even with versions, data drift over time can look like a model regression; keep the same evaluation set across versions.
 
-*Watch the notation.* Store `request_id` on every score.
-
-**In words.** In words: CI gate + post-label evaluation.
-
-**Warm-up.** Warm-up: acceptance might require cancellation-without-alert rate not rise $>x\%$ on holdout.
-
-**Step 1.** Holdout: frozen labeled orders from last month, stratified by region/channel. Metric: precision on alert-worthy cancels + calibration of risk score. Accept if $\Delta$ metric within CI vs production baseline and latency within SLA.
+**Putting it together.** Hard because two changes are confounded and data/settings/preprocessing versions are lost. Record commit, data snapshot hash, preprocessing and training config, seed, environment, eval set, metrics, artifact hash; log model and preprocessing version with each served prediction.
 
 
-*Same set for every candidate build — comparable apples.*
-
-**Step 2.** Per prediction log: `request_id`, `model_version`, `preprocess_version`, timestamp, features hash, score, alert fired, eventual outcome label when order completes.
+### (b) An automated pre-release test
 
 
-*Outcome joins days later — store keys for delayed label attachment.*
+**Question.** For an automated test before release, define the shared evaluation set, the quality metric and the acceptance condition. Along with each prediction, what information do you record so that after the order status is final you can compute the metric separately for each version? (3 pts)
 
-**Corner case.** If holdout drifts seasonally, refresh quarterly but version the holdout id.
 
-**Putting it together.** CI on frozen holdout; log versioned scores + join keys for delayed outcome evaluation.
+*What is being asked.* A gate that runs before every release, and the log fields that make after-the-fact monitoring per version possible.
+
+**Notation hint.** Paired evaluation, recall at fixed alert rate, acceptance margin.
+
+*Watch the notation.* Labels arrive late; join by order id once final.
+
+**In words.** In words: a frozen paired eval set with a gate on recall at fixed alerts, plus version-tagged prediction logs.
+
+**Warm-up.** Warm-up: gate rule "the new model must catch at least as many cancellations as the old one at the same warning rate on the same orders".
+
+**Step 1.** Evaluation set: a frozen, versioned set of recent orders with final outcomes (cancelled or not), stratified so important slices (region, channel, new customers) are represented, identical for old and new model and passed through each model's own preprocessing.
+
+
+*Using the same orders is what makes the comparison paired.*
+
+**Step 2.** Quality metric: recall of cancellations at a fixed warning rate (equivalently precision at a fixed number of alerts), plus PR-AUC and calibration. Acceptance: new $\ge$ old minus a small margin on the main metric (lower confidence bound above the margin) and no slice worse than a tolerance; latency and schema checks pass.
+
+
+*Fixing the alert volume keeps the comparison fair because warnings cost handling effort.*
+
+**Step 3.** Log with every prediction: request/order id, timestamp, `model_version`, `preprocess_version`, input features (or a hash and a pointer), score, threshold and alert decision. After the order status is finalised, join the outcome by order id and compute the metric per version (and per slice).
+
+
+*Labels arrive later; the join key and version ids are what allow honest per-version metrics.*
+
+**Corner case.** If cancellations arrive late, wait for a maturity window before computing recall, and monitor proxy metrics (score distribution, alert rate) meanwhile.
+
+**Putting it together.** Gate on a frozen paired eval set: recall at fixed alert rate (and PR-AUC) not worse than old by a margin overall and per slice. Log order id, time, model and preprocessing versions, features/hash, score, alert flag; join the final status later and compute per version.
 
 
 ---
 
-## Problem 9. Geographic reporting after a center move (6)
+## Problem 9. Regional report after a centre moves (6)
 
-Support reports misroute rate = wrong sorts / total requests per region. Center $A$ is North through end of day $1$, moves South from day $2$. Center $B$ stays North both days. Eight day$\times$center$\times$shift rows with counts provided.
+A backup system reports the classification error rate of requests for each region: wrong classifications in a subset divided by the total number of requests of the same group. Centre $A$ belongs to the North subset on both days. Centre $B$ is North on day $1$ and moves to South from the start of day $2$. Rows (day, centre, interval: requests, wrong): day 1: $A$ before noon $40$, $16$; $A$ after noon $20$, $8$; $B$ before noon $30$, $3$; $B$ after noon $10$, $1$. Day 2: $A$ before noon $30$, $12$; $A$ after noon $30$, $12$; $B$ before noon $10$, $1$; $B$ after noon $30$, $7$.
 
 
-### (a) Two definitions of North rate
+### (a) North error rate in two ways
 
 
-**Question.** Compute North misroute rate for each day two ways: (1) region at request time; (2) use day-$2$ center geography for both days. Report pp change day $1\to2$ each way and which operational question each answers.
+**Question.** Compute the North error rate for the two days in two ways. First, place each centre in the region it belonged to when the request was registered. Second, take the centres' regions on day $2$ as the basis for reporting both days. In each way write the change in percentage points. What question about North's performance does each way answer? (2 pts)
 
 
-*What is being asked.* Mixing migrating centers with fixed regions creates Simpson-style effects — I must show arithmetic.
+*What is being asked.* Same data, two definitions of who is "North". Compute both and explain what each one is for.
 
-**Notation hint.** North counts; request-time vs fixed map.
+**Notation hint.** Way 1: region as at registration; way 2: today's regions for both days; pp.
 
-*Watch the notation.* Migrating center changes denominators.
+*Watch the notation.* Way 1 mixes composition change into the rate.
 
-**In words.** In words: same numbers, opposite trends.
+**In words.** In words: $28\%\to40\%$ versus $40\%\to40\%$; one is a snapshot, the other a like-for-like trend.
 
-**Warm-up.** Warm-up: day $1$ North includes all of $A$ and $B$; day $2$ North is only $B$ if geography follows current map.
+**Warm-up.** Warm-up: North$=\{A,B\}$ on day $1$ and $\{A\}$ on day $2$ in the first way; North$=\{A\}$ on both days in the second.
 
-**Step 1.** Method 1 (at request): Day $1$ North totals $28$ wrong / $100$ requests $=28\%$. Day $2$ North (only $B$) $8/40=20\%$. Change $-8$ pp — looks like improvement.
+**Step 1.** Way 1 (region at registration time). Day 1 North $=A+B$: wrong $16+8+3+1=28$ of $40+20+30+10=100$ requests, so $28.0\%$. Day 2 North $=A$ only: wrong $12+12=24$ of $60$, so $40.0\%$. Change $=+12.0$ pp.
 
 
-*North shrinks when $A$ leaves — denominator composition shifts.*
+*On day 2 centre $B$ is in the South, so its requests no longer count toward North.*
 
-**Step 2.** Method 2 (freeze day-$2$ map on both days): North is always $B$ only. Day $1$: $4/40=10\%$; Day $2$: $8/40=20\%$. Change $+10$ pp — deterioration.
+**Step 2.** Way 2 (day-2 regions for both days). North $=A$ on both days. Day 1: $(16+8)/(40+20)=24/60=40.0\%$. Day 2: $24/60=40.0\%$. Change $=0.0$ pp.
 
 
-*Holds geography fixed so $A$’s day-$1$ errors leave the North bucket.*
+*Fixing the membership removes any change caused by who is in the group.*
 
-**Step 3.** Method $1$ answers “how is the North region doing as defined today?” Method $2$ answers “how did the stable North footprint perform, holding boundaries constant?”
+**Step 3.** Questions: Way 1 asks "how does the North region, as it was defined each day, look?" It reports what the operation of that day contained, but the rate also moves purely because the membership changed ($B$'s low error rate $10\%$ left the group). Way 2 asks "how did today's North centres perform over time?", a like-for-like trend: $A$ itself did not get better or worse.
 
 
-*Executive slides pick different stories — declare definition.*
+*Way 1 is a snapshot; way 2 is a trend of a fixed set.*
 
-**Corner case.** Partial-day moves need hour-level keys — table uses day shifts only.
+**Corner case.** Neither is wrong; they answer different questions. A headline of "North got $12$ pp worse" would be misleading, because the real change is a change in composition.
 
-**Putting it together.** Request-time: $28\%\to20\%$ ($-8$ pp); fixed map: $10\%\to20\%$ ($+10$ pp); questions differ.
+**Putting it together.** Way 1: $28\%\to40\%$ ($+12$ pp). Way 2: $40\%\to40\%$ ($0$ pp). Way 1 = region as operated each day (mixes in composition); way 2 = fixed set of today's North centres (true performance trend).
 
 
-### (b) After-noon slot only
+### (b) Only the "after noon" interval
 
 
-**Question.** Using request-time geography, compute North misroute for each day on after-noon rows only; extract center $B$ rate; explain how center mix drives gap vs part (a).
+**Question.** Taking the centres' region at registration time, consider only the "after noon" interval. Compute North's error rate for each day. Compute the same rate separately for centre $B$. How does the change in the mix of centres explain the difference between the trends of these two rates? (1 pt)
 
 
-*What is being asked.* Afternoon slice removes morning $A$ traffic on day $1$.
+*What is being asked.* Restrict to one interval and watch two rates with different membership.
 
-**Notation hint.** After-noon shift slice.
+**Notation hint.** Composition (mix) effect; Simpson-type reversal.
 
-*Watch the notation.* $B$ alone $\neq$ blended North.
+*Watch the notation.* Different membership makes group rates move for different reasons.
 
-**In words.** In words: composition drives Simpson effects.
+**In words.** In words: North rises because the good centre left; $B$'s worsening shows in South.
 
-**Warm-up.** Warm-up: day $1$ pm North = $A$ pm + $B$ pm requests.
+**Warm-up.** Warm-up: after noon on day 1, North $=A$ ($8/20$) plus $B$ ($1/10$).
 
-**Step 1.** Day $1$ after noon (North): $(8+1)/(20+10)=9/30=30\%$. Day $2$ after noon (North = $B$ pm only): $7/30\approx23.3\%$.
+**Step 1.** North after noon, day 1: $(8+1)/(20+10)=9/30=30.0\%$. Day 2 (North $=A$ only): $12/30=40.0\%$. Change $=+10.0$ pp.
 
 
-*$A$ still North on day $1$ pm; absent day $2$ pm North.*
+*Day-2 North has no $B$ rows.*
 
-**Step 2.** Center $B$ alone: day $1$ pm $1/10=10\%$; day $2$ pm $7/30\approx23.3\%$.
+**Step 2.** Centre $B$ after noon: day 1 $1/10=10.0\%$; day 2 $7/30=23.3\%$ (now reported under South). Change $=+13.3$ pp.
 
 
-*$B$ worsened while blended North pm moved $30\%\to23.3\%$ because $A$ left the pool.*
+*$B$'s own error rate also rose, but the region it is reported under changed.*
 
-**Step 3.** Composition: day $1$ pm North blended a mediocre $A$ with good $B$; day $2$ pm North is only worse $B$ — Simpson/migration mixes centers.
+**Step 3.** Mix: $A$ is steady at $40\%$ ($8/20$ and $12/30$). On day 1 the better centre $B$ ($10\%$) sat in North and pulled its average down to $30\%$; on day 2 it left, so North equals $A$'s $40\%$. The $+10$ pp is composition ($B$ leaving), while $B$'s own $+13.3$ pp deterioration shows up in South.
 
 
-*Aggregate pm rate is not center $B$ rate.*
+*Two rates with different membership can move in the same direction for different reasons (a Simpson-type effect).*
 
-**Corner case.** If after-noon volume differs, prefer rate not counts when comparing.
+**Corner case.** If $B$ had not worsened, North would still rise $30\%\to40\%$, because only $B$'s departure drives it.
 
-**Putting it together.** North pm: $30\%\to23.3\%$; $B$ pm: $10\%\to23.3\%$; mix explains gap vs headline.
+**Putting it together.** North after noon: $30\%\to40\%$ ($+10$ pp); $B$ after noon: $10\%\to23.3\%$ ($+13.3$ pp). North's rise comes from losing the low-error centre $B$ ($A$ constant at $40\%$); $B$'s worsening is invisible in the North rate.
 
 
-### (c) Star schema with center versions
+### (c) A star schema for both reports
 
 
-**Question.** Propose versioned center dimension, fact grain, keys, and slow-changing handling. Where to attach day-$1$ $A$ after-noon facts once day-$2$ geography loads?
+**Question.** To support both reporting methods, propose a star schema with a versioned centre dimension. Specify what each row of the fact table represents, what keys it has and what measures it stores. If centre $A$'s data for the "after noon" interval of day $1$ are loaded on day $2$, to which version of the centre dimension do you attach it? Why? (2 pts)
 
 
-*What is being asked.* SCD Type 2 captures moves without rewriting history.
+*What is being asked.* A warehouse design in which the as-of-date region and the current region can both be recovered.
 
-**Notation hint.** SCD Type 2 `center_sk`.
+**Notation hint.** Fact table grain, surrogate key, SCD type 2.
 
-*Watch the notation.* Late facts use event-time version.
+*Watch the notation.* Store counts, not rates; late rows go by event date.
 
-**In words.** In words: never rewrite history rows.
+**In words.** In words: facts keep counts per day-centre-interval, and a versioned centre dimension keeps the region history.
 
-**Warm-up.** Warm-up: fact row should carry `center_sk` valid at event time, not today’s region label only.
+**Warm-up.** Warm-up: the dimension row for centre $B$ is "North until day 1" then a new row "South from day 2". The fact row of $B$ on day $1$ points to the first row.
 
-**Step 1.** `dim_center` Type 2: `center_sk`, `center_id`, `region`, `valid_from`, `valid_to`, `is_current`. Fact `fact_request`: `request_id`, `event_ts`, `center_sk` (at request), `misroute_flag`, shift.
+**Step 1.** Fact table `fact_requests`: one row per (day, centre, half-day interval). Keys: `date_key`, `interval_key` (before/after noon), `center_key` (surrogate key of the centre *version*). Measures: `n_requests`, `n_wrong` (additive counts). Rates are computed at query time as $\sum n_{wrong}/\sum n_{requests}$; never store or average rates.
 
 
-*Join picks region active when request happened.*
+*Counts add across rows; ratios do not, so storing counts keeps every regrouping correct.*
 
-**Step 2.** Late-arriving day-$1$ $A$ pm rows on day $2$ load with `event_ts` on day $1$ $\Rightarrow$ join to `center_sk` where region=North for $A$.
+**Step 2.** Dimension `dim_center` as a slowly changing dimension type 2: `center_key` (surrogate), `center_id` (A, B), `region`, `valid_from`, `valid_to`, `is_current`. $B$ has two versions (North until day $1$, South from day $2$); $A$ has one (North). Method 1 joins facts on the version valid on the event date; method 2 joins via `center_id` to the current version.
 
 
-*Do not attach to South version — event-time integrity.*
+*One surrogate key per version lets the same facts be reported as-of and as-current.*
 
-**Corner case.** Backfills must not mutate closed `valid_to` on old rows — insert new versions instead.
+**Step 3.** A's day-$1$ after-noon rows loaded late on day $2$: attach them by the *event date* (day $1$), not the load date, to the version valid on day $1$. For $A$ that is its only version (North), so both methods agree; the same rule sends $B$'s day-$1$ rows to the North version and day-$2$ rows to the South version.
 
-**Putting it together.** Type-2 `dim_center`; facts carry `center_sk` at request time; late day-$1$ $A$ rows bind to North version.
 
+*Late-arriving facts must be placed by when the event happened, otherwise history would be rewritten by load timing.*
 
-### (d) OLTP vs OLAP here
+**Corner case.** If the region definition itself changes for historical rows (a reclassification, not a move), keep an extra `region_current` attribute or a separate mapping table so that way 2 is a join and not a data rewrite.
 
+**Putting it together.** Fact: (day, centre version, interval) with counts of requests and wrong; dim_center type 2 with surrogate key and validity dates. Late A day-1 rows go to the version valid on day 1 (A's only version, North) by event date.
 
-**Question.** Define OLTP and OLAP; where each fits recording a ticket update vs multi-month regional misroute reporting.
 
+### (d) OLTP versus OLAP
 
-*What is being asked.* Writes vs analytical scans have different engines.
 
-**Notation hint.** OLTP vs OLAP roles.
+**Question.** Define OLTP and OLAP and say in which part of the data architecture each is normally used. In this same system, for recording a request or changing its status and for producing a multi-month error-rate report by region, which type of processing is suitable? Explain your choice with reference to the read and write pattern. (1 pt)
 
-*Watch the notation.* Do not BI-scan primary OLTP.
 
-**In words.** In words: write path vs read analytics path.
+*What is being asked.* Name the two processing types and match each to a workload.
 
-**Warm-up.** Warm-up: single-row insert/update $\approx$ OLTP; scan billions for BI $\approx$ OLAP.
+**Notation hint.** OLTP, OLAP, ETL/CDC.
 
-**Step 1.** OLTP: row-oriented, ACID, low-latency CRUD on live requests — route ticket status changes. OLAP: columnar, scan-heavy aggregates — monthly misroute dashboards.
+*Watch the notation.* Different access patterns, different systems.
 
+**In words.** In words: small writes go to OLTP, big historical reports to OLAP.
 
-*Latency and consistency targets differ.*
+**Warm-up.** Warm-up: writing one parcel's status is a tiny update to one row; summing a quarter of requests by region reads millions of rows.
 
-**Step 2.** Ticket updates land in OLTP (`fact_request` staging); ETL to warehouse star schema powers OLAP reports.
+**Step 1.** OLTP (online transaction processing): many small, concurrent reads and writes of single records with fast response and consistency (ACID); lives in the operational database that serves the application. OLAP (online analytical processing): few large read-mostly scans and aggregations over history; lives in the data warehouse or analytical store, often columnar and denormalised (star schema).
 
 
-*Do not run BI scans on primary OLTP if it starves inserts.*
+*Different workloads are optimised differently, so they are usually separated.*
 
-**Corner case.** Hybrid HTAP exists but homework wants classical split.
+**Step 2.** Recording a request or changing its status: OLTP (row-level writes, low latency, many users). The multi-month error rate by region: OLAP on the warehouse (large scan, group-by, mostly reads), fed by an ETL/CDC pipeline from the OLTP database so that reporting does not slow the live system.
 
-**Putting it together.** OLTP for live request writes; OLAP/warehouse for regional history reports.
+
+*Access pattern decides the engine, and reports should not compete with live updates.*
+
+**Corner case.** A small recent report could run on the OLTP replica, but long histories and regroupings by region version belong in the warehouse.
+
+**Putting it together.** OLTP $=$ many small transactional writes/reads (operational DB): request registration and status updates. OLAP $=$ large analytical scans (warehouse): multi-month regional error-rate reports.
 
 
 ---
 
-## Problem 10. Availability from change logs (6)
+## Problem 10. Availability from change records (6)
 
-SLA: prediction service available $\ge90\%$ of each 09:00–09:30 window. Ops polls a status row every 15 minutes (09:00, 09:15, 09:30) showing current status and `last_change_time`. Status flips only on whole minutes; between polls at most one complete outage may start and end; polls happen same minute as a change if any.
+Operations must check whether the prediction service was available at least $90\%$ of the time in the half-hour window $09{:}00$--$09{:}30$. The operations table has one row per service with the current status and the time of the last status change. In the time-based method a loader reads the row every $15$ minutes. Assume status changes only at whole minutes, at most one change per minute, and each read after a change is recorded happens in that same minute. Between two reads at most one outage starts and ends. Reads: $09{:}00$ available, last change $08{:}55$; $09{:}15$ available, last change $09{:}12$; $09{:}30$ available, last change $09{:}27$.
 
 
-### (a) Polling ambiguity on the sample window
+### (a) Outages compatible with the table
 
 
-**Question.** Min/max downtime minutes compatible with the three polls; list outage intervals for each extremum; compute availability bounds; can you certify $90\%$ SLA?
+**Question.** Compute the smallest and largest outage duration compatible with the table in these $30$ minutes. For each extreme, write the start and end of the outages and compute the availability percentage. Can you decide about the $90\%$ condition with this table? (2 pts)
 
 
-*What is being asked.* Last-change timestamps bound hidden gaps between “Up” readings.
+*What is being asked.* From last-change times, reconstruct the possible outages and bound the downtime.
 
-**Notation hint.** Poll times 09:00/15/30; last_change.
+**Notation hint.** Polled status with last-change time; downtime $d$.
 
-*Watch the notation.* Availability interval not point.
+*Watch the notation.* A start at a read minute would have shown up in that read.
 
-**In words.** In words: bounds, not certification.
+**In words.** In words: bound each outage's start and get the smallest and largest downtime.
 
-**Warm-up.** Warm-up: 09:00 Up (changed 08:55); 09:15 Up (changed 09:12) $\Rightarrow$ at least one down stretch ended at 09:12.
+**Warm-up.** Warm-up: at $09{:}15$ the service is available since $09{:}12$. Before $09{:}12$ it was not available (otherwise nothing would have changed at $09{:}12$), so an outage ended at $09{:}12$.
 
-**Step 1.** Between 09:00 and 09:15: change at 09:12 to Up $\Rightarrow$ outage length $\in(0,12]$ minutes (down after 09:00 poll, up at 09:12). Between 09:15 and 09:30: change 09:27 $\Rightarrow$ another $(0,12]$ minutes.
+**Step 1.** Between $09{:}00$ and $09{:}15$: at $09{:}00$ the service was up since $08{:}55$ and no change at $09{:}00$; the next change is at $09{:}12$ (back up). So an outage ended at $09{:}12$ and began at some whole minute $s_1\in\{09{:}01,\dots,09{:}11\}$ (at $09{:}15$ nothing newer than $09{:}12$ is recorded, so no second outage in this interval). Duration $09{:}12-s_1$ is between $1$ and $11$ minutes.
 
 
-*At most one outage per inter-poll segment caps count, not duration.*
+*A start at $09{:}00$ would have been recorded in the $09{:}00$ read, which shows last change $08{:}55$.*
 
-**Step 2.** Minimum total down $\approx0$ (infinitesimal blips). Maximum $12+12=24$ minutes down in 30 $\Rightarrow$ availability $\in[20\%,100\%]$.
+**Step 2.** Between $09{:}15$ and $09{:}30$: last change $09{:}27$ (up) means an outage ended at $09{:}27$ and began at $s_2\in\{09{:}16,\dots,09{:}26\}$ (no change at $09{:}15$ or after $09{:}12$ is visible at $09{:}15$). Duration $1$ to $11$ minutes.
 
 
-*Cannot place point estimate — only bounds.*
+*Same reasoning shifted by one read.*
 
-**Step 3.** Cannot certify $90\%$ SLA from polls alone: worst case $20\%$ availability violates SLA; best case passes.
+**Step 3.** Totals: minimum downtime $1+1=2$ min (starts $09{:}11$ and $09{:}26$): availability $(30-2)/30=93.3\%$. Maximum $11+11=22$ min (starts $09{:}01$ and $09{:}16$): availability $(30-22)/30=26.7\%$.
 
 
-*Certification needs event logs, not sparse snapshots.*
+*Availability $=1-\text{downtime}/30$ min.*
 
-**Corner case.** If an outage spans three polls with no change record, assumptions break — problem states otherwise.
+**Step 4.** Decision: $90\%$ allows at most $3$ minutes of downtime. The table is compatible with $93.3\%$ (passes) and with $26.7\%$ (fails), so it cannot support a decision.
 
-**Putting it together.** Downtime $[0,24]$ min; availability $[20\%,100\%]$; SLA decision impossible on polls alone.
 
+*A condition is decidable only if every compatible scenario gives the same verdict.*
 
-### (b) Event log with start times
+**Corner case.** Even the minimum case assumes two outages exist; since a change at $09{:}12$ and $09{:}27$ to "available" is recorded, outages *did* happen, so $0$ downtime is impossible.
 
+**Putting it together.** Downtime between $2$ and $22$ min (outage $1$: start $09{:}01$--$09{:}11$, end $09{:}12$; outage $2$: start $09{:}16$--$09{:}26$, end $09{:}27$). Availability $93.3\%$ (best) to $26.7\%$ (worst): cannot decide the $90\%$ condition.
 
-**Question.** Outages logged down at 09:10 and 09:25, up at 09:12 and 09:27. True availability? What ambiguity does this fix vs polling? Fields needed per event for many services?
 
+### (b) Log-based method
 
-*What is being asked.* Interval events identify starts, not just recovery timestamps.
 
-**Notation hint.** Down at 09:10/09:25.
+**Question.** Assume a log-based method recorded the start of the two outages at $09{:}10$ and $09{:}25$ and the return times are the table's times. Compute the true availability percentage. Explain what log data removed the ambiguity of the time-based method. To repeat this calculation on several services, which fields do you keep for each event? (2 pts)
 
-*Watch the notation.* Need paired down/up events.
 
-**In words.** In words: $\approx86.7\%$ fails SLA.
+*What is being asked.* Use exact event times and say what fields make that possible at scale.
 
-**Warm-up.** Warm-up: $(09:10,09:12)$ and $(09:25,09:27)$ total 4 minutes down.
+**Notation hint.** Event log with start and return times.
 
-**Step 1.** Down $2+2=4$ minutes of 30 $\Rightarrow$ availability $26/30\approx86.7\%$ — fails $90\%$ SLA.
+*Watch the notation.* Clip outages to the window.
 
+**In words.** In words: with exact times the downtime is $4$ minutes, so availability is $86.7\%$.
 
-*Point estimate replaces interval bounds.*
+**Warm-up.** Warm-up: outage $09{:}10\to09{:}12$ is $2$ minutes; outage $09{:}25\to09{:}27$ is $2$ minutes.
 
-**Step 2.** Logs remove ambiguity about when failure started; polls only showed recoveries at 09:12 and 09:27.
+**Step 1.** Downtime $=2+2=4$ min of $30$, so availability $=26/30=86.7\%<90\%$: the condition is violated.
 
 
-*`last_change` alone is insufficient for start times.*
+*Exact start and end times give an exact duration.*
 
-**Step 3.** Per event: `service_id`, `state`, `event_type` (down/up), `event_ts`, `source`, `incident_id`; derive overlaps for multi-service dashboards.
+**Step 2.** The log records every change event with its own time, so the unknown start times (which made $2$--$22$ min possible) are known. Polling only shows the state at read times and the last change, hiding when an outage began and any short outage between reads.
 
 
-*Enables automated SLA per service.*
+*An event stream preserves the transitions, a snapshot loses them.*
 
-**Corner case.** Clock skew across hosts can reorder events — use monotonic server time.
+**Step 3.** Fields per event: `service_id`, `event_time` (and ingestion time), `old_state` and `new_state` (or event type down/up), and optionally `incident_id`, `source/host` and a sequence number for ordering and de-duplication.
 
-**Putting it together.** True availability $\approx86.7\%$ (fail SLA); log down/up pairs; store service-scoped event stream.
 
+*With these, durations are computed per service as the sum of (up $-$ down) overlaps with the window.*
 
-### (c) 240 services: poll vs log ingest
+**Corner case.** Clip outages that straddle the window edges (an outage starting at $08{:}58$ counts only from $09{:}00$), and handle a missing "up" event by an open interval to the window end.
 
+**Putting it together.** Availability $=26/30=86.7\%$ (fails $90\%$). Logs give exact start/end times, removing the polling ambiguity. Keep `service_id`, event time, old/new state (or type), and optionally incident id, source, sequence.
 
-**Question.** Option 1: poll all 240 every 5 min. Option 2: push logs, max 1 min delay, $\le960$ rows/hour ingested. Warehouse accepts 1000 rows/hour; status must refresh within 5 min; short outages must appear. One hour load? If we keep 15-min full table poll for 240 services, what breaks? Pick option.
 
+### (c) Polling versus logging for $240$ services
 
-*What is being asked.* Compare offered load to 1000 rows/hour and freshness SLA.
 
-**Notation hint.** Ingest cap 1000 rows/hr; 240 services.
+**Question.** In a system with $240$ services compare two options. Option one reads the full table of all services every $5$ minutes. In option two each log event arrives with at most one minute delay and at most $960$ log rows per hour are read. The data warehouse can receive $1{,}000$ rows per hour. Service status must be updated within at most $5$ minutes and short outages must be reported too. Compute each option's hourly load and explain which requirements are met if the full table is read every $15$ minutes. Which option do you choose? (2 pts)
 
-*Watch the notation.* 15-min poll hides short outages.
 
-**In words.** In words: events beat brute poll.
+*What is being asked.* Count rows per hour and check four requirements: warehouse capacity, status freshness $\le5$ min, short outages visible.
 
-**Warm-up.** Warm-up: $240$ services $\times$ $12$ polls/hour $=2880$ readings/hour for 5-min polling.
+**Notation hint.** Rows per hour $=$ services $\times$ reads per hour.
 
-**Step 1.** Option 1 hour load: $240\times12=2880$ poll rows $>1000$ cap — exceeds ingest unless compressed or sampled.
+*Watch the notation.* Capacity $1{,}000$ rows/h; freshness $5$ min.
 
+**In words.** In words: poll-all at $5$ min is too large, poll-all at $15$ min is too coarse, events fit.
 
-*Naive 5-min full poll overloads pipe.*
+**Warm-up.** Warm-up: $240$ rows per read, $12$ reads per hour at $5$-minute spacing.
 
-**Step 2.** Option 2: $\le960$ event rows/hour within cap; 1-min delay meets 5-min freshness if processor keeps up; captures short outages via down events.
+**Step 1.** Option 1 (poll all every $5$ min): $240\times12=2{,}880$ rows/hour $>1{,}000$: exceeds the warehouse capacity. Freshness $\le5$ min is met; short outages shorter than $5$ minutes can still fall between reads.
 
 
-*Events are sparse relative to polls.*
+*Rows per hour $=$ services $\times$ reads per hour.*
 
-**Step 3.** 15-min full poll of 240 rows per wave $=960$/hour if once per 15 min? Actually $240\times4=960$/hour — fits cap but 15-min granularity hides sub-15-min outages, violating “short outages visible.”
+**Step 2.** Option 2 (events): at most $960$ rows/hour $\le1{,}000$, so within capacity. Delay $\le1$ min $\le5$ min, so freshness is met. Each outage is recorded by its own down/up events, so durations and short outages are captured.
 
 
-*Coarse polls miss brief failures needed in report.*
+*Load grows with the number of *changes*, not with the number of services.*
 
-**Step 4.** Choose Option 2 (event log pipeline with aggregation), possibly with light heartbeat polls as backup.
+**Step 3.** Full table every $15$ min: $240\times4=960$ rows/hour $\le1{,}000$, within capacity, but the status is up to $15$ minutes old (violates the $5$-minute freshness) and outages shorter than $15$ minutes can be invisible or be known only through the last-change time (violates the short-outage requirement).
 
 
-*Meets capacity + fidelity tradeoff.*
+*Cheap enough, but too coarse for the stated needs.*
 
-**Corner case.** If every service chatsters state, 960 cap could still overflow — need aggregation at edge.
+**Step 4.** Choice: option $2$, the only one meeting all stated requirements (capacity $960\le1{,}000$, delay $\le5$ min, durations of short outages). A low-frequency full-table read as a periodic reconciliation can be added within the capacity margin of $40$ rows/hour.
 
-**Putting it together.** Pick event ingest ($\le960$/hr); 5-min poll-all exceeds 1000/hr; 15-min poll misses short outages.
+
+*Option 2 satisfies all of them; option 1 breaks the warehouse limit.*
+
+**Corner case.** If failures become bursty (many services down at once) the $960$-row cap can be exceeded in some hour, so keep a back-pressure plan.
+
+**Putting it together.** Option 1: $2{,}880$ rows/h $>1{,}000$ (fails capacity). Option 2: $\le960$ rows/h, $\le1$ min delay (meets all). $15$-min full poll: $960$ rows/h fits capacity but violates the $5$-min freshness and hides short outages. Choose option 2.
 
 
 ---
 
-## Problem 11. OLAP slice, dice, pivot, aggregates (8)
+## Problem 11. Multidimensional analysis of model compute use (8)
 
-Two-day fact table of GPU minutes by day$\times$region$\times$model version (other combos zero). Larger warehouse: $20$ centers in $4$ regions, $5$ versions, base fact one row per day$\times$center$\times$version with 30-day rolling minute series. Build aggregates $T1$ (day+region) and $T2$ (day+region+version). Dashboard runs $100$ reports/day: $x$ version-specific, $100-x$ all-version; each report scans smallest sufficient table covering full 30-day window.
+A machine-learning platform runs two versions $A$ and $B$ of a model in three regions. The warehouse stores for each combination of day, region and model version the total processing time on the graphics processor in minutes. The listed combinations are the only ones with usage; others are zero. Rows (day, region, version: minutes): day 1: North $A$ $40$, North $B$ $10$, South $A$ $20$, East $B$ $30$. Day 2: North $A$ $20$, North $B$ $40$, South $B$ $35$, East $A$ $15$. At a larger scale the platform has $20$ centres in $4$ regions and $5$ model versions. The base table has exactly one row for each (day, centre, version) over a $30$-day period. The team wants an aggregate table next to the base table: $T_1$ stores consumption by day and region, $T_2$ by day, region and version. A dashboard runs $100$ reports per day; each covers the whole $30$-day period and shows consumption by day and region. Of these $100$ reports, $x$ are for one specific version and the rest for the total of all versions. Assume each report reads all rows of the smallest available table that is sufficient to answer it.
 
 
-### (a) Slice day 2 + pivot
+### (a) Dimensions, measure, slice and pivot
 
 
-**Question.** Slice to day $2$, pivot regions on rows and versions on columns; row/column totals.
+**Question.** State the cube's dimensions and measure. Restrict the cube to day $2$ (Slice) and display it as a pivot table with regions in rows and versions in columns; compute the total of each row and column. (2 pts)
 
 
-*What is being asked.* Slice filters; pivot reshapes without changing filtered total.
+*What is being asked.* Name the cube pieces, filter to day 2, and arrange rows and columns with totals.
 
-**Notation hint.** OLAP slice/pivot on day 2.
+**Notation hint.** Cube; slice; pivot; GPU minutes.
 
-*Watch the notation.* Empty cell vs zero.
+*Watch the notation.* Row and column totals must agree.
 
-**In words.** In words: reshape filtered facts.
+**In words.** In words: filter to day $2$ and lay regions against versions with totals.
 
-**Warm-up.** Warm-up: day $2$ spend sums to $165$ minutes in the published two-day table.
+**Warm-up.** Warm-up: dimensions are what we group by (day, region, version); the measure is what we add up (GPU minutes).
 
-**Step 1.** Pivot day $2$ ($\text{minutes}$): North $A=20,B=40$; South $A=10,B=20$; East $A=40,B=35$ (other day$\times$region combos are zero). Row sums: $60,30,75$. Column sums: $A=70$, $B=95$. Grand total $165$.
+**Step 1.** Dimensions: day, region, model version. Measure: total GPU processing time in minutes (additive). Missing combinations are $0$.
 
 
-*Slice to day $2$ first; empty cells are zero GPU minutes, not “missing region.”*
+*Slice, dice and pivot all work on these three axes.*
 
-**Corner case.** If an empty cell prints blank in a BI tool, treat it as $0$ before row/column totals.
+**Step 2.** Slice day $=2$ keeps: North $A=20$, North $B=40$, South $B=35$, East $A=15$.
 
-**Putting it together.** Day-$2$ pivot: row totals $60,30,75$; column totals $70,95$; grand total $165$.
 
+*Slice fixes one dimension to a single value and removes it.*
 
-### (b) Dice version $B$ in South+East; percent change
+**Step 3.** Pivot (minutes), day 2: North: $A=20$, $B=40$, row total $60$. South: $A=0$, $B=35$, row total $35$. East: $A=15$, $B=0$, row total $15$. Column totals: $A=35$, $B=75$. Grand total $110$.
 
 
-**Question.** Dice to version $B$ in regions South and East; daily totals and $\%$ change day $1\to2$. Repeat for all three regions with $B$; explain why the two $\%$ changes differ.
+*Row totals $60+35+15=110$ equals column totals $35+75=110$ (consistency check).*
 
+**Corner case.** Zero cells (South $A$, East $B$) are real zeros, not missing data, by the problem statement.
 
-*What is being asked.* Dice is slice on two dimensions; percent change depends on which regions included.
+**Putting it together.** Day 2 pivot: North $(20,40)=60$; South $(0,35)=35$; East $(15,0)=15$; column totals $A=35$, $B=75$; total $110$.
 
-**Notation hint.** Dice regions; $\%$ change day1$\to$2.
 
-*Watch the notation.* Filter changes baseline.
+### (b) Dice and percentage change
 
-**In words.** In words: 5400\% vs 329\% story.
 
-**Warm-up.** Warm-up: day $1$ South $B$ used $30$ minutes while East $B$ was $0$; day $2$ adds East load.
+**Question.** Select the sub-cube of version $B$ in South and East (Dice). Compute each day's total consumption and its percentage change from day $1$ to day $2$. Compute the same percentage change for version $B$ in all three regions together and explain the reason for the difference between the two results. (2 pts)
 
-**Step 1.** Dice South$\cup$East, version $B$ only: day $1$ total $30+0=30$; day $2$ $20+35=55$; percent change $(55-30)/30\approx83.3\%$.
 
+*What is being asked.* Two filters on the same cube, two growth rates, and an explanation.
 
-*East appears on day $2$ in the homework table, so the dice subset is not stationary across days.*
+**Notation hint.** Dice; percentage change $(new-old)/old$.
 
-**Step 2.** All three regions, version $B$: day $1$ $10+30+0=40$ (North+South+East); day $2$ $40+20+35=95$; change $(95-40)/40=137.5\%$.
+*Watch the notation.* The filters define the number.
 
+**In words.** In words: two different sub-cubes give $+16.7\%$ and $+87.5\%$ for different reasons.
 
-*North’s large day-$2$ $B$ block ($40$) enters the wider filter but was already nonzero day $1$ ($10$).*
+**Warm-up.** Warm-up: percentage change is $(\text{new}-\text{old})/\text{old}$.
 
-**Step 3.** The two percentages differ because the numerators/denominators integrate different regions: South+East emphasizes East coming online; all-region averages in North’s $B$ trajectory ($10\to40$).
+**Step 1.** Version $B$, South and East. Day 1: South $B=0$, East $B=30$, total $30$. Day 2: South $B=35$, East $B=0$, total $35$. Change $=(35-30)/30=+16.7\%$.
 
 
-*Always state the dice filter when quoting $\%$ change — aggregation is part of the question.*
+*Day-1 South has only version $A$ and day-2 East has only version $A$, so those cells are zero.*
 
-**Corner case.** If day $1$ East $B$ were missing vs zero, define zero; here East $B=0$ on day $1$.
+**Step 2.** Version $B$, all three regions. Day 1: North $10$ + South $0$ + East $30$ $=40$. Day 2: North $40$ + South $35$ + East $0$ $=75$. Change $=(75-40)/40=+87.5\%$.
 
-**Putting it together.** South+East $B$: $\approx+83.3\%$; all three regions $B$: $+137.5\%$; filter choice changes the headline.
 
+*Adding North $B$ ($10\to40$) changes the total.*
 
-### (c) Row counts $T1$, $T2$
+**Step 3.** Reason: $B$'s workload moved from East to South and its total in those two regions barely changed ($30\to35$), while the big growth ($10\to40$, $+300\%$) happened in North, which the dice excluded. A percentage change depends on which cells you keep; a dice that drops the region where the change happened hides it.
 
 
-**Question.** Count rows in $T1$ and $T2$ for the scaled warehouse; which reports each aggregate serves.
+*Filters are part of the definition of the number.*
 
+**Corner case.** Ratios of subtotals are not the same as subtotals of ratios; always state the slice/dice with the percentage.
 
-*What is being asked.* User-scale convention uses $20$ center-groups: $T1=20\times30=600$, $T2=20\times5\times30=3000$ (vs $4$ regions $\Rightarrow$ $120$ / $600$ if region grain).
+**Putting it together.** $B$ in South+East: $30\to35$, $+16.7\%$. $B$ in all regions: $40\to75$, $+87.5\%$. The difference is the North growth $10\to40$ excluded by the dice (and the East$\to$South shift inside it).
 
-**Notation hint.** $T1,T2$ row counts 600/3000.
 
-*Watch the notation.* Match grain to report.
+### (c) Rows of base, $T_1$ and $T_2$
 
-**In words.** In words: preaggregate for scan savings.
 
-**Warm-up.** Warm-up: 30-day window $\Rightarrow$ multiply day buckets.
+**Question.** Compute the number of rows of the base table, $T_1$ and $T_2$. Explain which type of report each aggregate table is sufficient for. (2 pts)
 
-**Step 1.** Base detailed table rows $\approx20\times4\times5\times30=12{,}000$ per daily refresh grain (one series row per day-center-version).
 
+*What is being asked.* Count combinations at each level of detail.
 
-*Largest table — avoid for dashboard if possible.*
+**Notation hint.** Base table and aggregates $T_1$, $T_2$.
 
-**Step 2.** $T1$ (day+region center rollup per homework scale): $20\times30=600$ rows. Serves all-version regional rollups for $100-x$ reports.
+*Watch the notation.* Rows are products of distinct values of the kept dimensions.
 
+**In words.** In words: $3000$, $120$ and $600$ rows, and which reports each table can answer.
 
-*Coarser grain drops version dimension.*
+**Warm-up.** Warm-up: rows $=$ product of the number of distinct values of the kept dimensions.
 
-**Step 3.** $T2$ (day+region+version): $20\times5\times30=3{,}000$ rows. Serves version-specific reports needing 30-day version splits.
+**Step 1.** Base table: $30\text{ days}\times20\text{ centres}\times5\text{ versions}=3{,}000$ rows.
 
 
-*Finer than $T1$, coarser than base center grain if centers rolled to $20$ buckets.*
+*Exactly one row per combination.*
 
-**Corner case.** If dashboards need center-level drill, aggregates must be rebuilt — $T1$ hides center.
+**Step 2.** $T_1$ (day, region): $30\times4=120$ rows. $T_2$ (day, region, version): $30\times4\times5=600$ rows.
 
-**Putting it together.** $T1=600$, $T2=3000$ at stated rollup; base $\approx12{,}000$; match table to report grain.
 
+*Aggregation removes the centre dimension, and $T_1$ also removes version.*
 
-### (d) Daily rows read vs $x$
+**Step 3.** Sufficiency: $T_1$ answers only reports for the total of all versions by day and region. Version-specific reports need the version dimension, so they need $T_2$ (or the base table). $T_2$ can also answer total reports by summing versions, but it is larger.
 
 
-**Question.** For each day, total rows read using $T1$ vs $T2$ given $x$ version-specific reports; why $T2$ helps version reports; minimal $x$ where $T2$ beats raw base reads; if $x=20$, percent row reduction vs base-only.
+*A table can answer any query whose dimensions it keeps (or can aggregate away).*
 
+**Corner case.** Neither aggregate keeps the centre dimension, so any centre-level report must read the base table.
 
-*What is being asked.* Compare $100-x$ reads on $T1$ plus $x$ reads on $T2$ to $100$ reads on base ($12{,}000$ rows each).
+**Putting it together.** Base $3{,}000$, $T_1=120$, $T_2=600$ rows. $T_1$ suffices for all-version reports; $T_2$ is needed for reports for one version.
 
-**Notation hint.** $x$ version-specific reports.
 
-*Watch the notation.* Reads $=600(100-x)+3000x$.
+### (d) Rows read per day as a function of $x$
 
-**In words.** In words: $\approx91\%$ savings at $x=20$.
 
-**Warm-up.** Warm-up: one all-version report on $T1$ touches $600$ rows, not $12{,}000$.
+**Question.** For each of the two choices, $T_1$ and $T_2$, write the total number of rows read in a day as a function of $x$. For what number of reports about one version does choice $T_2$ read fewer rows than choice $T_1$? Find the smallest integer $x$. If $x=20$, by what percentage does the better choice reduce the daily rows read compared with using the base table alone? (2 pts)
 
-**Step 1.** Daily reads: $(100-x)\cdot|T1|+x\cdot|T2|=600(100-x)+3000x=60{,}000+2400x$ rows (with $|T1|=600$, $|T2|=3000$). Base-only $=100\cdot12{,}000=1{,}200{,}000$.
 
+*What is being asked.* Choice $T_1$ means the base table plus $T_1$, choice $T_2$ means the base table plus $T_2$; each report reads the smallest sufficient table available.
 
-*Version reports need $T2$ grain; aggregate reports stop at $T1$.*
+**Notation hint.** $x$ number of version-specific reports.
 
-**Step 2.** $T2$ better than base for version-specific pulls when $3000<12{,}000$ — always per report; break-even on total workload depends on $x$: savings when $60{,}000+2400x<1{,}200{,}000$ $\Rightarrow x<475$ — here any $x\le100$ benefits vs raw scans.
+*Watch the notation.* Version reports cannot be served from $T_1$.
 
+**In words.** In words: compare $12000+2880x$ with $60000$ and find the break-even.
 
-*Minimal $x$ for any version-specific need is $x\ge1$ to justify building $T2$.*
+**Warm-up.** Warm-up: with only the base table every report reads $3{,}000$ rows, so $100$ reports read $300{,}000$.
 
-**Step 3.** At $x=20$: reads $=60{,}000+48{,}000=108{,}000$ vs $1.2$M base $\Rightarrow$ reduction $(1.2\text{M}-108\text{k})/1.2\text{M}\approx91\%$ fewer rows/day.
+**Step 1.** Choice $T_1$: all-version reports ($100-x$) read $T_1$ ($120$ rows); version reports ($x$) cannot use $T_1$ and read the base table ($3{,}000$). Rows/day $=120(100-x)+3000x=12{,}000+2{,}880x$.
 
 
-*Still pay storage for multiple tables — trade precompute for scan cost.*
+*$T_1$ is smaller but incomplete for version reports.*
 
-**Corner case.** If reports need fresh minute-level spikes, aggregates may hide extrema — scope is rollups only.
+**Step 2.** Choice $T_2$: every report can be answered from $T_2$ ($600$ rows). Rows/day $=100\times600=60{,}000$, independent of $x$.
 
-**Putting it together.** Daily rows $=600(100-x)+3000x$; at $x=20$, $\approx91\%$ fewer rows than scanning base for all $100$ reports.
+
+*$T_2$ is complete for both report types.*
+
+**Step 3.** $T_2$ reads fewer rows when $60{,}000<12{,}000+2{,}880x$, i.e. $x>48{,}000/2{,}880=16.67$. The smallest integer is $x=17$ (check: $x=16$ gives $58{,}080<60{,}000$; $x=17$ gives $60{,}960>60{,}000$).
+
+
+*Below about $17$ version reports the cheap small table wins; beyond, $T_2$ wins.*
+
+**Step 4.** At $x=20$: choice $T_1$ reads $12{,}000+57{,}600=69{,}600$ rows; choice $T_2$ reads $60{,}000$ (better). Versus the base table alone ($300{,}000$) the reduction is $1-60{,}000/300{,}000=80\%$ (choice $T_1$ would give $76.8\%$).
+
+
+*Percentage reduction is $1-\text{new}/\text{old}$.*
+
+**Corner case.** If the mix changes over time, re-evaluate the break-even $x\approx16.7$; one could also keep both $T_1$ and $T_2$ and route each report to the smallest sufficient table, giving $120(100-x)+600x$.
+
+**Putting it together.** Choice $T_1$: $12{,}000+2{,}880x$ rows/day; choice $T_2$: $60{,}000$ rows/day. $T_2$ is better for $x\ge17$. At $x=20$ choice $T_2$ cuts reads by $80\%$ versus the base table alone ($60{,}000$ vs $300{,}000$).
 
 

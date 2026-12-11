@@ -117,7 +117,7 @@ def emit_md() -> str:
 def emit_tex() -> str:
     out = [r"\documentclass[11pt,a4paper]{article}", r"\input{student-walkthrough-preamble}",
            rf"\title{{{HW} -- theory solutions\\[0.35em]\large {tex_text(COURSE)}}}",
-           r"\author{Problems 1--7}", rf"\date{{{tex_text(TERM)}}}",
+           r"\author{Problems 1--11}", rf"\date{{{tex_text(TERM)}}}",
            r"\begin{document}", r"\maketitle", r"\noindent " + tex_text(INTRO), "", r"\tableofcontents", ""]
     for prob in PROBLEMS:
         sec = f"Problem {prob['num']}. {tex_text(prob['title'])} ({prob['points']})"
