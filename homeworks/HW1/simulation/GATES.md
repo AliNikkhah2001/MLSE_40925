@@ -8,13 +8,13 @@ Notebooks: `P1_AL.ipynb` (Active Learning), `P2_CL.ipynb` (Curriculum Learning),
 | ID | Part | Verdict | Evidence |
 |----|------|---------|----------|
 | H0 | Admin: name / ID | PASS | Ali Nikkhah / 405207341 in P1/P2/P3. CASE from ID: `{'seed_base': 70299, 'fn_cost': 8, 'label_cost': 20.0, 'budget': 200, 'batch': 10, 'init_pos': 5, 'area_pcts': [50, 70, 90], 'inspect_seed': 5, 'inspect_round': 5}` (matches `p1_metrics.json`). |
-| H1 | No stubs / TODOs / blank answers | CORRECT | `rg TODO|except Exception|pass` clean; no `> …` answer placeholders left in any notebook (P1.2/1.3 visual answers + human RANKING filled; RHO recomputed). |
+| H1 | No stubs / TODOs / blank answers | CORRECT | `rg TODO|except Exception|pass` clean; no `> …` answer placeholders; P1.2/1.3 rewritten for full 6-defect RANKING; RHO=0.23. |
 | H2 | Environment printed | CORRECT | Each notebook prints python/torch/numpy/device (was absent). |
 | P1.1 | dataset_summary | CORRECT | Real Kolektor: n_pool 1831 / val 500 (53 defects) / test 1004; P(≤1)=0.025, P(init_case)=0.186 (`p1_metrics.json` summary). |
-| P1.2 | pick_case_images + 1.2a–c | PASS | Code correct; 1.2a–c filled from live panels (`10309`/`12071`/`10235`) + normals (`12248`/`10370` scuff lookalikes). |
-| P1.3 | Visual ranking `RANKING` | PASS | Human order `12071` → `10309` → `10235` (bright streak → dark void → faint patch), not default DEFECT_ROWS. Recomputed Spearman `RHO=0.50` vs OOF (was 1.00 only for default order). |
+| P1.2 | pick_case_images + 1.2a–c | PASS | Picker fixed: 2 nearest defects per area-percentile of pool (targets ≈1.56/2.66/5.69%); IDs `12131`/`11250`, `10628`/`11404`, `10516`/`10258`. 1.2a–c rewritten from panels; normals `12248`/`10370`. |
+| P1.3 | Visual ranking `RANKING` | PASS | Full 6-id human order `11250` → `10258` → `10516` → `10628` → `12131` → `11404` (not DEFECT_ROWS order). Spearman `RHO=0.23` vs OOF (cached `p1_oof.npy`). |
 | P2.1 | extract_features + 2.1 answer | CORRECT | ResNet-18 on CPU, features (3800, 512); weights fetched from download.pytorch.org. |
-| P2.2 | df_random, full-pool, OOF, baseline plots | CORRECT | `p1_baseline_curves.png`; random AP 0.690 / cost 0.378 vs full-pool 0.764 / 0.307; 2.2c FP IDs `11186`/`11728`/`11442` + `RHO=0.50`. |
+| P2.2 | df_random, full-pool, OOF, baseline plots | CORRECT | `p1_baseline_curves.png`; random AP 0.690 / cost 0.378 vs full-pool 0.764 / 0.307; 2.2c FP IDs `11186`/`11728`/`11442` + `RHO=0.23`. |
 | P2.3 | Audit quantities | CORRECT | OPT_THRESHOLD +5.5%, OPT_BESTROUND +8.1%, P_CHANCE_WIN 0.0% (notebook stdout; JSON audit fields 0.055 / 0.081 / 0.0). |
 | P3.1 | my_strategy + toy test (3.1/4.1) | CORRECT | k distinct positions asserted by `_check_pick`; toy probs ≈0.5. |
 | P3.2 | PREDICTIONS | WEAK | Pre-set forecasts all missed again on real data (query_pos_rate, final_ap, final_cost; 0/3 in_interval); kept and reported honestly. |

@@ -10,7 +10,7 @@ th,td{border:1px solid #ccc;padding:6px 10px;text-align:left;font-size:13px} th{
 <h1>MLSE 40925 — HW1 Simulation Results</h1>
 <p class="note">All numbers below are copied from <code>artifacts/metrics/*.json</code> written by the executed notebooks. Re-executed 2026-12-11 on a Mac, <b>CPU only</b>, python 3.11.4, torch 2.11.0, numpy 2.4.6 (earlier GATES text about an RTX 4050 / torch 2.14 was not reproducible and was removed). Cold re-exec: P2 ≈8.7 s, P3 ≈44.6 s.</p>
 <p class="note"><b>Data disclosure.</b> P1_AL ran on real KolektorSDD2 (<code>using_synthetic=False</code> in <code>p1_metrics.json</code>; notebook print <code>DATA_ROOT=.../KolektorSDD2</code>). P2 uses real UCI optdigits; P3 uses a seeded <code>make_classification</code> simulator (as required by the handout).</p>
-<p class="note">Identity Ali Nikkhah / 405207341; real KolektorSDD2; P1.2/1.3 visual answers + human RANKING filled; memo refreshed; Spearman RHO=0.50 (see <code>GATES.md</code>).</p>
+<p class="note">Identity Ali Nikkhah / 405207341; real KolektorSDD2; P1.2/1.3 visual answers + human RANKING filled; memo refreshed; Spearman RHO=0.23 (6-defect RANKING) (see <code>GATES.md</code>).</p>
 
 <h2>P1_AL — Active Learning (real KolektorSDD2, CPU, 20 paired seeds)</h2>
 <p>Case: seed_base 70299, fn_cost 8, label_cost 20.0, budget 200, batch 10, init_pos 5, area_pcts [50, 70, 90], inspect_seed 5, inspect_round 5. Pool 1831, validation 500 (53 defects), test 1004.</p>
@@ -25,8 +25,8 @@ th,td{border:1px solid #ccc;padding:6px 10px;text-align:left;font-size:13px} th{
 <tr><td>SAVING (random − mine), 95% CI</td><td>977.9 [618.7, 1360.4]</td></tr>
 <tr><td>REDUNDANCY mine / random mean ± std</td><td>0.164 / 0.016 ± 0.034</td></tr>
 <tr><td>bonus diversity ALC, 95% CI</td><td>+0.0798 [+0.0642, +0.0976]</td></tr>
-<tr><td>visual RANKING (human)</td><td>12071 → 10309 → 10235</td></tr>
-<tr><td>Spearman RHO (RANKING vs OOF)</td><td>0.50</td></tr>
+<tr><td>visual RANKING (human)</td><td>11250 → 10258 → 10516 → 10628 → 12131 → 11404</td></tr>
+<tr><td>Spearman RHO (RANKING vs OOF)</td><td>0.23</td></tr>
 </table>
 <p>Figures: <code>artifacts/figures/p1_baseline_curves.png</code>, <code>p1_learning_curves.png</code>. Metrics: <code>artifacts/metrics/p1_metrics.json</code>. The three pre-run forecasts (query_pos_rate, final_ap, final_cost) all missed their intervals on this real-data run (0/3); reported, not edited.</p>
 
