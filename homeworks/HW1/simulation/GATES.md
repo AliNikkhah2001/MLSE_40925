@@ -7,7 +7,7 @@ Notebooks: `P1_AL.ipynb` (Active Learning), `P2_CL.ipynb` (Curriculum Learning),
 
 | ID | Part | Verdict | Evidence |
 |----|------|---------|----------|
-| H0 | Admin: name / ID | MISSING | P1 still holds a placeholder identity ("Ali Nikkhah" / 40212345678); P2, P3 are empty. Student must enter real values and re-run P1 (CASE derives from the ID). Earlier claim "☑ set" was false. |
+| H0 | Admin: name / ID | PASS | Set to Ali Nikkhah / 405207341 (2026-12-11). P1–P3 re-run complete on real Kolektor; CASE={'seed_base': 70299, 'fn_cost': 8, 'label_cost': 20.0, 'budget': 200, 'batch': 10, 'init_pos': 5, 'area_pcts': [50, 70, 90], 'inspect_seed': 5, 'inspect_round': 5}. |
 | H1 | No stubs / TODOs / blank answers | CORRECT | `rg TODO|except Exception|pass` clean; no `> …` answer placeholders left in any notebook (P1.2/1.3 visual answers are explicitly marked "student to write"). |
 | H2 | Environment printed | CORRECT | Each notebook prints python/torch/numpy/device (was absent). |
 | P1.1 | dataset_summary | CORRECT | n_pool 2800 / val 500 (50 defects) / test 500; P(≤1)=0.031, P(=3)=0.135. |
