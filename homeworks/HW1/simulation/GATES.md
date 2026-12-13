@@ -1,7 +1,7 @@
 # MLSE HW1 simulation — acceptance gates (re-audited 2026-12-11, real-data re-run)
 
 Environment actually used: Mac, **CPU only**, python 3.11.4, torch 2.11.0, numpy 2.4.6, pandas 3.0.5 (printed by each notebook). The earlier claim of an RTX 4050 / torch 2.14+cu130 could not be reproduced and was removed.
-Notebooks: `P1_AL.ipynb` (Active Learning), `P2_CL.ipynb` (Curriculum Learning), `P3_PU.ipynb` (Positive–Unlabeled). All three were cold re-executed with nbclient (0 errors) on this date after identity + real Kolektor; P2 ≈8.7 s, P3 ≈44.6 s.
+Notebooks: `P1_AL.ipynb` (Active Learning), `P2_CL.ipynb` (Curriculum Learning), `P3_PU.ipynb` (Positive–Unlabeled). P1 cold re-executed 2026-12-13 (~314 s) after forecast recalibration (0 errors); P2/P3 previously cold re-executed 2026-12-11 (≈8.7 s / ≈44.6 s) after identity + real Kolektor.
 
 **Data disclosure.** P1 ran on real KolektorSDD2 (`kolektorSDD2` / `Downloads/KolektorSDD2`, `using_synthetic=False` in `artifacts/metrics/p1_metrics.json`). P2 uses real UCI optdigits; P3 uses a seeded `make_classification` simulator (as required by the handout). Verdict legend: PASS / CORRECT / WEAK (works, but content or evidence limited) / BLOCKED (explicit documented hold — needs user acceptance or a later re-forecast; **not** a fabricated metric) / WRONG (was wrong before this audit — fixed ones are marked "fixed").
 
